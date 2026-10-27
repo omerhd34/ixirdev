@@ -1,0 +1,283 @@
+<?php
+
+if (!defined('WHMCS')) {
+    die('This file cannot be accessed directly');
+}
+
+add_hook('CartItemsTax', 1, function ($vars) {
+    $cartItems = (isset($vars['cartData']) && is_array($vars['cartData'])) ? $vars['cartData'] : [];
+    if (!$cartItems) {
+        return [];
+    }
+    foreach ($cartItems as $item) {
+        if (is_object($item) && method_exists($item, 'setTaxed')) {
+            $item->setTaxed(true);
+        }
+    }
+    return ['cartData' => $cartItems];
+});
+
+function ixir_cart_tax_rate_fraction($vars)
+{
+    $rate = 0.0;
+    if (isset($vars['taxrate']) && is_numeric($vars['taxrate'])) {
+        $rate = (float) $vars['taxrate'];
+    }
+    if ($rate <= 0 && isset($vars['taxrate2']) && is_numeric($vars['taxrate2'])) {
+        $rate = (float) $vars['taxrate2'];
+    }
+    if ($rate > 1) {
+        $rate = $rate / 100;
+    }
+    return $rate > 0 ? $rate : 0.20;
+}
+
+function ixir_cart_money_format($amount, $sample = '')
+{
+    $amount = round((float) $amount, 2);
+    $sample = (string) $sample;
+    $comma = strrpos($sample, ',');
+    $dot = strrpos($sample, '.');
+    $commaDecimal = $sample === '' || ($comma !== false && ($dot === false || $comma > $dot));
+    $fixed = number_format($amount, 2, '.', '');
+    return $commaDecimal ? str_replace('.', ',', $fixed) : $fixed;
+}
+
+function ixir_cart_parse_money($text)
+{
+    if (is_object($text) && method_exists($text, '__toString')) {
+        $text = (string) $text;
+    }
+    $cleaned = preg_replace('/[^\d,.\-]/', '', (string) $text);
+    if ($cleaned === '' || $cleaned === null) {
+        return null;
+    }
+    $comma = strrpos($cleaned, ',');
+    $dot = strrpos($cleaned, '.');
+    if ($comma !== false && $dot !== false) {
+        $cleaned = $comma > $dot
+            ? str_replace(',', '.', str_replace('.', '', $cleaned))
+            : str_replace(',', '', $cleaned);
+    } elseif ($comma !== false) {
+        $bits = explode(',', $cleaned);
+        $last = end($bits);
+        $cleaned = strlen((string) $last) === 2
+            ? str_replace(',', '.', $cleaned)
+            : str_replace(',', '', $cleaned);
+    }
+    return is_numeric($cleaned) ? round((float) $cleaned, 2) : null;
+}
+
+function ixir_cart_cycle_months($cycle)
+{
+    $cycle = strtolower(str_replace([' ', '-', '_'], '', (string) $cycle));
+    $map = [
+        'monthly' => 1,
+        'quarterly' => 3,
+        'semiannually' => 6,
+        'annually' => 12,
+        'biennially' => 24,
+        'triennially' => 36,
+    ];
+    return $map[$cycle] ?? 0;
+}
+
+function ixir_cart_cycle_label($cycle)
+{
+    $labels = [
+        'monthly' => 'Aylık',
+        'quarterly' => '3 Aylık',
+        'semiannually' => '6 Aylık',
+        'annually' => 'Yıllık',
+        'biennially' => '2 Yıllık',
+        'triennially' => '3 Yıllık',
+    ];
+    $cycle = strtolower(str_replace([' ', '-', '_'], '', (string) $cycle));
+    return $labels[$cycle] ?? $cycle;
+}
+
+function ixir_cart_addon_pricing_row($addonId, $currencyId = 0)
+{
+    if (!class_exists('\WHMCS\Database\Capsule')) {
+        return null;
+    }
+    $addonId = (int) $addonId;
+    if ($addonId < 1) {
+        return null;
+    }
+    try {
+        $query = \WHMCS\Database\Capsule::table('tblpricing')
+            ->where('type', 'addon')
+            ->where('relid', $addonId);
+        if ($currencyId > 0) {
+            $price = (clone $query)->where('currency', $currencyId)->first();
+            if ($price) {
+                return $price;
+            }
+        }
+        $tryId = (int) \WHMCS\Database\Capsule::table('tblcurrencies')->where('code', 'TRY')->value('id');
+        if ($tryId > 0) {
+            $price = (clone $query)->where('currency', $tryId)->first();
+            if ($price) {
+                return $price;
+            }
+        }
+        return $query->orderBy('currency')->first();
+    } catch (\Throwable $e) {
+        return null;
+    }
+}
+
+function ixir_cart_resolve_addon_id(array $addon)
+{
+    $addonId = (int) ($addon['addonid'] ?? $addon['id'] ?? 0);
+    if ($addonId > 0) {
+        return $addonId;
+    }
+    $name = trim((string) ($addon['name'] ?? ''));
+    if ($name === '' || !class_exists('\WHMCS\Database\Capsule')) {
+        return 0;
+    }
+    try {
+        return (int) \WHMCS\Database\Capsule::table('tbladdons')->where('name', $name)->value('id');
+    } catch (\Throwable $e) {
+        return 0;
+    }
+}
+
+function ixir_cart_addon_cycle_price($addonId, $productCycle, $currencyId = 0, $addonName = '')
+{
+    $price = ixir_cart_addon_pricing_row($addonId, $currencyId);
+    if (!$price) {
+        return null;
+    }
+
+    $kind = function_exists('ixir_linux_addon_kind') ? ixir_linux_addon_kind($addonName) : 'other';
+    $positive = [];
+    foreach (['monthly', 'quarterly', 'semiannually', 'annually', 'biennially', 'triennially'] as $column) {
+        if (isset($price->{$column}) && (float) $price->{$column} > 0) {
+            $positive[$column] = (float) $price->{$column};
+        }
+    }
+    if (!$positive) {
+        return null;
+    }
+
+    $unit = null;
+    $unitCycle = '';
+    if (function_exists('ixir_linux_addon_base_unit')) {
+        list($unitCycle, $unitAmount) = ixir_linux_addon_base_unit($positive, $kind);
+        if ($unitCycle !== '' && $unitAmount >= 0) {
+            $unit = round((float) $unitAmount, 2);
+        }
+    }
+    if ($unit === null || $unitCycle === '') {
+        return null;
+    }
+
+    $productMonths = ixir_cart_cycle_months($productCycle);
+    if ($kind === 'ssl') {
+        $unitMonths = 12;
+        $unitCycle = 'annually';
+    } elseif ($kind === 'ddos') {
+        $unitMonths = 12;
+        $unitCycle = 'annually';
+    } elseif ($kind === 'ip') {
+        $unitMonths = 1;
+        $unitCycle = 'monthly';
+    } else {
+        $unitMonths = ixir_cart_cycle_months($unitCycle) ?: 1;
+    }
+    $noScale = ($kind === 'ssl');
+    $period = $unit;
+    $productCycleKey = strtolower(str_replace([' ', '-', '_'], '', (string) $productCycle));
+    if (!$noScale && $productCycleKey !== '' && isset($positive[$productCycleKey])) {
+        $period = round((float) $positive[$productCycleKey], 2);
+    } elseif (!$noScale && $productMonths > 0 && $unitMonths > 0 && $unitMonths < $productMonths) {
+        $period = round($unit * ($productMonths / $unitMonths), 2);
+    }
+
+    return [
+        'unit' => $unit,
+        'unitMonths' => $unitMonths,
+        'unitLabel' => ixir_cart_cycle_label($unitCycle),
+        'period' => $period,
+        'noScale' => $noScale,
+    ];
+}
+
+add_hook('ClientAreaPageCart', 80, function ($vars) {
+    $file = strtolower((string) ($vars['templatefile'] ?? ''));
+    if ($file !== '' && $file !== 'viewcart' && strpos($file, 'viewcart') === false) {
+        return [];
+    }
+    if (!empty($vars['checkout'])) {
+        return [];
+    }
+
+    $products = (isset($vars['products']) && is_array($vars['products'])) ? $vars['products'] : [];
+    if (!$products && empty($vars['domains']) && empty($vars['addons'])) {
+        return [];
+    }
+
+    $currencyId = function_exists('ixir_linux_configure_currency_id')
+        ? (int) ixir_linux_configure_currency_id()
+        : 0;
+    $sample = (string) ($vars['subtotal'] ?? $vars['total'] ?? '0,00');
+    $whmcsSubtotal = ixir_cart_parse_money($vars['subtotal'] ?? '') ?? 0.0;
+    $addonDelta = 0.0;
+    $changedProducts = false;
+
+    foreach ($products as $num => $product) {
+        if (!is_array($product) || empty($product['addons']) || !is_array($product['addons'])) {
+            continue;
+        }
+        $cycle = strtolower((string) ($product['billingcycle'] ?? ''));
+        $productMonths = ixir_cart_cycle_months($cycle) ?: 36;
+        foreach ($product['addons'] as $addonNum => $addon) {
+            if (!is_array($addon)) {
+                continue;
+            }
+            $addonId = ixir_cart_resolve_addon_id($addon);
+            $addonName = (string) ($addon['name'] ?? '');
+            $picked = $addonId ? ixir_cart_addon_cycle_price($addonId, $cycle, $currencyId, $addonName) : null;
+            if (!$picked) {
+                continue;
+            }
+            $current = ixir_cart_parse_money($addon['totaltoday'] ?? $addon['recurring'] ?? 0) ?? 0.0;
+            $unit = (float) $picked['unit'];
+            $period = (float) $picked['period'];
+
+            $products[$num]['addons'][$addonNum]['totaltoday'] = ixir_cart_money_format($unit, $sample);
+            $products[$num]['addons'][$addonNum]['billingcyclefriendly'] = $picked['unitLabel'];
+            $products[$num]['addons'][$addonNum]['ixirUnitMonths'] = (int) $picked['unitMonths'];
+            $products[$num]['addons'][$addonNum]['ixirPeriodPrice'] = ixir_cart_money_format($period, $sample);
+            $products[$num]['addons'][$addonNum]['ixirHostMonths'] = (int) $productMonths;
+            if (!empty($picked['noScale'])) {
+                $products[$num]['addons'][$addonNum]['ixirNoScale'] = 1;
+            }
+            $changedProducts = true;
+
+            if (abs($current - $period) > 0.009) {
+                $addonDelta += ($period - $current);
+            }
+        }
+    }
+
+    $subtotal = round($whmcsSubtotal + $addonDelta, 2);
+    $discount = abs(ixir_cart_parse_money($vars['discount'] ?? 0) ?? 0);
+    $taxable = max(0, $subtotal - $discount);
+    $rate = ixir_cart_tax_rate_fraction($vars);
+    $tax = round($taxable * $rate, 2);
+    $total = round($taxable + $tax, 2);
+
+    $out = [
+        'subtotal' => ixir_cart_money_format($subtotal, $sample),
+        'taxtotal' => ixir_cart_money_format($tax, $sample),
+        'total' => ixir_cart_money_format($total, $sample),
+    ];
+    if ($changedProducts) {
+        $out['products'] = $products;
+    }
+    return $out;
+});
