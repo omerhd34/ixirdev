@@ -257,7 +257,7 @@
     <div class="ixir-service-catalog-cards" id="ixir-service-catalog-server-services" hidden>
      <article class="ixir-service-card">
       <div class="ixir-service-card-top">
-       <div><span class="ixir-service-card-category">SUNUCU</span>
+       <div><span class="ixir-service-card-category">SERVER</span>
         <h4><i class="fas fa-cloud" aria-hidden="true"></i>Cloud Server</h4>
        </div>
        <a class="ixir-service-card-link" href="{$WEB_ROOT}/cloud-server" aria-label="Cloud Server hizmetini incele"><i
@@ -276,7 +276,7 @@
      </article>
      <article class="ixir-service-card">
       <div class="ixir-service-card-top">
-       <div><span class="ixir-service-card-category">SUNUCU</span>
+       <div><span class="ixir-service-card-category">SERVER</span>
         <h4><i class="fas fa-server" aria-hidden="true"></i>Dedicated Server</h4>
        </div>
        <a class="ixir-service-card-link" href="{$WEB_ROOT}/dedicated-server"
@@ -296,7 +296,7 @@
      </article>
      <article class="ixir-service-card">
       <div class="ixir-service-card-top">
-       <div><span class="ixir-service-card-category">SUNUCU</span>
+       <div><span class="ixir-service-card-category">SERVER</span>
         <h4><i class="fas fa-database" aria-hidden="true"></i>Co-Location</h4>
        </div>
        <a class="ixir-service-card-link" href="{$WEB_ROOT}/colocation" aria-label="Co-Location hizmetini incele"><i
@@ -316,7 +316,7 @@
      </article>
      <article class="ixir-service-card">
       <div class="ixir-service-card-top">
-       <div><span class="ixir-service-card-category">SUNUCU</span>
+       <div><span class="ixir-service-card-category">SERVER</span>
         <h4><i class="fas fa-tools" aria-hidden="true"></i>Server Servisleri</h4>
        </div>
        <a class="ixir-service-card-link" href="{$WEB_ROOT}/server-servisleri"
@@ -337,7 +337,7 @@
      </article>
      <article class="ixir-service-card">
       <div class="ixir-service-card-top">
-       <div><span class="ixir-service-card-category">SUNUCU</span>
+       <div><span class="ixir-service-card-category">SERVER</span>
         <h4><i class="fas fa-shield-alt" aria-hidden="true"></i>PCI-DSS Tarama</h4>
        </div>
        <a class="ixir-service-card-link" href="{$WEB_ROOT}/pci-tarama" aria-label="PCI-DSS Tarama hizmetini incele"><i
