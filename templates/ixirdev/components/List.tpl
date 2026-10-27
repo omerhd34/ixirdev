@@ -171,6 +171,11 @@
    .ixir-list--cols-4 {
     --ixir-list-cols: 2;
    }
+
+   .ixir-list--left .ixir-list__inner {
+    margin-right: auto;
+    margin-left: auto;
+   }
   }
 
   @media screen and (max-width: 480px) {
@@ -190,6 +195,28 @@
 
    .ixir-list__title {
     margin-bottom: 10px;
+    text-align: center;
+   }
+
+   .ixir-list__items {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+    column-count: auto;
+    column-rule: none;
+   }
+
+   .ixir-list__item {
+    text-align: left;
+   }
+
+   .ixir-list__link,
+   .ixir-list__static {
+    justify-content: flex-start;
    }
   }
 
