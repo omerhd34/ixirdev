@@ -121,7 +121,6 @@
   var retryBtn = document.getElementById('coloCtaRetryBtn');
   var submitBtn = document.getElementById('coloCtaBtn');
 
-  // Fix intlTelInput country to Turkey ('tr')
   if (window.jQuery) {
     jQuery(function($) {
       var $phone = $('#coloInputPhone');
@@ -228,7 +227,6 @@
     return true;
   }
 
-  // Restore placeholder on focus / typing
   [nameInput, phoneInput, emailInput, messageInput].forEach(function(input) {
     if (!input) return;
     var grp = input.closest('.colo-input-group');

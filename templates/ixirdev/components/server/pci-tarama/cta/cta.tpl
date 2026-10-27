@@ -114,7 +114,6 @@
   var retryBtn = document.getElementById('pciCtaRetryBtn');
   var submitBtn = document.getElementById('pciCtaBtn');
 
-  // Fix intlTelInput country to Turkey ('tr')
   if (window.jQuery) {
     jQuery(function($) {
       var $phone = $('#pciInputPhone');
@@ -208,7 +207,6 @@
     return true;
   }
 
-  // Restore placeholder on focus / typing
   [nameInput, phoneInput, emailInput].forEach(function(input) {
     if (!input) return;
     var grp = input.closest('.pci-input-group');

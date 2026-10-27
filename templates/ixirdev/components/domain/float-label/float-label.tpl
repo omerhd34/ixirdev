@@ -42,7 +42,6 @@
       return;
      }
      var text = input.getAttribute('placeholder');
-     // Hata metni ise etikete kopyalama, etiket normal data-placeholder kalacak!
      if (isError(text)) {
       return;
      }
