@@ -8,8 +8,8 @@
      <div class="ixir-badge-pill ixir-ssl-badge-pill"><i class="fab fa-linux" aria-hidden="true"></i> HIZLI LINUX
       HOSTING</div>
      <h1>Linux Hosting</h1>
-     <p>NVMe SSD, LiteSpeed ve cPanel ile güçlü, hızlı ve kesintisiz bir web hosting deneyimi yaşayın. Linux yerine
-      Windows tercih ediyorsanız planlarımıza göz atabilirsiniz.</p>
+     <p>NVMe SSD, LiteSpeed ve cPanel ile güçlü, hızlı ve kesintisiz bir web hosting deneyimi yaşayın. </p>
+     <p>Linux yerine Windows tercih ediyorsanız planlarımıza göz atabilirsiniz.</p>
     </div>
     <div class="ixir-hero-actions">
      <a href="#ixir-wh-plans" class="ixir-hero-btn ixir-hero-btn--primary ixir-wh-plans-btn">
