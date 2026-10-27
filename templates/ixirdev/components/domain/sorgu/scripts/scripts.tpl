@@ -748,12 +748,15 @@
 
   function ixirSetCartButtons(buttons, state) {
    buttons.removeClass('is-loading is-added is-unavailable checkout');
-   if (state && state !== 'is-added') {
+   if (state) {
     buttons.addClass(state);
    }
    buttons.find('span').hide();
    if (state === 'is-loading') {
     buttons.find('span.loading').show();
+   } else if (state === 'is-added') {
+    buttons.find('span.added').show();
+    buttons.attr('disabled', 'disabled');
    } else if (state === 'is-unavailable') {
     buttons.find('span.unavailable').show();
     buttons.attr('disabled', 'disabled');
@@ -765,7 +768,7 @@
 
   function ixirAddDomainToCart(btn) {
    var domain = String(btn.attr('data-domain') || '').trim().toLowerCase();
-   if (!domain || btn.hasClass('is-loading')) {
+   if (!domain || btn.hasClass('is-loading') || btn.hasClass('is-added')) {
     return;
    }
    var selector = 'button.btn-add-to-cart[data-domain="' + domain.replace(/"/g, '\\"') + '"]';
@@ -783,7 +786,8 @@
      type: 'addToCart',
      domain: domain,
      token: token,
-     whois: btn.attr('data-whois') || '0'
+     whois: btn.attr('data-whois') || '0',
+     sideorder: '1'
     },
     dataType: 'json',
     headers: {
@@ -791,7 +795,7 @@
     }
    }).done(function(data) {
     if (data && data.result === 'added') {
-     ixirSetCartButtons(buttons, '');
+     ixirSetCartButtons(buttons, 'is-added');
      ixirPaintMiniCart(data);
     } else {
      ixirSetCartButtons(buttons, 'is-unavailable');
