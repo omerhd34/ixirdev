@@ -1,65 +1,27 @@
-# Veritabanı, lisans ve şifreleme anahtarları
-configuration.php
+/configuration.php
+/configuration.php.bak
 
-# Derlenmiş şablonlar
-templates_c/*
-!templates_c/index.php
-
-# Kullanıcı yüklemeleri
-attachments/*
-!attachments/index.php
-downloads/*
-!downloads/index.php
-
-# Loglar ve ortam dosyaları
-*.log
 .env
 .env.*
+!.env.example
 
-# SFTP şifresi
 .vscode/sftp.json
 
-# İşletim sistemi
+*.log
+
 Thumbs.db
 .DS_Store
 Desktop.ini
 
-# Bağımlılıklar (en kritik)
-vendor/
-
-# Yerel geçici
 _tmp_preview/
 
-# İsteğe bağlı (boyut için)
-assets/img/marketconnect/
-assets/webfonts/
-# admin/
-# modules/
+templates_c/*
+!templates_c/index.php
 
-# WHMCS Çekirdek ve Kullanılmayan Şablonlar
-/admin/
-/assets/
-/attachments/
-/crons/
-/downloads/
-/feeds/
-/includes/
-/install/
-/lang/
-/modules/
-/oauth/
-/resources/
-/status/
-/templates_c/
-/templates/six/
-/templates/twenty-one/
-/templates/orderforms/
-/templates/index.php
-/.htaccess
-/.hintrc
-/.editorconfig
+attachments/*
+!attachments/index.php
+!attachments/.htaccess
 
-# Kök dizin ayarları ve çekirdek PHP dosyaları
-/.agents/
-/.vscode/
-/*.php
+downloads/*
+!downloads/index.php
+!downloads/.htaccess
