@@ -11,15 +11,16 @@
      <p class="domain-invalid domain-checker-invalid ixir-domain-status is-invalid">
       <span class="ixir-status-card">
        <span class="ixir-status-icon" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
-       <span class="ixir-status-text">{lang key='orderForm.domainLetterOrNumber'}<span
-         class="domain-length-restrictions">{lang key='orderForm.domainLengthRequirements'}</span></span>
+       <span class="ixir-status-text">{lang key='orderForm.domainLetterOrNumber'}</span>
       </span>
      </p>
      <p class="domain-unavailable domain-checker-unavailable ixir-domain-status is-taken">
       <span class="ixir-status-card">
        <span class="ixir-status-icon" aria-hidden="true"><i class="fas fa-times"></i></span>
-       <strong class="ixir-status-domain"></strong>
-       <span class="ixir-status-text">Uygun değil</span>
+       <span class="ixir-status-line">
+        <strong class="ixir-status-domain"></strong>
+        <span class="ixir-status-note">satın almaya uygun değildir.</span>
+       </span>
       </span>
      </p>
      <p class="domain-tld-unavailable domain-checker-unavailable ixir-domain-status is-taken">
@@ -31,14 +32,17 @@
      <p class="domain-available domain-checker-available ixir-domain-status is-free">
       <span class="ixir-status-card">
        <span class="ixir-status-icon" aria-hidden="true"><i class="fas fa-check"></i></span>
-       <strong class="ixir-status-domain"></strong>
+       <span class="ixir-status-line">
+        <strong class="ixir-status-domain"></strong>
+        <span class="ixir-status-note">satın almaya uygundur.</span>
+       </span>
        <span class="domain-price">
         <span class="price"></span>
         <button type="button" class="btn btn-primary btn-add-to-cart" data-whois="0" data-domain="">
-         <span class="to-add">Sepete Ekle</span>
+         <span class="to-add"><i class="fas fa-shopping-cart" aria-hidden="true"></i>Sepete Ekle</span>
          <span class="loading"><i class="fas fa-spinner fa-spin"></i> {lang key='loading'}</span>
          <span class="added"><i class="far fa-shopping-cart"></i> {lang key='domaincheckeradded'}</span>
-         <span class="unavailable">{$LANG.domaincheckertaken}</span>
+         <span class="unavailable"><i class="fas fa-times" aria-hidden="true"></i>{$LANG.domaincheckertaken}</span>
         </button>
        </span>
       </span>
@@ -63,21 +67,7 @@
     </div>
    </div>
 
-   {assign var="ixirSpotList" value=$ixirSpotlightTlds}
-   {if !$ixirSpotList}
-    {assign var="ixirSpotList" value=[
-                                                                                                                              ['tldNoDots'=>'com','tld'=>'.com','register'=>'615.00'],
-                                                                                                                              ['tldNoDots'=>'net','tld'=>'.net','register'=>'655.00'],
-                                                                                                                              ['tldNoDots'=>'comtr','tld'=>'.com.tr','register'=>'150.00'],
-                                                                                                                              ['tldNoDots'=>'nettr','tld'=>'.net.tr','register'=>'150.00'],
-                                                                                                                              ['tldNoDots'=>'tr','tld'=>'.tr','register'=>'200.00'],
-                                                                                                                              ['tldNoDots'=>'xyz','tld'=>'.xyz','register'=>'125.00'],
-                                                                                                                              ['tldNoDots'=>'info','tld'=>'.info','register'=>'220.00'],
-                                                                                                                              ['tldNoDots'=>'pro','tld'=>'.pro','register'=>'200.00'],
-                                                                                                                              ['tldNoDots'=>'org','tld'=>'.org','register'=>'555.00'],
-                                                                                                                              ['tldNoDots'=>'work','tld'=>'.work','register'=>'150.00']
-                                                                                                                            ]}
-   {/if}
+   {assign var="ixirSpotList" value=$ixirSpotlightTlds|default:[]}
    <div id="spotlightTlds" class="ixir-spotlights spotlight-tlds clearfix">
     <div class="spotlight-tlds-container">
      {foreach $ixirSpotList as $data}
@@ -91,27 +81,39 @@
          <span class="available price" data-fallback="{$data.register|escape:'html'}">{$data.register}</span>
          <div class="ixir-spot-action">
           <button type="button" class="btn btn-add-to-cart w-hidden" data-whois="0" data-domain="">
-           <span class="to-add">Ekle</span>
+           <span class="to-add"><i class="fas fa-shopping-cart" aria-hidden="true"></i>Sepete Ekle</span>
            <span class="loading"><i class="fas fa-spinner fa-spin"></i> {lang key='loading'}</span>
            <span class="added">{lang key='domaincheckeradded'}</span>
-           <span class="unavailable">{$LANG.domaincheckertaken}</span>
+           <span class="unavailable"><i class="fas fa-times" aria-hidden="true"></i>{$LANG.domaincheckertaken}</span>
           </button>
-          <button type="button" class="btn unavailable w-hidden" disabled="disabled">Uygun değil</button>
-          <button type="button" class="btn invalid w-hidden" disabled="disabled">Uygun değil</button>
+          <button type="button" class="btn unavailable w-hidden" disabled="disabled"><i class="fas fa-times"
+            aria-hidden="true"></i>Uygun değil</button>
+          <button type="button" class="btn invalid w-hidden" disabled="disabled"><i class="fas fa-times"
+            aria-hidden="true"></i>Uygun değil</button>
          </div>
         </div>
        </div>
       </div>
      {/foreach}
     </div>
+    <div class="ixir-spot-controls">
+     <button type="button" class="ixir-spot-nav ixir-spot-prev" aria-label="Önceki uzantılar">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+     </button>
+     <div class="ixir-spot-dots" role="tablist" aria-label="Uzantı sayfaları"></div>
+     <button type="button" class="ixir-spot-nav ixir-spot-next" aria-label="Sonraki uzantılar">
+      <i class="fas fa-chevron-right" aria-hidden="true"></i>
+     </button>
+    </div>
    </div>
 
    <div class="suggested-domains ixir-suggestions">
     <div class="panel-heading card-header ixir-suggestions-head">
-     Önerilen Alan Adları
+    Önerilen Domain'ler
     </div>
-    <div id="suggestionsLoader"
-     class="panel-body card-body domain-lookup-loader domain-lookup-suggestions-loader w-hidden" aria-hidden="true">
+    <div id="suggestionsLoader" class="domain-lookup-suggestions-loader" role="status" aria-live="polite"
+     aria-hidden="true" aria-label="Yükleniyor">
+     <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
     </div>
     <div id="domainSuggestions" class="domain-lookup-result list-group w-hidden">
      <div class="domain-suggestion list-group-item w-hidden">
@@ -127,11 +129,13 @@
       <div class="actions">
        <span class="price"></span>
        <button type="button" class="btn btn-add-to-cart" data-whois="1" data-domain="">
-        <span class="to-add">Sepete Ekle</span>
+        <span class="to-add"><i class="fas fa-shopping-cart" aria-hidden="true"></i>Sepete Ekle</span>
         <span class="loading"><i class="fas fa-spinner fa-spin"></i> {lang key='loading'}</span>
         <span class="added"><i class="far fa-shopping-cart"></i> {lang key='domaincheckeradded'}</span>
-        <span class="unavailable">{$LANG.domaincheckertaken}</span>
+        <span class="unavailable"><i class="fas fa-times" aria-hidden="true"></i>{$LANG.domaincheckertaken}</span>
        </button>
+       <button type="button" class="btn unavailable w-hidden" disabled="disabled"><i class="fas fa-times"
+         aria-hidden="true"></i>Uygun değil</button>
        <button type="button" class="btn btn-primary domain-contact-support w-hidden">
         {lang key='domainChecker.contactSupport'}
        </button>
@@ -140,10 +144,8 @@
     </div>
     <div class="panel-footer card-footer more-suggestions text-center w-hidden">
      <a id="moreSuggestions" href="#">Daha fazla öneri göster <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-     <span id="noMoreSuggestions" class="no-more small w-hidden">Başka öneri yok</span>
     </div>
-    <p class="text-center text-muted domain-suggestions-warning">Sepete eklerken domain'in hâlâ müsait olduğu tekrar
-     kontrol edilir.</p>
+    <p class="text-center text-muted domain-suggestions-warning">Domain önerileri her zaman müsait olmayabilir. Uygunluk durumları sepete ekleme sırasında gerçek zamanlı olarak kontrol edilir.</p>
    </div>
   </div>
 

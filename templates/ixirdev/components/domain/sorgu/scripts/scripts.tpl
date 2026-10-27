@@ -28,11 +28,31 @@
    });
   }
 
+  var ixirWhmcsPriceRows = {$ixirDomainPriceJson|default:'[]' nofilter};
+
+  function ixirPriceForTld(tld) {
+   tld = '.' + String(tld || '').replace(/^\./, '').toLowerCase();
+   var found = '';
+   jQuery.each(ixirWhmcsPriceRows || [], function(_, row) {
+    if (found || !row) {
+     return;
+    }
+    if (String(row.tld || '').toLowerCase() === tld && row.register && row.register !== '-') {
+     found = row.register;
+    }
+   });
+   return found;
+  }
+
   function ixirRegisterPrice(pricing, fallback) {
    if (pricing && typeof pricing === 'object') {
     var keys = Object.keys(pricing);
-    if (keys.length && pricing[keys[0]] && pricing[keys[0]].register) {
-     return pricing[keys[0]].register;
+    var index;
+    for (index = 0; index < keys.length; index += 1) {
+     var register = pricing[keys[index]] && pricing[keys[index]].register;
+     if (register && register !== '-') {
+      return register;
+     }
     }
    }
    return fallback || '';
@@ -43,6 +63,24 @@
     .removeClass('w-hidden hidden')
     .addClass('is-visible')
     .css({ display: 'block' });
+  }
+
+  function ixirTldIsSold(tld) {
+   tld = String(tld || '').replace(/^\./, '').toLowerCase();
+   var rows = ixirWhmcsPriceRows || [];
+   if (!tld || !rows.length) {
+    return true;
+   }
+   var found = false;
+   jQuery.each(rows, function(_, row) {
+    if (found || !row) {
+     return;
+    }
+    if (String(row.tld || '').replace(/^\./, '').toLowerCase() === tld) {
+     found = true;
+    }
+   });
+   return found;
   }
 
   function ixirParseTerm(raw) {
@@ -63,10 +101,17 @@
    var doubles = ['com', 'net', 'org', 'info', 'biz', 'gen', 'web', 'name', 'tv', 'co', 'dr', 'av', 'k12', 'bel',
     'gov'
    ];
-   if (last === 'tr' && doubles.indexOf(second) !== -1 && parts.length >= 3) {
-    return { sld: parts.slice(0, -2).join('.'), tld: second + '.tr', full: raw };
+   var tld = last;
+   var sld = parts.slice(0, -1).join('.');
+   var compound = (last === 'tr' && doubles.indexOf(second) !== -1) || (last === 'uk' && second === 'co');
+   if (compound && parts.length >= 3) {
+    tld = second + '.' + last;
+    sld = parts.slice(0, -2).join('.');
    }
-   return { sld: parts.slice(0, -1).join('.'), tld: last, full: raw };
+   if (sld && !ixirTldIsSold(tld)) {
+    return { sld: sld, tld: 'com', full: sld + '.com' };
+   }
+   return { sld: sld, tld: tld, full: sld + '.' + tld };
   }
 
   function ixirFirstDomain(data) {
@@ -128,6 +173,22 @@
    var $el = jQuery('#primaryLookupResult .domain-error');
    $el.find('.ixir-status-text').text(message || 'Sorgulanamadı, lütfen tekrar deneyin.');
    ixirShowStatus($el);
+   ixirLookupExtras(false);
+  }
+
+  function ixirSldInvalid(sld) {
+   sld = String(sld || '').toLowerCase();
+   if (!sld || sld.length > 63) {
+    return true;
+   }
+   if (!/^[a-z0-9]/.test(sld) || !/[a-z0-9]$/.test(sld)) {
+    return true;
+   }
+   return /[^a-z0-9-]/.test(sld);
+  }
+
+  function ixirLookupExtras(show) {
+   jQuery('.ixir-spotlights, .suggested-domains').toggleClass('is-suppressed', !show);
   }
 
   function ixirHeadline(domain, parsed) {
@@ -142,10 +203,12 @@
     ixirShowError('Sorgulanamadı, lütfen tekrar deneyin.');
     return;
    }
-   if (domain.isValidDomain === false) {
+   if (domain.isValidDomain === false || ixirSldInvalid(domain.sld || (parsed && parsed.sld))) {
     ixirShowStatus(result.find('.domain-invalid'));
+    ixirLookupExtras(false);
     return;
    }
+   ixirLookupExtras(true);
    var name = domain.domainName || domain.idnDomainName || (parsed && parsed.full) || jQuery('#inputDomain').val();
    var available = ixirAvailability(domain);
    if (available === true) {
@@ -189,7 +252,9 @@
    } else if (available === false) {
     result.find('button.unavailable').removeClass('w-hidden').show();
    } else {
-    return false;
+    var pendingBtn = result.find('button.btn-add-to-cart').removeClass('w-hidden').show()
+     .attr('data-domain', String(domain.domainName || '').toLowerCase());
+    ixirSetCartButtons(pendingBtn, '');
    }
    result.css('display', 'flex');
    return true;
@@ -224,29 +289,94 @@
      (parseInt(b.getAttribute('data-ixir-order'), 10) || 0);
    });
    container.append(cards);
+   ixirRenderSpotSlider();
   }
 
-  function ixirSpotlightFallback() {
+  var ixirSpotPageIndex = 0;
+  var ixirSpotPerPage = 12;
+
+  function ixirRenderSpotSlider() {
+   var root = jQuery('.ixir-spotlights');
+   var cards = root.find('.spotlight-tlds-container').children('.spotlight-tld-container');
+   var pages = Math.max(1, Math.ceil(cards.length / ixirSpotPerPage));
+   if (ixirSpotPageIndex >= pages) {
+    ixirSpotPageIndex = pages - 1;
+   }
+   if (ixirSpotPageIndex < 0) {
+    ixirSpotPageIndex = 0;
+   }
+   var start = ixirSpotPageIndex * ixirSpotPerPage;
+   var end = start + ixirSpotPerPage;
+   cards.each(function(index) {
+    jQuery(this).toggleClass('is-spot-visible', index >= start && index < end);
+   });
+   root.toggleClass('is-spot-ready', cards.length > 0);
+   root.find('.ixir-spot-prev').prop('disabled', ixirSpotPageIndex <= 0);
+   root.find('.ixir-spot-next').prop('disabled', ixirSpotPageIndex >= pages - 1);
+   var dots = root.find('.ixir-spot-dots');
+   dots.empty();
+   root.find('.ixir-spot-controls').toggle(pages > 1);
+   if (pages < 2) {
+    return;
+   }
+   for (var i = 0; i < pages; i++) {
+    var dot = jQuery('<span class="ixir-spot-dot"></span>');
+    if (i === ixirSpotPageIndex) {
+     dot.addClass('is-active');
+    }
+    dots.append(dot);
+   }
+  }
+
+  function ixirBindSpotSlider() {
+   var root = jQuery('.ixir-spotlights');
+   if (!root.length || root.data('ixirSpotBound')) {
+    return;
+   }
+   root.data('ixirSpotBound', 1);
+   root.on('click', '.ixir-spot-prev', function() {
+    ixirSpotPageIndex -= 1;
+    ixirRenderSpotSlider();
+   });
+   root.on('click', '.ixir-spot-next', function() {
+    ixirSpotPageIndex += 1;
+    ixirRenderSpotSlider();
+   });
+  }
+
+  function ixirRevealMissedSpotlights(parsed) {
    jQuery('.ixir-spotlights .spotlight-tld').each(function() {
     var box = jQuery(this);
+    if (box.find('.domain-lookup-result').is(':visible')) {
+     return;
+    }
+    var price = jQuery.trim(box.find('span.available.price').attr('data-fallback') || '');
+    var tld = jQuery.trim(box.find('.ixir-spot-tld').text() || '').replace(/^\./, '');
     box.find('.domain-lookup-spotlight-loader').hide();
-    box.find('.domain-lookup-result').hide();
+    if (!price || price === '-' || !tld || !parsed || !parsed.sld) {
+     box.find('.domain-lookup-result').hide();
+     return;
+    }
+    ixirFillSpotlight({
+     tld: tld,
+     tldNoDots: String(tld).replace(/\./g, ''),
+     domainName: parsed.sld + '.' + tld,
+     isAvailable: true,
+     isValidDomain: true,
+     pricing: { 1: { register: price } }
+    });
    });
   }
 
   function ixirSpotlightTlds() {
-   return {
-    com: 1,
-    net: 1,
-    'com.tr': 1,
-    'net.tr': 1,
-    tr: 1,
-    xyz: 1,
-    info: 1,
-    pro: 1,
-    org: 1,
-    work: 1
-   };
+   var map = {};
+   jQuery('.ixir-spotlights .ixir-spot-tld').each(function() {
+    var tld = jQuery.trim(jQuery(this).text() || '').replace(/^\./, '').toLowerCase();
+    if (tld) {
+     map[tld] = 1;
+    }
+   });
+   return map;
   }
 
   function ixirSuggestionTld(domain) {
@@ -257,38 +387,47 @@
    if (!domain || (domain.error && !domain.domainName)) {
     return false;
    }
-   if (ixirAvailability(domain) === false) {
+   if (ixirAvailability(domain) !== true) {
     return false;
    }
    var tld = ixirSuggestionTld(domain);
    if (!tld) {
     return false;
    }
-   if (ixirSpotlightTlds()[tld]) {
-    return false;
-   }
-   if (parsed && tld === String(parsed.tld || '').toLowerCase()) {
-    return false;
-   }
-   var full = String(domain.domainName || '').toLowerCase();
+   var sld = String(domain.sld || '').toLowerCase();
+   var full = String(domain.domainName || (sld && tld ? sld + '.' + tld : '')).toLowerCase();
    if (parsed && parsed.full && full === String(parsed.full).toLowerCase()) {
+    return false;
+   }
+   if (parsed && sld && sld === String(parsed.sld || '').toLowerCase() && ixirSpotlightTlds()[tld]) {
     return false;
    }
    return true;
   }
 
+  function ixirSuggestionsLoading(on) {
+   var box = jQuery('.suggested-domains');
+   var loader = jQuery('#suggestionsLoader');
+   if (on) {
+    box.addClass('is-loading');
+    loader.attr('aria-hidden', 'false');
+    return;
+   }
+   box.removeClass('is-loading');
+   loader.attr('aria-hidden', 'true');
+  }
+
   function ixirFillSuggestions(list, parsed, allowFallback) {
+   if (jQuery('.suggested-domains').hasClass('is-suppressed')) {
+    return;
+   }
    var suggestions = jQuery('#domainSuggestions');
    suggestions.find('.clone').remove();
-   jQuery('.domain-lookup-suggestions-loader').hide();
+   ixirSuggestionsLoading(false);
    list = jQuery.grep(list || [], function(domain) {
     return ixirKeepSuggestion(domain, parsed);
    });
    if (!list.length) {
-    if (allowFallback !== false) {
-     ixirFallbackSuggestions(parsed);
-     return;
-    }
     jQuery('.suggested-domains').hide();
     return;
    }
@@ -316,63 +455,28 @@
       return;
      }
     } else {
+     row.find('span.price').html(ixirRegisterPrice(pricing, domain.price || ''));
+     row.find('button.unavailable').remove();
      row.find('button.btn-add-to-cart').attr('data-domain', String(full).toLowerCase());
      ixirSetCartButtons(row.find('button.btn-add-to-cart'), '');
-     row.find('span.price').html(ixirRegisterPrice(pricing, domain.price || ''));
     }
-    if (count >= 8) {
-     row.hide();
-    } else {
-     row.css('display', 'flex');
+    if (count >= 14) {
+     return;
     }
+    row.css('display', 'flex');
     suggestions.append(row);
     count += 1;
    });
    if (!suggestions.find('div.domain-suggestion.clone').length) {
-    if (allowFallback !== false) {
-     ixirFallbackSuggestions(parsed);
-     return;
-    }
     jQuery('.suggested-domains').hide();
     return;
    }
    if (suggestions.find('div.domain-suggestion.clone:hidden').length) {
     jQuery('div.more-suggestions').removeClass('w-hidden').show();
     jQuery('#moreSuggestions').show();
-    jQuery('#noMoreSuggestions').hide();
+   } else {
+    jQuery('div.more-suggestions').hide();
    }
-  }
-
-  function ixirFallbackSuggestions(parsed) {
-   var extras = [
-    { tld: 'online', price: '350' },
-    { tld: 'live', price: '169' },
-    { tld: 'tech', price: '550' },
-    { tld: 'app', price: '1150' },
-    { tld: 'co', price: '2080' },
-    { tld: 'eu', price: '600' },
-    { tld: 'me', price: '1150' },
-    { tld: 'club', price: '1400' },
-    { tld: 'site', price: '1960' },
-    { tld: 'blog', price: '1600' },
-    { tld: 'biz', price: '1100' },
-    { tld: 'pw', price: '260' },
-    { tld: 'io', price: '1760' },
-    { tld: 'studio', price: '1810' },
-    { tld: 'gen.tr', price: '150' },
-    { tld: 'web.tr', price: '150' },
-    { tld: 'market', price: '2450' }
-   ];
-   var list = [];
-   jQuery.each(extras, function(i, item) {
-    list.push({
-     sld: parsed.sld,
-     tld: item.tld,
-     domainName: parsed.sld + '.' + item.tld,
-     pricing: { 1: { register: item.price } }
-    });
-   });
-   ixirFillSuggestions(list, parsed, false);
   }
 
   var ixirBusy = false;
@@ -390,21 +494,12 @@
    }
   }
 
-  function ixirSearchHref(term) {
+  function ixirKeepCleanSearchUrl() {
+   if (!window.history || !window.history.replaceState || !window.location.search) {
+    return;
+   }
    var path = window.location.pathname || '/domain-sorgu';
-   return path + '?query=' + encodeURIComponent(term);
-  }
-
-  function ixirSyncSearchUrl(term) {
-   var next = ixirSearchHref(term);
-   if (ixirQueryFromLocation().toLowerCase() !== String(term).toLowerCase()) {
-    window.location.assign(next);
-    return true;
-   }
-   if (window.history && window.history.replaceState) {
-    window.history.replaceState({}, document.title, next);
-   }
-   return false;
+   window.history.replaceState({}, document.title, path);
   }
 
   function ixirHeaderOffset() {
@@ -435,7 +530,11 @@
    window.setTimeout(ixirScrollPastHero, 180);
   }
 
-  if (ixirQueryFromLocation() && !window.ixirArmDomainInput) {
+  var ixirBootTerm = ixirQueryFromLocation();
+  ixirKeepCleanSearchUrl();
+  window.addEventListener('pageshow', ixirKeepCleanSearchUrl);
+
+  if ((ixirBootTerm || jQuery.trim(jQuery('#inputDomain').val() || '')) && !window.ixirArmDomainInput) {
    var stopHeroFocus = function(e) {
     if (e.target && e.target.id === 'inputDomain') {
      e.target.blur();
@@ -537,9 +636,7 @@
    if (urlTerm) {
     input.val(urlTerm);
    }
-   if (ixirSyncSearchUrl(urlTerm)) {
-    return;
-   }
+   ixirKeepCleanSearchUrl();
    if (ixirBusy) {
     return;
    }
@@ -556,14 +653,26 @@
    jQuery('#btnCheckAvailability').attr('disabled', 'disabled').addClass('disabled');
    ixirShowResults();
    ixirScheduleScrollPastHero();
+   if (ixirSldInvalid(parsed.sld)) {
+    ixirBusy = false;
+    jQuery('#btnCheckAvailability').removeAttr('disabled').removeClass('disabled');
+    jQuery('#primaryLookupSearching').hide();
+    jQuery('#primaryLookupResult').removeClass('w-hidden').show().children().hide();
+    ixirShowStatus(jQuery('#primaryLookupResult .domain-invalid'));
+    ixirLookupExtras(false);
+    return;
+   }
+   ixirLookupExtras(true);
    jQuery('#primaryLookupSearching').show();
    jQuery('#primaryLookupResult').addClass('w-hidden').hide();
    jQuery('.ixir-spotlights .domain-lookup-result').hide();
    jQuery('.ixir-spotlights .domain-lookup-spotlight-loader').show();
-   jQuery('.domain-lookup-suggestions-loader').hide();
+   ixirSpotPageIndex = 0;
+   ixirRenderSpotSlider();
    jQuery('#domainSuggestions').find('.clone').remove();
    jQuery('#domainSuggestions').addClass('w-hidden');
    jQuery('.suggested-domains').removeClass('w-hidden').show();
+   ixirSuggestionsLoading(true);
    jQuery('div.more-suggestions').hide();
    ixirSetCartButtons(jQuery('.ixir-domain-page .btn-add-to-cart'), '');
 
@@ -587,21 +696,12 @@
       }
      });
     }
-    if (!filled) {
-     ixirSpotlightFallback();
-    } else {
-     jQuery('.ixir-spotlights .spotlight-tld').each(function() {
-      var box = jQuery(this);
-      if (box.find('.domain-lookup-result').is(':visible')) {
-       return;
-      }
-      box.find('.domain-lookup-spotlight-loader').hide();
-      box.find('.domain-lookup-result').hide();
-     });
-     ixirSortSpotlight();
+    if (!jQuery('.ixir-spotlights').hasClass('is-suppressed')) {
+     ixirRevealMissedSpotlights(parsed);
+     ixirRenderSpotSlider();
     }
    }).fail(function() {
-    ixirSpotlightFallback();
+    ixirRevealMissedSpotlights(parsed);
    }).always(doneOne);
 
    ixirPostJson(payload + '&type=suggestions').done(function(data) {
@@ -619,7 +719,8 @@
     }
     ixirFillSuggestions(list, parsed);
    }).fail(function() {
-    ixirFallbackSuggestions(parsed);
+    ixirSuggestionsLoading(false);
+    jQuery('.suggested-domains').hide();
    }).always(doneOne);
   }
 
@@ -637,85 +738,12 @@
    return jQuery('<div/>').text(String(text || '')).html();
   }
 
-  function ixirCartItemIcon(type) {
-   if (type === 'domain' || type === 'renewal') {
-    return 'fa-globe';
-   }
-   if (type === 'addon') {
-    return 'fa-puzzle-piece';
-   }
-   return 'fa-cube';
-  }
-
   function ixirPaintMiniCart(payload) {
    var items = (payload && payload.items) ? payload.items : [];
    var count = (payload && payload.cartCount !== undefined) ? parseInt(payload.cartCount, 10) : items.length;
-   if (isNaN(count) || count < 0) {
-    count = items.length;
+   if (window.ixirPaintCartMenus) {
+    window.ixirPaintCartMenus(items, count);
    }
-   var root = window.whmcsBaseUrl || '';
-   jQuery('.ixir-cart-toggle').each(function() {
-    var $a = jQuery(this);
-    var $badge = $a.find('.cart-item-count');
-    if (count > 0) {
-     if (!$badge.length) {
-      $a.append('<span class="badge badge-danger cart-item-count">' + count + '</span>');
-     } else {
-      $badge.text(count).show();
-     }
-    } else {
-     $badge.remove();
-    }
-   });
-   jQuery('#cartItemCount').text(count);
-   jQuery('.ixir-cart-menu').each(function() {
-    var $menu = jQuery(this);
-    var $actions = $menu.find('.ixir-cart-head-actions');
-    var $count = $actions.find('.ixir-cart-count');
-    if (count > 0) {
-     if (!$count.length) {
-      $actions.prepend('<span class="ixir-cart-count">' + count + ' ürün</span>');
-     } else {
-      $count.text(count + ' ürün').show();
-     }
-    } else {
-     $count.remove();
-    }
-    $menu.find('.ixir-cart-items, .ixir-cart-empty').remove();
-    var html = '';
-    if (items.length) {
-     html += '<ul class="ixir-cart-items">';
-     jQuery.each(items, function(i, item) {
-      var type = item.type || 'product';
-      var name = ixirEsc(item.name || 'Ürün');
-      var meta = item.meta ? '<span class="ixir-cart-item-meta">' + ixirEsc(item.meta) + '</span>' : '';
-      var qty = item.qty ? '<em>x' + ixirEsc(item.qty) + '</em>' : '';
-      var remove = '';
-      if (item.removeType) {
-       var href = root + '/cart.php?a=remove&r=' + encodeURIComponent(item.removeType) +
-        '&i=' + encodeURIComponent(item.removeIndex);
-       if (item.renewalType) {
-        href += '&rt=' + encodeURIComponent(item.renewalType);
-       }
-       remove = '<a href="' + href + '" class="ixir-cart-item-remove" data-type="' +
-        ixirEsc(item.removeType) + '" data-index="' + ixirEsc(item.removeIndex) +
-        '" data-name="' + name + '"' +
-        (item.renewalType ? ' data-rt="' + ixirEsc(item.renewalType) + '"' : '') +
-        ' title="Kaldır" aria-label="' + name + ' ürününü sepetten kaldır">' +
-        '<i class="fas fa-times" aria-hidden="true"></i></a>';
-      }
-      html += '<li><span class="ixir-cart-item-icon"><i class="fas ' + ixirCartItemIcon(type) +
-       '"></i></span><span class="ixir-cart-item-body"><span class="ixir-cart-item-name">' + name + qty +
-       '</span>' + meta + '</span>' + remove + '</li>';
-     });
-     html += '</ul>';
-    } else {
-     html =
-      '<div class="ixir-cart-empty"><span class="ixir-cart-empty-icon"><i class="fas fa-shopping-basket"></i></span>' +
-      '<strong>Sepetiniz boş</strong><span class="ixir-cart-empty-text">Henüz ürün eklemediniz</span></div>';
-    }
-    $menu.find('.ixir-cart-head').after(html);
-   });
   }
 
   function ixirSetCartButtons(buttons, state) {
@@ -820,8 +848,7 @@
    var hidden = jQuery('#domainSuggestions .domain-suggestion.clone:hidden');
    hidden.slice(0, 6).css('display', 'flex');
    if (!jQuery('#domainSuggestions .domain-suggestion.clone:hidden').length) {
-    jQuery('#moreSuggestions').hide();
-    jQuery('#noMoreSuggestions').removeClass('w-hidden').show();
+    jQuery('div.more-suggestions').hide();
    }
   });
 
@@ -1091,5 +1118,8 @@
    }
    render();
   })();
+
+  ixirBindSpotSlider();
+  ixirRenderSpotSlider();
  })();
 </script>
