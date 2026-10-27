@@ -68,15 +68,25 @@
      {if $item.qty > 1}
       <span class="ixir-cart-item-qty">{$item.qty}</span>
      {/if}
-     {if isset($item.removeType)}
-      <a
-       href="{$WEB_ROOT}/cart.php?a=remove&amp;r={$item.removeType|escape:'url'}&amp;i={$item.removeIndex|escape:'url'}{if isset($item.renewalType) && $item.renewalType}&amp;rt={$item.renewalType|escape:'url'}{/if}"
-       class="ixir-cart-item-remove" data-type="{$item.removeType|escape}" data-index="{$item.removeIndex|escape}"
-       data-indexes="{$item.removeIndex|escape}" data-name="{$item.name|escape}"
-       {if isset($item.renewalType) && $item.renewalType}data-rt="{$item.renewalType|escape}" {/if} title="Tümünü kaldır"
-       aria-label="{$item.name|escape} paketinin tümünü sepetten kaldır">
-       <i class="fas fa-trash-alt" aria-hidden="true"></i>
-      </a>
+     {if (!empty($item.configureUrl) && $item.type == 'product') || isset($item.removeType)}
+      <span class="ixir-cart-item-actions">
+       {if !empty($item.configureUrl) && $item.type == 'product'}
+        <a href="{$WEB_ROOT}{$item.configureUrl|escape}" class="ixir-cart-item-edit"
+         title="Yapılandırmayı düzenle" aria-label="{$item.name|escape} yapılandırmasını düzenle">
+         <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+        </a>
+       {/if}
+       {if isset($item.removeType)}
+        <a
+         href="{$WEB_ROOT}/cart.php?a=remove&amp;r={$item.removeType|escape:'url'}&amp;i={$item.removeIndex|escape:'url'}{if isset($item.renewalType) && $item.renewalType}&amp;rt={$item.renewalType|escape:'url'}{/if}"
+         class="ixir-cart-item-remove" data-type="{$item.removeType|escape}" data-index="{$item.removeIndex|escape}"
+         data-indexes="{$item.removeIndex|escape}" data-name="{$item.name|escape}"
+         {if isset($item.renewalType) && $item.renewalType}data-rt="{$item.renewalType|escape}" {/if} title="Tümünü kaldır"
+         aria-label="{$item.name|escape} paketinin tümünü sepetten kaldır">
+         <i class="fas fa-trash-alt" aria-hidden="true"></i>
+        </a>
+       {/if}
+      </span>
      {/if}
     </li>
    {/foreach}

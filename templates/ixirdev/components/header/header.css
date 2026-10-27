@@ -1209,8 +1209,47 @@ body:has(.news-bar:not(.is-hidden)) {
  font-weight: 700;
  line-height: 1;
 }
-.ixir-cart-items li > .ixir-cart-item-body + .ixir-cart-item-remove {
+.ixir-cart-items li > .ixir-cart-item-actions {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
  margin-left: auto;
+ margin-top: 4px;
+ flex: 0 0 auto;
+}
+.ixir-cart-item-edit {
+ flex: 0 0 28px;
+ width: 28px;
+ height: 28px;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ border-radius: 50%;
+ background: transparent;
+ color: #94a3b8;
+ font-size: 12px;
+ line-height: 1;
+ text-decoration: none !important;
+ cursor: pointer;
+ appearance: none;
+ transition:
+  color 0.2s ease,
+  background 0.2s ease;
+}
+.ixir-cart-item-edit i {
+ display: block;
+ font-size: inherit;
+ line-height: 1;
+}
+.ixir-cart-item-edit:hover,
+.ixir-cart-item-edit:focus {
+ background: #e8effc;
+ color: #386ce0;
+ text-decoration: none !important;
+ outline: none;
 }
 .ixir-cart-item-product {
  display: block;
@@ -1311,8 +1350,7 @@ body:has(.news-bar:not(.is-hidden)) {
  display: inline-flex;
  align-items: center;
  justify-content: center;
- margin-left: 8px;
- margin-top: 4px;
+ margin: 0;
  padding: 0;
  border: 0;
  border-radius: 50%;
@@ -1326,6 +1364,10 @@ body:has(.news-bar:not(.is-hidden)) {
  transition:
   color 0.2s ease,
   background 0.2s ease;
+}
+.ixir-cart-items li > .ixir-cart-item-body + .ixir-cart-item-remove {
+ margin-left: auto;
+ margin-top: 4px;
 }
 .ixir-cart-item-remove i {
  display: block;

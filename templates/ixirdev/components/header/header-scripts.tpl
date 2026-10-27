@@ -47,42 +47,54 @@
 
  function ixirNestCartDomains(groups) {
   var products = [];
-  groups.forEach(function(group) {
-   if (group && group.type === 'product') products.push(group);
+  (groups || []).forEach(function(group) {
+   if (!group || group.type !== 'product') return;
+   if (!group.addons) group.addons = [];
+   var keptDomain = false;
+   group.addons = group.addons.filter(function(addon) {
+    if (!addon) return false;
+    if (addon.type === 'domain' || addon.name === 'Domain Kaydı') {
+     if (keptDomain) return false;
+     keptDomain = true;
+     return true;
+    }
+    return true;
+   });
+   products.push(group);
   });
-  if (!products.length) return groups;
   var out = [];
-  groups.forEach(function(group) {
+  (groups || []).forEach(function(group) {
    if (!group || group.type !== 'domain') {
+    if (group && group.type === 'product') {
+     group.addonsLabel = group.addons && group.addons.length ? ixirCartExtrasLabel(group.addons) : '';
+    }
     out.push(group);
     return;
    }
    var name = String(group.name || '').toLowerCase().trim();
    var host = null;
    for (var i = 0; i < products.length; i++) {
+    var already = (products[i].addons || []).some(function(row) {
+     return row && (row.type === 'domain' || row.name === 'Domain Kaydı');
+    });
+    if (already) continue;
     var bound = String(products[i].meta || '').toLowerCase().trim();
     if (bound && name && bound === name) {
      host = products[i];
      break;
     }
    }
-   if (!host && products.length === 1) host = products[0];
    if (!host) {
     out.push(group);
     return;
    }
-   if (!host.addons) host.addons = [];
-   var exists = host.addons.some(function(row) {
-    return row.type === 'domain' && String(row.meta || '').toLowerCase() === name;
+   host.addons.unshift({
+    type: 'domain',
+    name: 'Domain Kaydı',
+    meta: group.name || name,
+    qty: 0
    });
-   if (!exists) {
-    host.addons.unshift({
-     type: 'domain',
-     name: 'Domain Kaydı',
-     meta: group.name || name,
-     qty: 0
-    });
-   }
+   host.addonsLabel = ixirCartExtrasLabel(host.addons);
    host.meta = '';
   });
   return out;
@@ -165,11 +177,13 @@
      indexes: [],
      addons: [],
      removeType: item.removeType || '',
-     renewalType: item.renewalType || ''
+     renewalType: item.renewalType || '',
+     configureUrl: item.configureUrl || ''
     };
     order.push(map[key]);
    }
    if (!map[key].product && product) map[key].product = product;
+   if (!map[key].configureUrl && item.configureUrl) map[key].configureUrl = item.configureUrl;
    map[key].qty += qty;
    indexes.forEach(function(index) {
     if (map[key].indexes.indexOf(index) === -1) map[key].indexes.push(index);
@@ -223,9 +237,21 @@
    var qty = group.qty > 1 ? '<span class="ixir-cart-item-qty">' + group.qty + '</span>' : '';
    var icon = group.type === 'domain' || group.type === 'renewal' ? 'fa-globe' :
     group.type === 'addon' ? 'fa-puzzle-piece' : 'fa-cube';
+   var actions = '';
+   var edit = '';
    var remove = '';
    var removeType = group.removeType || (group.type === 'domain' || group.type === 'renewal' ? 'd' : group.type === 'addon' ? 'a' : 'p');
    if (group.type === 'renewal' && !group.removeType) removeType = 'r';
+   var configureUrl = group.configureUrl || '';
+   if (!configureUrl && group.type === 'product' && group.indexes.length) {
+    var configureUrls = window.ixirCartConfigureUrls || {};
+    configureUrl = configureUrls[group.indexes[0]] || configureUrls[String(group.indexes[0])] || '';
+   }
+   if (configureUrl && group.type === 'product') {
+    var editHref = configureUrl.charAt(0) === '/' ? root + configureUrl : root + '/' + configureUrl;
+    edit = '<a href="' + editHref + '" class="ixir-cart-item-edit" title="Yapılandırmayı düzenle" aria-label="' +
+     name + ' yapılandırmasını düzenle"><i class="fas fa-pencil-alt" aria-hidden="true"></i></a>';
+   }
    if (group.indexes.length && removeType) {
     var indexes = group.indexes.join(',');
     var first = group.indexes[0];
@@ -238,11 +264,14 @@
      ' title="Tümünü kaldır" aria-label="' + name + ' paketinin tümünü sepetten kaldır">' +
      '<i class="fas fa-trash-alt" aria-hidden="true"></i></a>';
    }
+   if (edit || remove) {
+    actions = '<span class="ixir-cart-item-actions">' + edit + remove + '</span>';
+   }
    var addonsHtml = ixirCartAddonHtml(group.addons);
    var toggleHtml = addonsHtml ? ixirCartAddonToggleHtml(ixirCartExtrasLabel(group.addons)) : '';
    html += '<li' + (addonsHtml ? ' class="has-addons addons-collapsed"' : '') + '><span class="ixir-cart-item-icon"><i class="fas ' + icon +
     '"></i></span><span class="ixir-cart-item-body"><span class="ixir-cart-item-name">' + name +
-    toggleHtml + '</span>' + product + meta + addonsHtml + '</span>' + qty + remove + '</li>';
+    toggleHtml + '</span>' + product + meta + addonsHtml + '</span>' + qty + actions + '</li>';
   });
   return html;
  }
@@ -609,8 +638,11 @@
      if (!$name.length) $name = $li.find('.ixir-cart-item-body > .ixir-cart-item-name').first().clone();
      $name.find('.ixir-cart-item-addons-toggle, em').remove();
      $name.children().remove();
-     var $remove = $li.children('.ixir-cart-item-remove').first();
-     if (!$remove.length) $remove = $li.find('> .ixir-cart-item-remove').first();
+     var $remove = $li.children('.ixir-cart-item-actions').children('.ixir-cart-item-remove').first();
+     if (!$remove.length) $remove = $li.children('.ixir-cart-item-remove').first();
+     if (!$remove.length) $remove = $li.find('> .ixir-cart-item-remove, > .ixir-cart-item-actions > .ixir-cart-item-remove').first();
+     var $edit = $li.children('.ixir-cart-item-actions').children('.ixir-cart-item-edit').first();
+     if (!$edit.length) $edit = $li.find('> .ixir-cart-item-actions > .ixir-cart-item-edit, > .ixir-cart-item-edit').first();
      var indexes = String($remove.attr('data-indexes') || $remove.attr('data-index') || '');
      var qty = parseInt($.trim($li.children('.ixir-cart-item-qty').first().text()), 10);
      if (!qty) {
@@ -631,6 +663,17 @@
        qty: 0
       });
      });
+     var configureUrl = '';
+     if ($edit.length) {
+      try {
+       var editPath = $edit.attr('href') || '';
+       var base = String(window.whmcsBaseUrl || '').replace(/\/$/, '');
+       if (base && editPath.indexOf(base) === 0) editPath = editPath.slice(base.length) || '/';
+       configureUrl = editPath;
+      } catch (e) {
+       configureUrl = $edit.attr('href') || '';
+      }
+     }
      items.push({
       type: type,
       name: $.trim($name.text()),
@@ -641,7 +684,8 @@
       removeIndex: indexes,
       removeIndexes: indexes ? indexes.split(',') : [],
       removeType: $remove.attr('data-type') || '',
-      renewalType: $remove.attr('data-rt') || ''
+      renewalType: $remove.attr('data-rt') || '',
+      configureUrl: configureUrl
      });
     });
     var groups = ixirNormalizeCartItems(items);
@@ -890,7 +934,25 @@
   updateIxirHeaderSpacer();
  });
 
- function ixirOpenMiniCart() {
+ window.ixirRevealCartExtras = function() {
+  var $ = window.jQuery;
+  if (!$) return;
+  $('.ixir-cart-menu .ixir-cart-items > li.has-addons').each(function() {
+   var $li = $(this);
+   var $addons = $li.find('> .ixir-cart-item-body > .ixir-cart-item-addons').first();
+   var $btn = $li.find('> .ixir-cart-item-body > .ixir-cart-item-name > .ixir-cart-item-addons-toggle').first();
+   if (!$addons.length) return;
+   $li.removeClass('addons-collapsed');
+   $addons.prop('hidden', false);
+   if ($btn.length) {
+    $btn.attr('aria-expanded', 'true');
+    $btn.attr('aria-label', 'Detayları gizle');
+    $btn.attr('title', 'Detayları gizle');
+   }
+  });
+ };
+
+ window.ixirOpenMiniCart = function() {
   document.querySelectorAll('.ixir-account-menu').forEach(function(menu) {
    menu.classList.remove('open');
    var toggle = menu.querySelector('.ixir-account-toggle');
@@ -909,7 +971,8 @@
   cart.classList.add('open');
   var toggle = cart.querySelector('.ixir-cart-toggle');
   if (toggle) toggle.setAttribute('aria-expanded', 'true');
- }
+  window.ixirRevealCartExtras();
+ };
 
  document.addEventListener('click', function(event) {
   var node = event.target;
@@ -926,20 +989,15 @@
   if (node.classList.contains('ixir-wh-buy') && !node.classList.contains('ssl-buy-btn')) {
    var buyPid = parseInt(node.getAttribute('data-pid'), 10) || 0;
    var href = String(node.getAttribute('href') || '');
-   var sepet = String(node.getAttribute('data-sepet') || '');
-   if (buyPid > 0 || (href && href !== '#' && href.indexOf('/sepet/') !== -1) || (sepet && sepet.indexOf('/sepet/') !== -1)) {
+   if (buyPid > 0 || (href && href !== '#' && href.indexOf('a=add') !== -1)) {
     event.preventDefault();
     event.stopPropagation();
     var base = (typeof whmcsBaseUrl === 'string' ? whmcsBaseUrl : '').replace(/\/$/, '');
     var cycle = node.getAttribute('data-billingcycle') || 'triennially';
-    var target = '';
-    if (buyPid > 0) {
-     target = base + '/cart.php?a=add&pid=' + buyPid + '&billingcycle=' + encodeURIComponent(cycle);
-    } else if (sepet.indexOf('/sepet/') !== -1) {
-     target = sepet;
-    } else {
-     target = href;
-    }
+    document.cookie = 'ixir_plan_conf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    var target = buyPid > 0
+     ? (base + '/cart.php?a=add&pid=' + buyPid + '&billingcycle=' + encodeURIComponent(cycle) + '&ixir_new=1')
+     : href;
     window.location.assign(target);
     return;
    }

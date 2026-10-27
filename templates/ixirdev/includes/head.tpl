@@ -31,7 +31,7 @@
  {/literal}
 </script>
 <link href="{$WEB_ROOT}/templates/{$template}/css/common.css?v={$versionHash}-r5" rel="stylesheet">
-<link href="{$WEB_ROOT}/templates/{$template}/components/header/header.css?v={$versionHash}-r47" rel="stylesheet">
+<link href="{$WEB_ROOT}/templates/{$template}/components/header/header.css?v={$versionHash}-r48" rel="stylesheet">
 {if $templatefile == 'homepage'}
  <link href="{$WEB_ROOT}/templates/{$template}/components/home/news-bar/news-bar.css?v={$versionHash}-r12"
   rel="stylesheet">
