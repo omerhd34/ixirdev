@@ -1,5 +1,5 @@
 {include file="orderforms/standard_cart/common.tpl"}
-<link href="{$WEB_ROOT}/templates/{$template}/css/configure-product.css?v=14" rel="stylesheet">
+<link href="{$WEB_ROOT}/templates/{$template}/css/configure-product.css?v=16" rel="stylesheet">
 
 <script>
 var _localLang = {
@@ -76,9 +76,9 @@ var _localLang = {
        {/foreach}
        {assign var="ixirMarked" value=false}
        <section class="ixir-cfg-card">
-        <h2><i class="fas fa-calendar-alt" aria-hidden="true"></i> Ödeme dönemi</h2>
+        <h2><i class="fas fa-calendar-alt" aria-hidden="true"></i> Ödeme Dönemi</h2>
         <p>Lütfen hizmetinizle ilgili seçenekleri yapılandırın ve ödeme işlemine devam edin.</p>
-        <div class="ixir-cfg-cycles" role="radiogroup" aria-label="Ödeme dönemi">
+        <div class="ixir-cfg-cycles" role="radiogroup" aria-label="Ödeme Dönemi">
          {foreach $ixirCycleOrder as $cycle}
           {if $pricing.$cycle}
            {assign var="ixirCheck" value=false}
@@ -311,7 +311,7 @@ var _localLang = {
         <i class="fas fa-fw fa-sync fa-spin"></i>
        </div>
        <h2><i class="fas fa-shopping-basket" aria-hidden="true"></i> Sipariş Özeti</h2>
-       <div class="summary-container" id="producttotal" data-product-title="{$ixirProductTitle|escape}" data-plan-label="{$ixirPlanLabel|escape}" data-raw-name="{$productinfo.name|escape}"{if $billingcycle == 'monthly'} data-ixir-host-months="1"{elseif $billingcycle == 'quarterly'} data-ixir-host-months="3"{elseif $billingcycle == 'semiannually'} data-ixir-host-months="6"{elseif $billingcycle == 'annually'} data-ixir-host-months="12"{elseif $billingcycle == 'biennially'} data-ixir-host-months="24"{elseif $billingcycle == 'triennially'} data-ixir-host-months="36"{else} data-ixir-host-months="36"{/if}{if isset($ixirBoundDomain.name) && $ixirBoundDomain.name} data-ixir-domain="{$ixirBoundDomain.name|escape}"{/if}{if isset($ixirBoundDomain.billable) && $ixirBoundDomain.billable && $ixirBoundDomain.amountText} data-ixir-domain-price="{$ixirBoundDomain.amountText|escape}"{/if}{if isset($ixirBoundDomain.type) && $ixirBoundDomain.type} data-ixir-domain-type="{$ixirBoundDomain.type|escape}"{/if}></div>
+       <div class="summary-container" id="producttotal" data-product-title="{$ixirProductTitle|escape}" data-plan-label="{$ixirPlanLabel|escape}" data-raw-name="{$productinfo.name|escape}"{if $billingcycle == 'monthly'} data-ixir-host-months="1"{elseif $billingcycle == 'quarterly'} data-ixir-host-months="3"{elseif $billingcycle == 'semiannually'} data-ixir-host-months="6"{elseif $billingcycle == 'annually'} data-ixir-host-months="12"{elseif $billingcycle == 'biennially'} data-ixir-host-months="24"{elseif $billingcycle == 'triennially'} data-ixir-host-months="36"{else} data-ixir-host-months="36"{/if}{if isset($ixirBoundDomain.name) && $ixirBoundDomain.name} data-ixir-domain="{$ixirBoundDomain.name|escape}"{/if}{if isset($ixirBoundDomain.amountText) && $ixirBoundDomain.amountText !== ''} data-ixir-domain-price="{$ixirBoundDomain.amountText|escape}"{/if}{if isset($ixirBoundDomain.billable)} data-ixir-domain-billable="{if $ixirBoundDomain.billable}1{else}0{/if}"{/if}{if isset($ixirBoundDomain.type) && $ixirBoundDomain.type} data-ixir-domain-type="{$ixirBoundDomain.type|escape}"{/if}></div>
        <button type="submit" id="btnCompleteProductConfig">
         Devam Et <i class="fas fa-arrow-circle-right" aria-hidden="true"></i>
        </button>
@@ -469,10 +469,10 @@ var _localLang = {
       var months = parseInt(input.getAttribute('data-ixir-months') || '0', 10) || 1;
       if (months >= 36) cycleLabel = '3 Yıllık';
       else if (months >= 24) cycleLabel = '2 Yıllık';
-      else if (months >= 12) cycleLabel = 'Yıllık';
+      else if (months >= 12) cycleLabel = '1 Yıllık';
       else if (months >= 6) cycleLabel = '6 Aylık';
       else if (months >= 3) cycleLabel = '3 Aylık';
-      else cycleLabel = 'Aylık';
+      else cycleLabel = '1 Aylık';
      }
      if (cycleEl) cycleEl.textContent = cycleLabel;
      else {
@@ -529,7 +529,8 @@ var _localLang = {
 
    function formatSummaryMoney(value) {
     var negative = value < 0;
-    var amount = Math.abs(value).toFixed(2);
+    var fixed = Math.abs(Number(value) || 0).toFixed(2).split('.');
+    var amount = fixed[0] + ',' + fixed[1];
     if (negative) amount = '-' + amount;
     return '₺' + amount;
    }
@@ -589,11 +590,13 @@ var _localLang = {
     }
     if (!name) return null;
     var amount = parseSummaryMoney(root.getAttribute('data-ixir-domain-price'));
-    if (amount === null || amount <= 0) return null;
+    if (amount === null) amount = 0;
+    var billableAttr = root.getAttribute('data-ixir-domain-billable');
+    var billable = billableAttr === null ? amount > 0 : billableAttr === '1';
     return {
      name: name,
      key: name.toLocaleLowerCase('tr-TR'),
-     amount: amount
+     amount: billable ? amount : 0
     };
    }
 
@@ -678,6 +681,7 @@ var _localLang = {
      var baseRight = summarySide(baseRow, 'right');
      var productAmount = parseSummaryMoney(baseRight ? baseRight.textContent : '');
      if (productAmount === null) return;
+     if (baseRight) baseRight.textContent = formatSummaryMoney(productAmount);
      if (!productRow && cycleRow) extras = 0;
      var sample = baseRight.textContent;
      rows.forEach(function (row) {
@@ -715,6 +719,9 @@ var _localLang = {
       var domainRow = document.createElement('div');
       domainRow.className = 'clearfix ixir-summary-domain';
       domainRow.innerHTML = '<span class="pull-left float-left"></span><span class="pull-right float-right"></span>';
+      domainRow.style.borderTop = '1px solid #eef2f7';
+      domainRow.style.paddingTop = '12px';
+      domainRow.style.marginTop = '4px';
       var domainLeft = summarySide(domainRow, 'left');
       var domainRight = summarySide(domainRow, 'right');
       if (domainLeft) domainLeft.textContent = domainItem.name;
@@ -735,12 +742,12 @@ var _localLang = {
      if (!taxRow) {
       taxRow = document.createElement('div');
       taxRow.className = 'clearfix ixir-summary-tax';
-      taxRow.innerHTML = '<span class="pull-left float-left">KDV %20</span><span class="pull-right float-right"></span>';
+      taxRow.innerHTML = '<span class="pull-left float-left">Vergi</span><span class="pull-right float-right"></span>';
       root.appendChild(taxRow);
      }
      var taxLeft = summarySide(taxRow, 'left');
      var taxRight = summarySide(taxRow, 'right');
-     if (taxLeft) taxLeft.textContent = 'KDV %20';
+     if (taxLeft) taxLeft.textContent = 'Vergi';
      if (taxRight) taxRight.textContent = formatSummaryMoney(tax, sample);
      var dueNode = root.querySelector('.total-due-today .amt');
      if (dueNode) dueNode.textContent = formatSummaryMoney(due, dueNode.textContent || sample);

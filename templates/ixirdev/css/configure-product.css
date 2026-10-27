@@ -419,12 +419,13 @@ body:has(#order-standard_cart.ixir-configure) {
 #order-standard_cart.ixir-configure .ixir-cfg-addon-copy span {
  display: -webkit-box;
  overflow: hidden;
+ max-width: 130ch;
  color: #64748b;
  font-size: 13px;
  font-weight: 400;
  line-height: 1.45;
  -webkit-box-orient: vertical;
- -webkit-line-clamp: 2;
+ line-clamp: 2;
 }
 
 #order-standard_cart.ixir-configure .ixir-cfg-addon-price {
@@ -693,6 +694,12 @@ body:has(#order-standard_cart.ixir-configure) {
  )
  + .ixir-summary-addon {
  border-top: 0 !important;
+}
+
+#order-standard_cart.ixir-configure .summary-container .ixir-summary-domain {
+ margin: 4px 0 0 !important;
+ padding: 12px 0 9px !important;
+ border-top: 1px solid #eef2f7 !important;
 }
 
 #order-standard_cart.ixir-configure .summary-container .clearfix::before,
