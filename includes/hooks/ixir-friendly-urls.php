@@ -544,7 +544,7 @@ function ixir_cart_configure_urls(array $cart)
             $path = ixir_plan_public_path((int) ($product['pid'] ?? 0), '');
         }
         if ($path !== '') {
-            $out[(string) $index] = '/sepet/' . $path;
+            $out[(string) $index] = '/ixir-cart-edit-domain.php?i=' . (int) $index;
         }
     }
     return $out;

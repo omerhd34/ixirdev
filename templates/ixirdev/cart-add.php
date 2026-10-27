@@ -433,6 +433,12 @@ try {
     $cartCount = 0;
     foreach ($grouped as $item) {
         $item['removeIndex'] = $item['removeIndexes'][0];
+        if (($item['type'] ?? '') === 'product' && function_exists('ixir_plan_path_for_index')) {
+            $configurePath = (string) ixir_plan_path_for_index($item['removeIndex']);
+            if ($configurePath !== '') {
+                $item['configureUrl'] = '/ixir-cart-edit-domain.php?i=' . (int) $item['removeIndex'];
+            }
+        }
         $cartCount += (int) $item['qty'];
         $items[] = $item;
     }
