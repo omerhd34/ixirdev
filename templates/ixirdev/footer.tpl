@@ -144,7 +144,7 @@
 </script>
 
 {if $templatefile == 'viewcart' && !$checkout}
- <link href="{$WEB_ROOT}/templates/{$template}/css/cart.css?v={$versionHash}-r55" rel="stylesheet">
+ <link href="{$WEB_ROOT}/templates/{$template}/css/cart.css?v={$versionHash}-r60" rel="stylesheet">
  <script>
   window.ixirCartConfigureUrls = {$ixirCartConfigureUrls|@json_encode nofilter};
   {literal}
@@ -229,6 +229,15 @@
      if (/ayl[ıi]k/.test(t)) return num > 0 ? num : 1;
      if (/y[ıi]l/.test(t)) return (num > 0 ? num : 1) * 12;
      return 0;
+    }
+
+    function normalizeCycleLabel(text) {
+     var t = String(text || '').replace(/\s+/g, ' ').trim();
+     if (!t) return '';
+     var yearMatch = t.match(/^(\d+)\s*[Yy][ıiİI]l(?:l[ıiİI]k)?$/);
+     if (yearMatch) return yearMatch[1] + ' Yıllık';
+     if (/^[Yy][ıiİI]ll[ıiİI]k$/.test(t)) return '1 Yıllık';
+     return t;
     }
 
     function productCycleMonths(row) {
@@ -607,7 +616,7 @@
    copy.appendChild(nameRow);
    var groupEl = document.createElement('div');
    groupEl.className = 'ixir-cart-group';
-   groupEl.textContent = 'Eklenti';
+   groupEl.textContent = 'Domain';
    copy.appendChild(groupEl);
    product.appendChild(copy);
 
@@ -654,6 +663,10 @@
      var group = domainRow.querySelector('.ixir-cart-main .ixir-cart-group');
      if (group) domainName = group.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
     }
+    if (!domainName) {
+     var descNode = domainRow.querySelector('.ixir-cart-main .ixir-cart-desc');
+     if (descNode) domainName = descNode.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+    }
     if (!domainName) return;
     var host = null;
     for (var i = 0; i < products.length; i++) {
@@ -663,7 +676,17 @@
       break;
      }
     }
+    if (!host) {
+     for (var j = 0; j < products.length; j++) {
+      if (products[j].querySelector('.ixir-cart-addon.is-domain')) continue;
+      var existing = (products[j].getAttribute('data-ixir-domain') || '').toLowerCase();
+      if (existing && existing !== domainName) continue;
+      host = products[j];
+      break;
+     }
+    }
     if (!host) return;
+    host.setAttribute('data-ixir-domain', domainName);
     var wrap = ensureAddonsWrap(host);
     var line = buildDomainAddonLine(domainRow);
     if (!line) return;
@@ -688,7 +711,7 @@
    var amount = parseMoney(rawPrice);
    var price = !isNaN(amount) ? formatMoney(rawPrice, amount) : stripCurrency(rawPrice);
    var total = price;
-   var cycleText = cycleNode ? cycleNode.textContent.replace(/\s+/g, ' ').trim() : '';
+   var cycleText = normalizeCycleLabel(cycleNode ? cycleNode.textContent.replace(/\s+/g, ' ').trim() : '');
 
    var row = document.createElement('div');
    row.className = 'ixir-cart-addon';
@@ -856,6 +879,7 @@
         cycleText = periodNode.textContent.replace(/\s+/g, ' ').trim();
        }
       }
+      cycleText = normalizeCycleLabel(cycleText);
       var cycleEl = document.createElement('div');
       cycleEl.className = 'ixir-cart-cycle';
       cycleEl.textContent = cycleText;
@@ -883,14 +907,14 @@
       pay = document.createElement('a');
       pay.className = 'ixir-cart-pay';
       pay.href = configurePath.charAt(0) === '/' ? payBase + configurePath : payBase + '/' + configurePath;
-      pay.innerHTML = '<span>Düzenle</span><i class="fas fa-pencil-alt" aria-hidden="true"></i>';
+      pay.innerHTML = '<i class="fas fa-pencil-alt" aria-hidden="true"></i>';
       pay.setAttribute('aria-label', 'Ürün yapılandırmasını düzenle');
       pay.title = 'Yapılandırmayı düzenle';
      } else {
       pay = document.createElement('button');
       pay.type = 'button';
       pay.className = 'ixir-cart-pay';
-      pay.innerHTML = '<span>Öde</span><i class="fas fa-arrow-right" aria-hidden="true"></i>';
+      pay.innerHTML = '<i class="fas fa-credit-card" aria-hidden="true"></i>';
       pay.setAttribute('aria-label', 'Yalnızca bu ürünü öde');
       pay.title = 'Yalnızca bu ürünü öde';
       pay.setAttribute('data-pay-index', payIndex);
@@ -931,7 +955,10 @@
     }
 
     if (remove && remove.parentNode) remove.parentNode.removeChild(remove);
-    if (remove) product.insertBefore(remove, product.firstChild);
+    var actions = document.createElement('div');
+    actions.className = 'ixir-cart-actions';
+    if (remove) actions.appendChild(remove);
+    if (pay) actions.appendChild(pay);
     var main = document.createElement('div');
     main.className = 'ixir-cart-main';
     main.appendChild(product);
@@ -939,7 +966,7 @@
     main.appendChild(cycleEl);
     main.appendChild(priceEl);
     main.appendChild(totalEl);
-    if (pay) main.appendChild(pay);
+    if (actions.childNodes.length) main.appendChild(actions);
     item.className = 'item ixir-cart-row';
     item.innerHTML = '';
     item.appendChild(main);

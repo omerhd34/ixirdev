@@ -249,7 +249,7 @@
           <div class="col-sm-4 item-price">
            {if count($domain.pricing) == 1 || $domain.type == 'transfer'}
             <span name="{$domain.domain}Price">{$domain.price}</span>
-            <span class="cycle">{$domain.regperiod} {$domain.yearsLanguage}</span>
+            <span class="cycle">{$domain.regperiod} Yıllık</span>
             <span class="renewal cycle">
              {if isset($domain.renewprice)}{lang key='domainrenewalprice'} <span
               class="renewal-price cycle">{$domain.renewprice->toPrefixed()}{$domain.shortRenewalYearsLanguage}{/if}</span>
@@ -259,7 +259,7 @@
             <div class="dropdown">
              <button class="btn btn-default btn-default btn-xs dropdown-toggle" type="button" id="{$domain.domain}Pricing"
               name="{$domain.domain}Pricing" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              {$domain.regperiod} {$domain.yearsLanguage}
+              {$domain.regperiod} Yıllık
               <span class="caret"></span>
              </button>
              <ul class="dropdown-menu" aria-labelledby="{$domain.domain}Pricing">
@@ -363,7 +363,7 @@
           </div>
           <div class="col-sm-4 item-price">
            <span>{$domain.price}</span>
-           <span class="cycle">{$domain.regperiod} {$LANG.orderyears}</span>
+           <span class="cycle">{$domain.regperiod} Yıllık</span>
           </div>
           <div class="col-sm-1">
            <button type="button" class="btn btn-link btn-xs btn-remove-from-cart"
@@ -605,14 +605,14 @@
         {/if}
         {if $taxrate}
          <div class="ixir-cart-total-row">
-          <span>Vergiler (%{$taxrate}) (₺)</span>
+          <span>Vergi (₺)</span>
           <span class="ixir-cart-total-sep">:</span>
           <span id="ixirTax">{$taxtotal}</span>
          </div>
         {/if}
         {if $taxrate2}
          <div class="ixir-cart-total-row">
-          <span>Vergiler (%{$taxrate2}) (₺)</span>
+          <span>Vergi (₺)</span>
           <span class="ixir-cart-total-sep">:</span>
           <span id="ixirTax2">{$taxtotal2}</span>
          </div>
@@ -623,7 +623,7 @@
          <span id="ixirGrand">{$total}</span>
         </div>
        </div>
-       <a class="ixir-cart-pay ixir-cart-pay-all" href="{$WEB_ROOT}/cart.php?a=checkout&amp;e=false" title="Sepetteki tüm ürünleri öder"><span>Tümünü öde</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+       <a class="ixir-cart-pay ixir-cart-pay-all" href="{$WEB_ROOT}/cart.php?a=checkout&amp;e=false" title="Sepetteki tüm ürünleri öder"><span>Ödeme Yap</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
       </div>
      {/if}
 

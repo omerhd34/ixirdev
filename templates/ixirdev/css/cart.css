@@ -1142,7 +1142,7 @@ body.page-viewcart #order-standard_cart .ixir-cart-addon {
 }
 
 body.page-viewcart #order-standard_cart .ixir-cart-addon .ixir-cart-product {
- padding-left: 28px;
+ padding-left: 0;
  box-sizing: border-box;
 }
 
@@ -1203,26 +1203,33 @@ body.page-viewcart #order-standard_cart .secondary-cart-sidebar {
  display: none !important;
 }
 
+body.page-viewcart #order-standard_cart .ixir-cart-actions {
+ display: inline-flex;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 8px;
+ justify-self: end;
+}
+
 body.page-viewcart #order-standard_cart .ixir-cart-pay {
  display: inline-flex;
  align-items: center;
  justify-content: center;
- gap: 8px;
- justify-self: end;
+ flex: 0 0 40px;
  box-sizing: border-box;
- width: auto;
- min-width: 108px;
+ width: 40px;
+ min-width: 40px;
  height: 40px;
  margin: 0;
- padding: 0 16px;
+ padding: 0;
  border: 0;
  border-radius: 8px;
  background: linear-gradient(180deg, #5b8def 0%, #386ce0 100%);
  box-shadow: 0 8px 16px rgba(56, 108, 224, 0.28);
  color: #fff;
- font-size: 15px;
+ font-size: 14px;
  font-weight: 700;
- line-height: 1.2;
+ line-height: 1;
  white-space: nowrap;
  cursor: pointer;
  text-decoration: none;
@@ -1270,7 +1277,9 @@ body.page-viewcart #order-standard_cart .ixir-cart-total-row {
  grid-template-columns: minmax(160px, 1fr) 18px minmax(140px, auto);
  gap: 14px;
  align-items: baseline;
- padding: 8px 0;
+ margin-bottom: 4px;
+ padding: 8px 0 12px;
+ border-bottom: 1px solid #e2e8f0;
  color: #64748b;
  font-size: 17px;
  line-height: 1.4;
@@ -1299,6 +1308,7 @@ body.page-viewcart #order-standard_cart .ixir-cart-pay-all {
  border-radius: 8px;
  font-size: 16px;
  text-decoration: none;
+ gap: 8px;
 }
 
 body.page-viewcart #order-standard_cart .ixir-cart-pay-all:hover,
@@ -1512,9 +1522,10 @@ body.page-viewcart #order-standard_cart .ixir-cart-remove {
  display: inline-flex;
  align-items: center;
  justify-content: center;
- justify-self: center;
+ flex: 0 0 40px;
  box-sizing: border-box;
  width: 40px;
+ min-width: 40px;
  height: 40px;
  margin: 0;
  padding: 0;
@@ -1603,18 +1614,21 @@ body.page-viewcart #order-standard_cart .ixir-cart-remove:focus-visible i {
  }
 
  body.page-viewcart #order-standard_cart .ixir-cart-addon .ixir-cart-product {
-  padding-left: 12px;
+  padding-left: 0;
  }
 
  body.page-viewcart #order-standard_cart .ixir-cart-product {
   grid-column: 1;
  }
 
- body.page-viewcart #order-standard_cart .ixir-cart-pay {
+ body.page-viewcart #order-standard_cart .ixir-cart-actions {
   grid-column: 1 / -1;
   justify-self: end;
-  width: auto;
-  min-width: 118px;
+ }
+
+ body.page-viewcart #order-standard_cart .ixir-cart-pay {
+  width: 40px;
+  min-width: 40px;
  }
 
  body.page-viewcart #order-standard_cart .ixir-cart-desc,
