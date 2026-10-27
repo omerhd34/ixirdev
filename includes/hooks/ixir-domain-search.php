@@ -1319,6 +1319,21 @@ function ixir_domain_add_to_cart_respond()
             $listed = true;
             break;
         }
+        if (!empty($item['addons']) && is_array($item['addons'])) {
+            foreach ($item['addons'] as $addon) {
+                if (!is_array($addon)) {
+                    continue;
+                }
+                $addonDomain = strtolower(trim((string) ($addon['meta'] ?? '')));
+                if (
+                    (($addon['type'] ?? '') === 'domain' || ($addon['name'] ?? '') === 'Domain Kaydı')
+                    && $addonDomain === $savedDomain
+                ) {
+                    $listed = true;
+                    break 2;
+                }
+            }
+        }
     }
     if (!empty($added['ok']) && $savedDomain !== '' && !$listed) {
         $items[] = [
@@ -2001,10 +2016,10 @@ function ixir_linux_configure_addons($vars)
             ->get();
 
         $cycleLabels = [
-            'monthly' => 'Aylık',
+            'monthly' => '1 Aylık',
             'quarterly' => '3 Aylık',
             'semiannually' => '6 Aylık',
-            'annually' => 'Yıllık',
+            'annually' => '1 Yıllık',
             'biennially' => '2 Yıllık',
             'triennially' => '3 Yıllık',
             'onetime' => 'Tek sefer',
@@ -2334,8 +2349,7 @@ function ixir_configure_bound_domain_summary($domainName, array $cart = [])
         }
     }
 
-    // Mevcut domain / nameserver güncellemesi: ücret yok
-    if (in_array($type, ['owndomain', 'own', 'subdomain', 'incart'], true)) {
+    if (in_array($type, ['owndomain', 'own', 'subdomain'], true)) {
         return [
             'name' => $domainName,
             'amount' => 0.0,
@@ -2344,6 +2358,9 @@ function ixir_configure_bound_domain_summary($domainName, array $cart = [])
             'regperiod' => $regperiod,
             'billable' => false,
         ];
+    }
+    if ($type === 'incart') {
+        $type = 'register';
     }
 
     $parts = explode('.', $domainName, 2);
@@ -2355,7 +2372,6 @@ function ixir_configure_bound_domain_summary($domainName, array $cart = [])
     $field = $type === 'transfer' ? 'transfer' : 'register';
     $amount = null;
 
-    // Çok yıllık kampanya fiyatı
     if ($field === 'register' && function_exists('ixir_domain_register_offers')) {
         $offers = ixir_domain_register_offers();
         $offer = $offers[$tld] ?? null;
@@ -2436,13 +2452,80 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
                 $tlds[] = '.' . $tld;
             }
         }
-        return [
+        $result = [
             'ixirSpotlightTlds' => ixir_domain_spotlight_tlds(),
             'registertlds' => $tlds,
             'transfertlds' => $tlds,
         ];
+        $cart = function_exists('ixir_cart_session') ? ixir_cart_session() : [];
+        $edit = (isset($_SESSION['ixirEditDomain']) && is_array($_SESSION['ixirEditDomain']))
+            ? $_SESSION['ixirEditDomain']
+            : [];
+        $editing = !empty($edit);
+        if (!$editing && function_exists('ixir_cart_prune_orphan_domains')) {
+            $pruned = ixir_cart_prune_orphan_domains($cart);
+            if ($pruned !== $cart && function_exists('ixir_cart_save')) {
+                ixir_cart_save($pruned);
+                $cart = $pruned;
+            }
+        }
+        $hasProduct = false;
+        if (!empty($cart['products']) && is_array($cart['products'])) {
+            foreach ($cart['products'] as $product) {
+                if (is_array($product) && !empty($product['pid'])) {
+                    $hasProduct = true;
+                    break;
+                }
+            }
+        }
+        $preferred = $editing ? strtolower(trim((string) ($edit['domain'] ?? ''))) : '';
+
+        if (!$hasProduct && !$editing) {
+            $result['incartdomains'] = [];
+            unset($_SESSION['ixirEditDomain'], $_SESSION['ixirLastAddedDomain']);
+            return $result;
+        }
+
+        $known = function_exists('ixir_cart_domain_names') ? ixir_cart_domain_names($cart) : [];
+        $incartdomains = [];
+        if (!empty($vars['incartdomains']) && is_array($vars['incartdomains'])) {
+            foreach ($vars['incartdomains'] as $row) {
+                $name = strtolower(trim((string) $row));
+                if ($name !== '' && !empty($known[$name])) {
+                    $incartdomains[$name] = $name;
+                }
+            }
+        }
+        foreach (array_keys($known) as $name) {
+            $incartdomains[$name] = $name;
+        }
+        if ($preferred !== '' && !empty($known[$preferred])) {
+            $incartdomains[$preferred] = $preferred;
+            $result['ixirPreferredIncart'] = $preferred;
+            $result['domainoption'] = 'incart';
+            $parts = explode('.', $preferred, 2);
+            if (count($parts) === 2) {
+                $result['sld'] = $parts[0];
+                $result['tld'] = '.' . $parts[1];
+            }
+        }
+        if ($incartdomains) {
+            $ordered = [];
+            if ($preferred !== '' && isset($incartdomains[$preferred])) {
+                $ordered[] = $preferred;
+                unset($incartdomains[$preferred]);
+            }
+            foreach ($incartdomains as $name) {
+                $ordered[] = $name;
+            }
+            $result['incartdomains'] = $ordered;
+        } else {
+            $result['incartdomains'] = [];
+        }
+        return $result;
     }
     if ($file === 'configureproduct') {
+        unset($_SESSION['ixirForceConf']);
         $planKey = ixir_linux_configure_plan_key($vars);
         $plans = ixir_linux_configure_prices();
         $result = [
@@ -2471,15 +2554,40 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
             $result['addons'] = $addons;
         }
         $cart = function_exists('ixir_cart_session') ? ixir_cart_session() : [];
+        if (function_exists('ixir_cart_restore_held_edit_product')) {
+            $cart = ixir_cart_restore_held_edit_product($cart);
+        }
         $productIndex = isset($vars['i']) ? (int) $vars['i'] : -1;
         if ($productIndex < 0 && isset($_REQUEST['i'])) {
             $productIndex = (int) $_REQUEST['i'];
         }
-        $latestDomain = function_exists('ixir_cart_last_domain')
-            ? ixir_cart_last_domain($cart)
+        if (
+            $productIndex < 0
+            && isset($_SESSION['ixirEditDomain']['i'])
+            && is_numeric($_SESSION['ixirEditDomain']['i'])
+        ) {
+            $productIndex = (int) $_SESSION['ixirEditDomain']['i'];
+        }
+        $editing = isset($_SESSION['ixirEditDomain']) && is_array($_SESSION['ixirEditDomain']);
+        $editIndex = $editing && array_key_exists('i', $_SESSION['ixirEditDomain'])
+            ? (int) $_SESSION['ixirEditDomain']['i']
+            : -1;
+        $productDomain = ($productIndex >= 0 && !empty($cart['products'][$productIndex]['domain']))
+            ? strtolower(trim((string) $cart['products'][$productIndex]['domain']))
             : '';
-        if ($latestDomain === '' && $productIndex >= 0 && !empty($cart['products'][$productIndex]['domain'])) {
-            $latestDomain = strtolower(trim((string) $cart['products'][$productIndex]['domain']));
+        if ($productDomain === '' && !empty($vars['domain'])) {
+            $productDomain = strtolower(trim((string) $vars['domain']));
+        }
+        if ($productDomain === '' && !empty($vars['productinfo']['domain'])) {
+            $productDomain = strtolower(trim((string) $vars['productinfo']['domain']));
+        }
+
+        $latestDomain = $productDomain;
+        if ($latestDomain === '' && $editing && !empty($_SESSION['ixirEditDomain']['domain'])) {
+            $latestDomain = strtolower(trim((string) $_SESSION['ixirEditDomain']['domain']));
+        }
+        if ($latestDomain === '' && function_exists('ixir_cart_last_domain')) {
+            $latestDomain = (string) ixir_cart_last_domain($cart);
         }
         if ($latestDomain === '') {
             $latestDomain = strtolower(trim((string) ($_SESSION['ixirLastAddedDomain'] ?? '')));
@@ -2493,6 +2601,9 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
             if (function_exists('ixir_cart_bind_latest_domain') && function_exists('ixir_cart_save')) {
                 $bindIndex = $productIndex >= 0 ? $productIndex : null;
                 $cart = ixir_cart_bind_latest_domain($cart ?: ixir_cart_session(), $latestDomain, $bindIndex);
+                if ($editing && function_exists('ixir_cart_drop_replaced_edit_domain')) {
+                    $cart = ixir_cart_drop_replaced_edit_domain($cart, $latestDomain);
+                }
                 ixir_cart_save($cart);
             }
             $domainSummary = ixir_configure_bound_domain_summary($latestDomain, is_array($cart) ? $cart : []);
@@ -2500,10 +2611,48 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
                 $result['ixirBoundDomain'] = $domainSummary;
             }
         }
+        if ($editing && $productDomain !== '' && empty($_SESSION['ixirEditDomain']['heldProduct'])) {
+            if (function_exists('ixir_cart_drop_replaced_edit_domain')) {
+                $cart = ixir_cart_drop_replaced_edit_domain($cart ?: ixir_cart_session(), $productDomain);
+                if (function_exists('ixir_cart_save')) {
+                    ixir_cart_save($cart);
+                }
+            }
+            unset($_SESSION['ixirEditDomain']);
+            $editing = false;
+        }
+        if (!empty($result['addons']) && is_array($result['addons']) && $productIndex >= 0) {
+            $restored = (isset($cart['products'][$productIndex]) && is_array($cart['products'][$productIndex]))
+                ? $cart['products'][$productIndex]
+                : [];
+            $heldAddons = [];
+            if (!empty($restored['addons']) && is_array($restored['addons'])) {
+                foreach ($restored['addons'] as $addon) {
+                    $addonId = is_array($addon)
+                        ? (int) ($addon['addonid'] ?? $addon['id'] ?? 0)
+                        : (int) $addon;
+                    if ($addonId > 0) {
+                        $heldAddons[$addonId] = true;
+                    }
+                }
+            }
+            if ($heldAddons) {
+                foreach ($result['addons'] as $index => $addon) {
+                    if (!empty($heldAddons[(int) ($addon['id'] ?? 0)])) {
+                        $result['addons'][$index]['status'] = true;
+                    }
+                }
+            }
+        }
         return $result;
     }
     if ($file === 'viewcart' && function_exists('ixir_cart_session')) {
         try {
+            if (function_exists('ixir_cart_abandon_domain_edit')) {
+                ixir_cart_abandon_domain_edit();
+            } else {
+                unset($_SESSION['ixirEditDomain']);
+            }
             $cart = function_exists('ixir_cart_sync_bound_domains')
                 ? ixir_cart_sync_bound_domains()
                 : ixir_cart_session();
@@ -2516,6 +2665,21 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
             $shown = (isset($vars['products']) && is_array($vars['products'])) ? $vars['products'] : [];
             if (!$sessionProducts) {
                 return $result;
+            }
+            $productsPatched = false;
+            foreach ($shown as $num => $row) {
+                if (!is_array($row) || !isset($sessionProducts[$num]) || !is_array($sessionProducts[$num])) {
+                    continue;
+                }
+                $sessionDomain = strtolower(trim((string) ($sessionProducts[$num]['domain'] ?? '')));
+                $shownDomain = strtolower(trim((string) ($row['domain'] ?? '')));
+                if ($sessionDomain !== '' && $sessionDomain !== $shownDomain) {
+                    $shown[$num]['domain'] = $sessionDomain;
+                    $productsPatched = true;
+                }
+            }
+            if ($productsPatched) {
+                $result['products'] = $shown;
             }
             $shownPids = [];
             foreach ($shown as $row) {
@@ -2531,10 +2695,10 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
                 }
             }
             $cycleLabels = [
-                'monthly' => 'Aylık',
+                'monthly' => '1 Aylık',
                 'quarterly' => '3 Aylık',
                 'semiannually' => '6 Aylık',
-                'annually' => 'Yıllık',
+                'annually' => '1 Yıllık',
                 'biennially' => '2 Yıllık',
                 'triennially' => '3 Yıllık',
             ];
