@@ -43,17 +43,19 @@ section#home-banner.ixir-hero {
  content: "";
  position: absolute;
  inset: 0;
- background: linear-gradient(90deg,
-   rgba(7, 11, 20, 0.55) 0%,
-   rgba(7, 11, 20, 0.28) 46%,
-   rgba(7, 11, 20, 0.08) 100%);
+ background: linear-gradient(
+  90deg,
+  rgba(7, 11, 20, 0.55) 0%,
+  rgba(7, 11, 20, 0.28) 46%,
+  rgba(7, 11, 20, 0.08) 100%
+ );
 }
 
 section#home-banner.ixir-hero .ixir-hero-photo.ixir-hero-photo--mail img {
  object-position: 66% center;
 }
 
-.ixir-hero>.container {
+.ixir-hero > .container {
  position: relative;
  z-index: 1;
  width: 100%;
@@ -71,7 +73,7 @@ section#home-banner.ixir-hero .ixir-hero-photo.ixir-hero-photo--mail img {
  max-width: 860px;
 }
 
-section#home-banner.ixir-hero>.container {
+section#home-banner.ixir-hero > .container {
  align-items: center;
 }
 
@@ -81,12 +83,12 @@ section#home-banner.ixir-hero .ixir-hero-main {
 }
 
 .ixir-hero-copy {
- animation: ixirHeroIn 0.7s ease both;
+ animation: none;
 }
 
 section#home-banner.ixir-hero .ixir-hero-copy,
 section#home-banner.ixir-hero h1,
-section#home-banner.ixir-hero .ixir-hero-copy>p {
+section#home-banner.ixir-hero .ixir-hero-copy > p {
  text-align: center;
 }
 
@@ -110,7 +112,7 @@ section#home-banner.ixir-hero .ixir-hero-copy .ixir-ssl-badge-pill {
  margin-left: auto !important;
 }
 
-section#home-banner.ixir-hero .ixir-hero-copy>p {
+section#home-banner.ixir-hero .ixir-hero-copy > p {
  font-size: 18px;
  font-weight: 400;
  color: rgba(255, 255, 255, 0.92);
@@ -125,7 +127,7 @@ section#home-banner.ixir-hero .ixir-hero-copy>p {
  align-items: center;
  gap: 18px 28px;
  margin-top: 30px;
- animation: ixirHeroIn 0.7s ease 0.12s both;
+ animation: none;
 }
 
 section#home-banner.ixir-hero .ixir-hero-actions {
@@ -242,19 +244,25 @@ section#home-banner.ixir-hero .ixir-hero-actions {
  user-select: none;
  touch-action: pan-y;
  border-top: 1px solid rgba(255, 255, 255, 0.1);
- background: linear-gradient(180deg,
-   rgba(0, 0, 0, 0) 0%,
-   rgba(0, 0, 0, 0.28) 100%);
- -webkit-mask-image: linear-gradient(90deg,
-   transparent 0,
-   #000 72px,
-   #000 calc(100% - 72px),
-   transparent);
- mask-image: linear-gradient(90deg,
-   transparent 0,
-   #000 72px,
-   #000 calc(100% - 72px),
-   transparent);
+ background: linear-gradient(
+  180deg,
+  rgba(0, 0, 0, 0) 0%,
+  rgba(0, 0, 0, 0.28) 100%
+ );
+ -webkit-mask-image: linear-gradient(
+  90deg,
+  transparent 0,
+  #000 72px,
+  #000 calc(100% - 72px),
+  transparent
+ );
+ mask-image: linear-gradient(
+  90deg,
+  transparent 0,
+  #000 72px,
+  #000 calc(100% - 72px),
+  transparent
+ );
 }
 
 .ixir-hero-strip.is-dragging,
@@ -314,18 +322,6 @@ section#home-banner.ixir-hero .ixir-hero-actions {
  transform: translateY(-50%);
 }
 
-@keyframes ixirHeroIn {
- from {
-  opacity: 0;
-  translate: 0 16px;
- }
-
- to {
-  opacity: 1;
-  translate: 0 0;
- }
-}
-
 @media (prefers-reduced-motion: reduce) {
  .ixir-hero-copy,
  .ixir-hero-actions {
@@ -360,9 +356,11 @@ section#home-banner.ixir-hero .ixir-hero-actions {
  }
 
  .ixir-hero-photo::after {
-  background: linear-gradient(180deg,
-    rgba(7, 11, 20, 0.78) 0%,
-    rgba(7, 11, 20, 0.62) 100%);
+  background: linear-gradient(
+   180deg,
+   rgba(7, 11, 20, 0.78) 0%,
+   rgba(7, 11, 20, 0.62) 100%
+  );
  }
 
  section#home-banner,
@@ -374,23 +372,27 @@ section#home-banner.ixir-hero .ixir-hero-actions {
   padding: 28px 0 0 !important;
  }
 
- .ixir-hero>.container {
+ .ixir-hero > .container {
   justify-content: flex-start;
   flex: 1 0 auto;
   min-height: min-content;
  }
 
  .ixir-hero-strip {
-  -webkit-mask-image: linear-gradient(90deg,
-    transparent 0,
-    #000 32px,
-    #000 calc(100% - 32px),
-    transparent);
-  mask-image: linear-gradient(90deg,
-    transparent 0,
-    #000 32px,
-    #000 calc(100% - 32px),
-    transparent);
+  -webkit-mask-image: linear-gradient(
+   90deg,
+   transparent 0,
+   #000 32px,
+   #000 calc(100% - 32px),
+   transparent
+  );
+  mask-image: linear-gradient(
+   90deg,
+   transparent 0,
+   #000 32px,
+   #000 calc(100% - 32px),
+   transparent
+  );
  }
 }
 
@@ -404,7 +406,7 @@ section#home-banner.ixir-hero .ixir-hero-actions {
   padding: 0 !important;
  }
 
- .ixir-hero>.container {
+ .ixir-hero > .container {
   justify-content: center;
   align-items: flex-start;
  }
@@ -419,7 +421,7 @@ section#home-banner.ixir-hero .ixir-hero-actions {
   font-size: 34px;
  }
 
- section#home-banner.ixir-hero .ixir-hero-copy>p {
+ section#home-banner.ixir-hero .ixir-hero-copy > p {
   font-size: 18px;
  }
 }
@@ -430,7 +432,7 @@ section#home-banner.ixir-hero .ixir-hero-actions {
   margin-bottom: 16px;
  }
 
- section#home-banner.ixir-hero .ixir-hero-copy>p {
+ section#home-banner.ixir-hero .ixir-hero-copy > p {
   font-size: 17px;
  }
 }
@@ -442,7 +444,7 @@ section#home-banner.ixir-hero .ixir-hero-actions {
   line-height: 1.15;
  }
 
- section#home-banner.ixir-hero .ixir-hero-copy>p {
+ section#home-banner.ixir-hero .ixir-hero-copy > p {
   font-size: 16px;
   line-height: 1.35;
  }
