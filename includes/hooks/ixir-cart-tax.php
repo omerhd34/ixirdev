@@ -85,10 +85,10 @@ function ixir_cart_cycle_months($cycle)
 function ixir_cart_cycle_label($cycle)
 {
     $labels = [
-        'monthly' => 'Aylık',
+        'monthly' => '1 Aylık',
         'quarterly' => '3 Aylık',
         'semiannually' => '6 Aylık',
-        'annually' => 'Yıllık',
+        'annually' => '1 Yıllık',
         'biennially' => '2 Yıllık',
         'triennially' => '3 Yıllık',
     ];
