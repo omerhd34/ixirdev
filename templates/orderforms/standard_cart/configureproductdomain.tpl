@@ -18,7 +18,7 @@
     <div class="domain-selection-options">
      <div class="option">
       <label class="ixir-dom-tab">
-       <input type="radio" name="domainoption" value="incart" id="selincart" class="no-icheck" {if $incartdomains && $domainoption eq "incart"}
+       <input type="radio" name="domainoption" value="incart" id="selincart" class="no-icheck" {if $incartdomains && ($domainoption eq "incart" || $ixirPreferredIncart)}
         checked{/if} />
        <i class="fas fa-shopping-basket" aria-hidden="true"></i>
        <span>Sepetteki Domain</span>
@@ -31,7 +31,7 @@
           <span class="ixir-dom-field-icon" aria-hidden="true"><i class="fas fa-globe"></i></span>
           <select id="incartsld" name="incartdomain" class="form-control">
            {foreach key=num item=incartdomain from=$incartdomains}
-            <option value="{$incartdomain}">{$incartdomain}</option>
+            <option value="{$incartdomain}"{if $ixirPreferredIncart && $incartdomain eq $ixirPreferredIncart} selected="selected"{/if}>{$incartdomain}</option>
            {/foreach}
           </select>
           <i class="fas fa-chevron-down ixir-dom-select-caret" aria-hidden="true"></i>
@@ -50,7 +50,7 @@
      {if $registerdomainenabled}
       <div class="option">
        <label class="ixir-dom-tab">
-        <input type="radio" name="domainoption" value="register" id="selregister" class="no-icheck" {if $domainoption eq "register" || (!$incartdomains && $domainoption eq "incart")}
+        <input type="radio" name="domainoption" value="register" id="selregister" class="no-icheck" {if !$ixirPreferredIncart && ($domainoption eq "register" || (!$incartdomains && $domainoption eq "incart"))}
          checked{/if} />
         <i class="fas fa-shopping-cart" aria-hidden="true"></i>
         <span>Yeni Domain Tescil</span>
@@ -1568,6 +1568,10 @@
 
   function ixirShowContinueNote(domain) {
    ixirRegisterAdded = true;
+   var optionField = document.getElementById('resultDomainOption');
+   if (optionField) {
+    optionField.value = 'register';
+   }
    var button = document.getElementById('btnDomainContinue');
    if (button) {
     button.classList.remove('w-hidden');
@@ -1586,10 +1590,89 @@
    note.hidden = false;
   }
 
+  function ixirContinueDomainValue() {
+   var domainField = document.getElementById('resultDomain');
+   var domain = domainField ? String(domainField.value || '').trim().toLowerCase() : '';
+   if (domain) {
+    return domain;
+   }
+   var form = document.getElementById('frmProductDomainSelections');
+   if (form) {
+    var fields = form.querySelectorAll('input[name="domains[]"]');
+    for (var i = 0; i < fields.length; i++) {
+     var value = String(fields[i].value || '').trim().toLowerCase();
+     if (value) {
+      return value;
+     }
+    }
+   }
+   var note = document.querySelector('#ixirDomainContinueNote .ixir-continue-domain');
+   return note ? String(note.textContent || '').trim().toLowerCase() : '';
+  }
+
+  function ixirContinueBillingCycle() {
+   try {
+    var params = new URLSearchParams(window.location.search || '');
+    var cycle = String(params.get('billingcycle') || '').toLowerCase();
+    if (cycle) {
+     return cycle;
+    }
+  } catch (error) {}
+   var pidInput = document.getElementById('frmProductDomainPid');
+   var fromData = pidInput ? String(pidInput.getAttribute('data-billingcycle') || '') : '';
+   return fromData || 'triennially';
+  }
+
+  function ixirSubmitProductWithIncartDomain(domain) {
+   var pidInput = document.getElementById('frmProductDomainPid');
+   var pid = pidInput ? String(pidInput.value || '').trim() : '';
+   if (!pid || !domain) {
+    return false;
+   }
+   var base = (typeof whmcsBaseUrl === 'string' ? whmcsBaseUrl : '').replace(/\/$/, '');
+   var cycle = ixirContinueBillingCycle();
+   var parts = domain.split('.');
+   if (parts.length < 2) {
+    return false;
+   }
+   var sld = parts.shift();
+   var tld = '.' + parts.join('.');
+   var form = document.createElement('form');
+   form.method = 'POST';
+   form.action = base + '/cart.php?a=add&pid=' + encodeURIComponent(pid)
+    + '&billingcycle=' + encodeURIComponent(cycle);
+   function addField(name, value) {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+   }
+   addField('ixir_continue', '1');
+   addField('domainoption', 'incart');
+   addField('incartdomain', domain);
+   addField('domain', domain);
+   addField('sld', sld);
+   addField('tld', tld);
+   addField('token', typeof csrfToken !== 'undefined' ? csrfToken : '');
+   document.body.appendChild(form);
+   form.submit();
+   return true;
+  }
+
   var selectionForm = document.getElementById('frmProductDomainSelections');
   if (selectionForm) {
    selectionForm.addEventListener('submit', function (event) {
-    if (ixirSelectedDomainOption() !== 'register' || ixirRegisterAdded) {
+    var domain = ixirContinueDomainValue();
+    if (ixirRegisterAdded || domain) {
+     event.preventDefault();
+     event.stopImmediatePropagation();
+     if (!ixirSubmitProductWithIncartDomain(domain)) {
+      ixirLockRegisterContinue();
+     }
+     return;
+    }
+    if (ixirSelectedDomainOption() !== 'register') {
      return;
     }
     event.preventDefault();
