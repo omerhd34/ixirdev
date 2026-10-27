@@ -42,9 +42,9 @@
      <a href="#" class="ixir-cart-toggle mobile-cart" title="Sepet" aria-label="Sepet" aria-haspopup="true"
       aria-expanded="false">
       <i class="far fa-shopping-basket" aria-hidden="true"></i>
-      {if (isset($cartitemcount) && $cartitemcount > 0) || (isset($ixirCartCount) && $ixirCartCount > 0)}
+      {if (isset($ixirCartCount) && $ixirCartCount > 0) || (isset($cartitemcount) && $cartitemcount > 0)}
        <span
-        class="badge badge-danger cart-item-count">{if isset($cartitemcount) && $cartitemcount > 0}{$cartitemcount}{else}{$ixirCartCount}{/if}</span>
+        class="badge badge-danger cart-item-count">{if isset($ixirCartCount) && $ixirCartCount > 0}{$ixirCartCount}{else}{$cartitemcount}{/if}</span>
       {/if}
      </a>
      {include file="$template/components/header/ixir-cart-menu.tpl"}
@@ -72,7 +72,7 @@
   <div
    class="ixir-mobile-auth{if $loggedin} is-loggedin{elseif !$condlinks.allowClientRegistration} is-login-only{/if}">
    {if $loggedin}
-    <a href="{$WEB_ROOT}/musteri-paneli" class="ixir-mobile-auth-btn ixir-mobile-auth-btn--account">
+    <a href="{$WEB_ROOT}/musteri-paneli#genel-bakis" class="ixir-mobile-auth-btn ixir-mobile-auth-btn--account">
      <i class="fas fa-user"></i>
      <span>
       <strong>Hesabım</strong>

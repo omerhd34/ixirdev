@@ -306,9 +306,9 @@
  <li class="nav-cart dropdown">
   <a href="#" class="ixir-cart-toggle" title="Sepet" aria-label="Sepet" aria-haspopup="true" aria-expanded="false">
    <i class="far fa-shopping-basket" aria-hidden="true"></i>
-   {if (isset($cartitemcount) && $cartitemcount > 0) || (isset($ixirCartCount) && $ixirCartCount > 0)}
+   {if (isset($ixirCartCount) && $ixirCartCount > 0) || (isset($cartitemcount) && $cartitemcount > 0)}
     <span
-     class="badge badge-danger cart-item-count">{if isset($cartitemcount) && $cartitemcount > 0}{$cartitemcount}{else}{$ixirCartCount}{/if}</span>
+     class="badge badge-danger cart-item-count">{if isset($ixirCartCount) && $ixirCartCount > 0}{$ixirCartCount}{else}{$cartitemcount}{/if}</span>
    {/if}
   </a>
   {include file="$template/components/header/ixir-cart-menu.tpl"}

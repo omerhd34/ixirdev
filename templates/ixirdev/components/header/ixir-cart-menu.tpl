@@ -1,9 +1,12 @@
-<div class="dropdown-menu ixir-cart-menu">
+<div class="dropdown-menu ixir-cart-menu" data-cart-add="{$WEB_ROOT}/templates/{$template}/cart-add.php">
  <div class="ixir-cart-head">
   <span class="ixir-cart-title">Sepetiniz</span>
   <div class="ixir-cart-head-actions">
    {if isset($ixirCartCount) && $ixirCartCount > 0}
     <span class="ixir-cart-count">{$ixirCartCount} ürün</span>
+    <button type="button" class="ixir-cart-clear" title="Sepeti boşalt" aria-label="Sepetteki tüm ürünleri sil">
+     <i class="fas fa-trash-alt" aria-hidden="true"></i>
+    </button>
    {/if}
    <button type="button" class="ixir-cart-close ixir-close" title="Kapat" aria-label="Kapat">
     <i class="fas fa-times"></i>
@@ -13,7 +16,7 @@
  {if isset($ixirCartItems) && $ixirCartItems}
   <ul class="ixir-cart-items">
    {foreach $ixirCartItems as $item}
-    <li>
+    <li{if !empty($item.addons)} class="has-addons addons-collapsed"{/if}>
      <span class="ixir-cart-item-icon">
       {if $item.type == 'domain' || $item.type == 'renewal'}
        <i class="fas fa-globe"></i>
@@ -26,19 +29,52 @@
      <span class="ixir-cart-item-body">
       <span class="ixir-cart-item-name">
        {$item.name|escape}
-       {if $item.qty}<em>x{$item.qty}</em>{/if}
+       {if !empty($item.addons)}
+        <button type="button" class="ixir-cart-item-addons-toggle" aria-expanded="false" aria-label="Detayları göster" title="Detayları göster">
+         <span class="ixir-cart-item-addons-count">{if !empty($item.addonsLabel)}{$item.addonsLabel|escape}{else}Domain &amp; Eklenti{/if}</span>
+         <i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </button>
+       {/if}
       </span>
-      {if $item.meta}
+      {if $item.product}
+       <span class="ixir-cart-item-product">{$item.product|escape}</span>
+      {/if}
+      {assign var=ixirShowMeta value=1}
+      {if !empty($item.addons)}
+       {foreach $item.addons as $addon}
+        {if isset($addon.type) && $addon.type == 'domain'}
+         {assign var=ixirShowMeta value=0}
+        {/if}
+       {/foreach}
+      {/if}
+      {if $item.meta && $ixirShowMeta}
        <span class="ixir-cart-item-meta">{$item.meta|escape}</span>
       {/if}
+      {if !empty($item.addons)}
+       <ul class="ixir-cart-item-addons" hidden>
+        {foreach $item.addons as $addon}
+         <li{if isset($addon.type) && $addon.type == 'domain'} class="is-domain"{/if}>
+          <span class="ixir-cart-item-addon-body">
+           <span class="ixir-cart-item-name">{$addon.name|escape}</span>
+           {if $addon.meta}
+            <span class="ixir-cart-item-meta">{$addon.meta|escape}</span>
+           {/if}
+          </span>
+         </li>
+        {/foreach}
+       </ul>
+      {/if}
      </span>
+     {if $item.qty > 1}
+      <span class="ixir-cart-item-qty">{$item.qty}</span>
+     {/if}
      {if isset($item.removeType)}
       <a
        href="{$WEB_ROOT}/cart.php?a=remove&amp;r={$item.removeType|escape:'url'}&amp;i={$item.removeIndex|escape:'url'}{if isset($item.renewalType) && $item.renewalType}&amp;rt={$item.renewalType|escape:'url'}{/if}"
        class="ixir-cart-item-remove" data-type="{$item.removeType|escape}" data-index="{$item.removeIndex|escape}"
-       data-name="{$item.name|escape}"
-       {if isset($item.renewalType) && $item.renewalType}data-rt="{$item.renewalType|escape}" {/if} title="Kaldır"
-       aria-label="{$item.name|escape} ürününü sepetten kaldır">
+       data-indexes="{$item.removeIndex|escape}" data-name="{$item.name|escape}"
+       {if isset($item.renewalType) && $item.renewalType}data-rt="{$item.renewalType|escape}" {/if} title="Tümünü kaldır"
+       aria-label="{$item.name|escape} paketinin tümünü sepetten kaldır">
        <i class="fas fa-trash-alt" aria-hidden="true"></i>
       </a>
      {/if}
