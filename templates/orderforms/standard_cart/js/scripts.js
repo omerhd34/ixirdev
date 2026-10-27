@@ -2633,7 +2633,7 @@ jQuery(document).ready(function () {
        jQuery('html, body').scrollTop(jQuery("#containerProductValidationErrors").offset().top - 15);
       }
      } else {
-      window.location = whmcsBaseUrl + '/cart.php?a=confdomains';
+      window.location = (typeof whmcsBaseUrl === 'string' ? whmcsBaseUrl : '') + '/sepet';
      }
     }
    );
@@ -4427,7 +4427,7 @@ function updateConfigurableOptions(i, billingCycle) {
    if (add.length) {
     add.html(jQuery(data).find('#productAddonsContainer').html());
    }
-   jQuery('input').iCheck({
+   jQuery('#productConfigurableOptions, #productAddonsContainer').find('input').not('.no-icheck').iCheck({
     inheritID: true,
     checkboxClass: 'icheckbox_square-blue',
     radioClass: 'iradio_square-blue',

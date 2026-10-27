@@ -1,0 +1,823 @@
+body:has(#order-standard_cart.ixir-configure) {
+ background: #f3f6fb;
+}
+
+#main-body:has(#order-standard_cart.ixir-configure) {
+ margin: 0 !important;
+ padding: 36px 0 72px !important;
+ background: #f3f6fb;
+}
+
+#main-body:has(#order-standard_cart.ixir-configure) > .container {
+ width: min(1120px, calc(100% - 40px));
+ max-width: none;
+}
+
+#order-standard_cart.ixir-configure {
+ color: #172033;
+ font-size: 16px;
+}
+
+#order-standard_cart.ixir-configure > .row {
+ display: block;
+ margin: 0;
+}
+
+#order-standard_cart.ixir-configure > .row::before,
+#order-standard_cart.ixir-configure > .row::after,
+#order-standard_cart.ixir-configure .ixir-cfg-layout::before,
+#order-standard_cart.ixir-configure .ixir-cfg-layout::after {
+ display: none !important;
+}
+
+#order-standard_cart.ixir-configure .cart-sidebar,
+#order-standard_cart.ixir-configure .sidebar-collapsed,
+#order-standard_cart.ixir-configure .categories-collapsed {
+ display: none !important;
+}
+
+#order-standard_cart.ixir-configure .cart-body {
+ float: none !important;
+ width: 100% !important;
+ padding: 0 !important;
+}
+
+#order-standard_cart.ixir-configure .header-lined {
+ margin: 0 0 28px;
+ padding: 0;
+ border: 0;
+ text-align: center;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-kicker {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ margin: 0 0 10px;
+ padding: 6px 12px;
+ border-radius: 999px;
+ background: #e8eefc;
+ color: #2456c9;
+ font-size: 13px;
+ font-weight: 700;
+ letter-spacing: 0.01em;
+}
+
+#order-standard_cart.ixir-configure .header-lined h1 {
+ margin: 0;
+ padding: 0;
+ border: 0 !important;
+ color: #172033;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 40px;
+ font-weight: 700;
+ letter-spacing: -0.035em;
+ line-height: 1.15;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-lead {
+ max-width: 640px;
+ margin: 12px auto 0;
+ color: #64748b;
+ font-size: 16px;
+ line-height: 1.5;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-domain {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ margin: 16px 0 0;
+ padding: 8px 14px;
+ border: 1px solid #e2e8f0;
+ border-radius: 999px;
+ background: #fff;
+ color: #1e293b;
+ font-size: 14px;
+ font-weight: 600;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-domain i {
+ color: #386ce0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-layout {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 320px;
+ gap: 22px;
+ align-items: start;
+ margin: 0;
+}
+
+#order-standard_cart.ixir-configure .secondary-cart-body,
+#order-standard_cart.ixir-configure .secondary-cart-sidebar {
+ float: none !important;
+ width: auto !important;
+ min-width: 0;
+ padding: 0 !important;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-card {
+ margin: 0 0 18px;
+ padding: 22px;
+ border: 1px solid #e7edf5;
+ border-radius: 20px;
+ background: #fff;
+ box-shadow: 0 16px 40px rgba(23, 32, 51, 0.05);
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-card h2 {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ margin: 0 0 6px;
+ color: #172033;
+ font-size: 20px;
+ font-weight: 700;
+ letter-spacing: -0.02em;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-card h2 i {
+ color: #386ce0;
+ font-size: 16px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-card > p {
+ margin: 0 0 16px;
+ color: #64748b;
+ font-size: 14px;
+ line-height: 1.5;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycles {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle {
+ position: relative;
+ display: grid;
+ grid-template-columns: 22px minmax(148px, 0.7fr) minmax(180px, 1fr) auto;
+ align-items: center;
+ column-gap: 18px;
+ margin: 0;
+ padding: 16px 18px;
+ border: 1.5px solid #e6edf5;
+ border-radius: 16px;
+ background: #fff;
+ cursor: pointer;
+ transition:
+  border-color 0.16s ease,
+  background 0.16s ease,
+  box-shadow 0.16s ease;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle:hover {
+ border-color: #c9d7f5;
+ background: #fbfcff;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle:has(input:checked),
+#order-standard_cart.ixir-configure .ixir-cfg-cycle:has(.checked) {
+ border-color: #386ce0;
+ background: #f5f8ff;
+ box-shadow: 0 0 0 4px rgba(56, 108, 224, 0.12);
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle input,
+#order-standard_cart.ixir-configure .ixir-cfg-cycle .iradio_square-blue,
+#order-standard_cart.ixir-configure .ixir-cfg-cycle .iCheck-helper {
+ position: absolute !important;
+ inset: 0 !important;
+ width: 100% !important;
+ height: 100% !important;
+ margin: 0 !important;
+ opacity: 0 !important;
+ cursor: pointer;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-radio {
+ display: inline-flex;
+ flex: 0 0 22px;
+ width: 22px;
+ height: 22px;
+ border: 2px solid #cbd5e1;
+ border-radius: 50%;
+ background: #fff;
+ box-shadow: inset 0 0 0 4px #fff;
+}
+
+#order-standard_cart.ixir-configure
+ .ixir-cfg-cycle:has(input:checked)
+ .ixir-cfg-radio,
+#order-standard_cart.ixir-configure
+ .ixir-cfg-cycle:has(.checked)
+ .ixir-cfg-radio {
+ border-color: #386ce0;
+ background: #386ce0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-copy {
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ min-width: 0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-name {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+ color: #172033;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 18px;
+ font-weight: 700;
+ letter-spacing: -0.02em;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-meta {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+ color: #64748b;
+ font-size: 13px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-pill,
+#order-standard_cart.ixir-configure .ixir-cfg-save {
+ display: inline-flex;
+ align-items: center;
+ padding: 3px 8px;
+ border-radius: 999px;
+ font-family: "Roboto", sans-serif;
+ font-size: 11px;
+ font-weight: 700;
+ letter-spacing: 0.03em;
+ line-height: 1.3;
+ text-transform: uppercase;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-pill {
+ background: #e8eefc;
+ color: #2456c9;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-save {
+ background: #e8f8ee;
+ color: #15803d;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-rate {
+ display: flex;
+ align-items: baseline;
+ justify-content: center;
+ gap: 8px;
+ min-width: 0;
+ white-space: nowrap;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-rate s {
+ color: #94a3b8;
+ font-size: 14px;
+ font-weight: 500;
+ text-decoration-thickness: 1px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-rate strong {
+ color: #334155;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 18px;
+ font-weight: 600;
+ letter-spacing: -0.02em;
+ line-height: 1;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-rate strong small {
+ margin-left: 3px;
+ color: #64748b;
+ font-family: "Roboto", sans-serif;
+ font-size: 12px;
+ font-weight: 600;
+ letter-spacing: 0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-due {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-end;
+ gap: 3px;
+ min-width: 128px;
+ text-align: right;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-due strong {
+ color: #172033;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 22px;
+ font-weight: 700;
+ letter-spacing: -0.03em;
+ line-height: 1;
+ white-space: nowrap;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-due span {
+ color: #64748b;
+ font-size: 12px;
+ font-weight: 600;
+ line-height: 1.2;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-cycle-due-only {
+ grid-column: 3 / -1;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addons {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon {
+ position: relative;
+ display: grid;
+ grid-template-columns: 22px minmax(0, 1fr) auto;
+ column-gap: 18px;
+ align-items: center;
+ margin: 0;
+ padding: 16px 18px;
+ border: 1.5px solid #e6edf5;
+ border-radius: 16px;
+ background: #fff;
+ cursor: pointer;
+ user-select: none;
+ transition:
+  border-color 0.16s ease,
+  background 0.16s ease,
+  box-shadow 0.16s ease;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon:hover {
+ border-color: #c9d7f5;
+ background: #fbfcff;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon.is-on,
+#order-standard_cart.ixir-configure .ixir-cfg-addon:has(input:checked) {
+ border-color: #386ce0;
+ background: #f5f8ff;
+ box-shadow: 0 0 0 4px rgba(56, 108, 224, 0.12);
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon input,
+#order-standard_cart.ixir-configure .ixir-cfg-addon .icheckbox_square-blue,
+#order-standard_cart.ixir-configure .ixir-cfg-addon .iCheck-helper {
+ position: absolute !important;
+ inset: 0 !important;
+ width: 100% !important;
+ height: 100% !important;
+ margin: 0 !important;
+ opacity: 0 !important;
+ cursor: pointer;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-check {
+ display: inline-flex;
+ flex: 0 0 22px;
+ width: 22px;
+ height: 22px;
+ border: 2px solid #cbd5e1;
+ border-radius: 50%;
+ background: #fff;
+ box-shadow: inset 0 0 0 4px #fff;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon.is-on .ixir-cfg-check,
+#order-standard_cart.ixir-configure
+ .ixir-cfg-addon:has(input:checked)
+ .ixir-cfg-check {
+ border-color: #386ce0;
+ background: #386ce0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon-copy {
+ min-width: 0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon-copy strong {
+ display: block;
+ margin: 0 0 4px;
+ color: #172033;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 18px;
+ font-weight: 700;
+ letter-spacing: -0.02em;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon-copy span {
+ display: -webkit-box;
+ overflow: hidden;
+ color: #64748b;
+ font-size: 13px;
+ font-weight: 400;
+ line-height: 1.45;
+ -webkit-box-orient: vertical;
+ -webkit-line-clamp: 2;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon-price {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-end;
+ gap: 3px;
+ min-width: 128px;
+ padding-left: 12px;
+ text-align: right;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon-price strong {
+ color: #172033;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 22px;
+ font-weight: 700;
+ letter-spacing: -0.03em;
+ line-height: 1;
+ white-space: nowrap;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-addon-price span {
+ color: #64748b;
+ font-size: 12px;
+ font-weight: 600;
+ line-height: 1.2;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-fields {
+ display: grid;
+ gap: 14px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-fields-2 {
+ grid-template-columns: 1fr 1fr;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-field label {
+ display: block;
+ margin: 0 0 6px;
+ color: #334155;
+ font-size: 13px;
+ font-weight: 700;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-field .form-control,
+#order-standard_cart.ixir-configure .ixir-cfg-option .form-control {
+ height: 48px;
+ border: 1.5px solid #e2e8f0;
+ border-radius: 12px;
+ background: #fff;
+ box-shadow: none;
+ color: #172033;
+ font-size: 15px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-field textarea.form-control {
+ height: auto;
+ min-height: 96px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-field .form-control:focus,
+#order-standard_cart.ixir-configure .ixir-cfg-option .form-control:focus {
+ border-color: #386ce0;
+ box-shadow: 0 0 0 4px rgba(56, 108, 224, 0.14);
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-help,
+#order-standard_cart.ixir-configure .field-help-text {
+ display: block;
+ margin-top: 6px;
+ color: #94a3b8;
+ font-size: 12px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-option {
+ margin: 0 0 14px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-option:last-child {
+ margin-bottom: 0;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-option > label,
+#order-standard_cart.ixir-configure .ixir-cfg-option > .ixir-cfg-option-label {
+ display: block;
+ margin: 0 0 8px;
+ color: #172033;
+ font-weight: 700;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-choices {
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-choices label {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin: 0;
+ font-weight: 500;
+}
+
+#order-standard_cart.ixir-configure #productConfigurableOptions:not(:has(*)),
+#order-standard_cart.ixir-configure #productAddonsContainer:not(:has(*)) {
+ display: none;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-note {
+ margin: 14px 2px 0;
+ color: #94a3b8;
+ font-size: 13px;
+ line-height: 1.5;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-note a {
+ color: #2456c9;
+ font-weight: 700;
+}
+
+#order-standard_cart.ixir-configure #containerProductValidationErrors {
+ margin: 0 0 16px;
+ padding: 14px 16px;
+ border: 0;
+ border-radius: 14px;
+ background: #fff1f2;
+ color: #be123c;
+}
+
+#order-standard_cart.ixir-configure #containerProductValidationErrors ul {
+ margin: 8px 0 0;
+ padding-left: 18px;
+}
+
+#order-standard_cart.ixir-configure #scrollingPanelContainer {
+ position: sticky;
+ top: 24px;
+}
+
+#order-standard_cart.ixir-configure #orderSummary {
+ position: relative;
+ padding: 22px 20px 20px;
+ border: 1px solid #e7edf5;
+ border-radius: 20px;
+ background: #fff;
+ box-shadow: 0 18px 44px rgba(23, 32, 51, 0.06);
+}
+
+#order-standard_cart.ixir-configure #orderSummaryLoader {
+ display: none !important;
+}
+
+#order-standard_cart.ixir-configure #orderSummary h2 {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin: 0 0 14px;
+ color: #172033;
+ font-size: 18px;
+ font-weight: 700;
+}
+
+#order-standard_cart.ixir-configure #orderSummary h2 i {
+ color: #386ce0;
+}
+
+#order-standard_cart.ixir-configure .summary-container {
+ display: flex;
+ flex-direction: column;
+ min-height: 0;
+ margin: 0;
+ padding: 0;
+ background: transparent;
+ color: #334155;
+ font-size: 14px;
+}
+
+#order-standard_cart.ixir-configure .summary-container .product-name,
+#order-standard_cart.ixir-configure .summary-container .product-group,
+#order-standard_cart.ixir-configure .summary-container .clearfix,
+#order-standard_cart.ixir-configure .summary-container .summary-totals,
+#order-standard_cart.ixir-configure .summary-container .total-due-today,
+#order-standard_cart.ixir-configure .summary-container .recurring-totals {
+ order: 3;
+}
+
+#order-standard_cart.ixir-configure .summary-container .total-due-today {
+ order: 1;
+ display: flex;
+ flex-direction: column-reverse;
+ gap: 4px;
+ margin: 0 0 16px;
+ padding: 0 0 16px;
+ border-bottom: 1px solid #eef2f7;
+}
+
+#order-standard_cart.ixir-configure .summary-container .total-due-today .amt {
+ color: #172033;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 34px;
+ font-weight: 700;
+ letter-spacing: -0.04em;
+ line-height: 1;
+}
+
+#order-standard_cart.ixir-configure
+ .summary-container
+ .total-due-today
+ span:not(.amt) {
+ color: #64748b;
+ font-size: 13px;
+ font-weight: 600;
+}
+
+#order-standard_cart.ixir-configure .summary-container .product-name,
+#order-standard_cart.ixir-configure .summary-container .product-group {
+ display: none;
+}
+
+#order-standard_cart.ixir-configure .summary-container .summary-totals,
+#order-standard_cart.ixir-configure .summary-container .recurring-totals {
+ display: block;
+}
+
+#order-standard_cart.ixir-configure .summary-container .clearfix {
+ display: flex;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 9px 0;
+ border-top: 1px solid #f1f5f9;
+}
+
+#order-standard_cart.ixir-configure .summary-container > .clearfix {
+ border-top: 0;
+}
+
+#order-standard_cart.ixir-configure
+ .summary-container
+ > .clearfix:not(.ixir-summary-addon):not(.ixir-summary-domain):not(
+  .ixir-summary-tax
+ ):not(.ixir-summary-skip),
+#order-standard_cart.ixir-configure
+ .summary-container
+ .clearfix.ixir-summary-product {
+ margin: 0 0 4px !important;
+ padding: 9px 0 12px !important;
+ border-top: 0 !important;
+ border-bottom: 1px solid #eef2f7 !important;
+}
+
+#order-standard_cart.ixir-configure
+ .summary-container
+ .ixir-summary-product
+ + .clearfix,
+#order-standard_cart.ixir-configure
+ .summary-container
+ .ixir-summary-product
+ + .ixir-summary-addon,
+#order-standard_cart.ixir-configure
+ .summary-container
+ > .clearfix:not(.ixir-summary-addon):not(.ixir-summary-domain):not(
+  .ixir-summary-tax
+ )
+ + .ixir-summary-addon {
+ border-top: 0 !important;
+}
+
+#order-standard_cart.ixir-configure .summary-container .clearfix::before,
+#order-standard_cart.ixir-configure .summary-container .clearfix::after {
+ display: none;
+}
+
+#order-standard_cart.ixir-configure .summary-container .ixir-summary-skip {
+ display: none;
+}
+
+#order-standard_cart.ixir-configure .summary-container .pull-left,
+#order-standard_cart.ixir-configure .summary-container .float-left {
+ float: none;
+ color: #475569;
+}
+
+#order-standard_cart.ixir-configure .summary-container .pull-right,
+#order-standard_cart.ixir-configure .summary-container .float-right {
+ float: none;
+ color: #172033;
+ font-weight: 700;
+ text-align: right;
+}
+
+#order-standard_cart.ixir-configure .summary-container .pull-right.is-free,
+#order-standard_cart.ixir-configure .summary-container .float-right.is-free {
+ color: #16a34a;
+}
+
+#order-standard_cart.ixir-configure #btnCompleteProductConfig {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ width: 100%;
+ height: 52px;
+ margin-top: 16px;
+ padding: 0 18px;
+ border: 0;
+ border-radius: 14px;
+ background: #386ce0;
+ box-shadow: 0 12px 24px rgba(56, 108, 224, 0.28);
+ color: #fff;
+ font-size: 16px;
+ font-weight: 700;
+}
+
+#order-standard_cart.ixir-configure #btnCompleteProductConfig:hover,
+#order-standard_cart.ixir-configure #btnCompleteProductConfig:focus {
+ background: #1d4ed8;
+ color: #fff;
+}
+
+#order-standard_cart.ixir-configure .ixir-cfg-promo {
+ margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+ #order-standard_cart.ixir-configure .ixir-cfg-layout {
+  grid-template-columns: 1fr;
+ }
+
+ #order-standard_cart.ixir-configure #scrollingPanelContainer {
+  position: static;
+  order: 2;
+ }
+
+ #order-standard_cart.ixir-configure .header-lined h1 {
+  font-size: 32px;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-fields-2 {
+  grid-template-columns: 1fr;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-addon {
+  grid-template-columns: 22px minmax(0, 1fr);
+  row-gap: 10px;
+  align-items: start;
+  padding: 14px;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-addon-price {
+  grid-column: 2;
+  align-items: flex-start;
+  min-width: 0;
+  padding-left: 0;
+  text-align: left;
+ }
+}
+
+@media (max-width: 640px) {
+ #main-body:has(#order-standard_cart.ixir-configure) > .container {
+  width: min(100% - 24px, 1120px);
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-card,
+ #order-standard_cart.ixir-configure #orderSummary {
+  padding: 16px;
+  border-radius: 16px;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle {
+  grid-template-columns: 22px minmax(0, 1fr);
+  row-gap: 10px;
+  align-items: start;
+  padding: 14px;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle-rate,
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle-due,
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle-due-only {
+  grid-column: 2;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: left;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle-due strong {
+  font-size: 20px;
+ }
+
+ #order-standard_cart.ixir-configure .header-lined h1 {
+  font-size: 28px;
+ }
+}
