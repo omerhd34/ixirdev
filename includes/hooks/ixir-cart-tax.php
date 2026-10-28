@@ -211,15 +211,13 @@ add_hook('ClientAreaPageCart', 80, function ($vars) {
     if ($file !== '' && $file !== 'viewcart' && strpos($file, 'viewcart') === false) {
         return [];
     }
-    if (!empty($vars['checkout'])) {
-        return [];
-    }
 
     $products = (isset($vars['products']) && is_array($vars['products'])) ? $vars['products'] : [];
     if (!$products && empty($vars['domains']) && empty($vars['addons'])) {
         return [];
     }
 
+    $isCheckout = !empty($vars['checkout']);
     $currencyId = function_exists('ixir_linux_configure_currency_id')
         ? (int) ixir_linux_configure_currency_id()
         : 0;
@@ -248,7 +246,10 @@ add_hook('ClientAreaPageCart', 80, function ($vars) {
             $unit = (float) $picked['unit'];
             $period = (float) $picked['period'];
 
-            $products[$num]['addons'][$addonNum]['totaltoday'] = ixir_cart_money_format($unit, $sample);
+            $products[$num]['addons'][$addonNum]['totaltoday'] = ixir_cart_money_format(
+                $isCheckout ? $period : $unit,
+                $sample
+            );
             $products[$num]['addons'][$addonNum]['billingcyclefriendly'] = $picked['unitLabel'];
             $products[$num]['addons'][$addonNum]['ixirUnitMonths'] = (int) $picked['unitMonths'];
             $products[$num]['addons'][$addonNum]['ixirPeriodPrice'] = ixir_cart_money_format($period, $sample);
@@ -276,7 +277,30 @@ add_hook('ClientAreaPageCart', 80, function ($vars) {
         'taxtotal' => ixir_cart_money_format($tax, $sample),
         'total' => ixir_cart_money_format($total, $sample),
     ];
+    if ($tax > 0 && (empty($vars['taxrate']) || !is_numeric($vars['taxrate']) || (float) $vars['taxrate'] <= 0)) {
+        $out['taxrate'] = round($rate * 100, 2);
+    }
     if ($changedProducts) {
+        $catalogFile = dirname(__DIR__) . '/ixir-product-catalog.php';
+        if (is_file($catalogFile)) {
+            require_once $catalogFile;
+        }
+        if (function_exists('ixir_cart_plan_label') && function_exists('ixir_cart_product_label')) {
+            foreach ($products as $num => $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                $info = is_array($row['productinfo'] ?? null) ? $row['productinfo'] : [];
+                $pid = (int) ($row['pid'] ?? $info['pid'] ?? 0);
+                $dbName = (string) ($info['name'] ?? '');
+                if (empty($row['ixirPlanLabel'])) {
+                    $products[$num]['ixirPlanLabel'] = ixir_cart_plan_label($dbName, $pid, $row);
+                }
+                if (empty($row['ixirProductLabel'])) {
+                    $products[$num]['ixirProductLabel'] = ixir_cart_product_label($dbName, $pid, $row);
+                }
+            }
+        }
         $out['products'] = $products;
     }
     return $out;
