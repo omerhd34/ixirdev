@@ -1,279 +1,284 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="{$charset}" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{$companyname} - {$pagetitle}</title>
-
-    <link href="{assetPath file='all.min.css'}?v={$versionHash}" rel="stylesheet">
-    <link href="{$WEB_ROOT}/assets/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="{assetPath file='invoice.css'}" rel="stylesheet">
-    <script>var whmcsBaseUrl = "{$WEB_ROOT}";</script>
-    <script src="{assetPath file='scripts.min.js'}?v={$versionHash}"></script>
-
+ <meta charset="{$charset}" />
+ <meta http-equiv="X-UA-Compatible" content="IE=edge">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>{$companyname} - {$pagetitle}</title>
+ <link href="{assetPath file='all.min.css'}?v={$versionHash}" rel="stylesheet">
+ <link href="{$WEB_ROOT}/assets/css/fontawesome-all.min.css" rel="stylesheet">
+ <link href="{assetPath file='invoice.css'}?v={$versionHash}-ixir2" rel="stylesheet">
+ <script>var whmcsBaseUrl = "{$WEB_ROOT}";</script>
+ <script src="{assetPath file='scripts.min.js'}?v={$versionHash}"></script>
 </head>
-<body>
+<body class="ixir-invoice-page">
 
-    <div class="container-fluid invoice-container">
+{if $invalidInvoiceIdRequested}
+ <div class="ixir-invoice-shell">
+  <div class="ixir-invoice-alert is-danger">{$LANG.invoiceserror}</div>
+  <p class="ixir-invoice-back"><a href="{$WEB_ROOT}/musteri-paneli/faturalar">{$LANG.invoicesbacktoclientarea}</a></p>
+ </div>
+{else}
 
-        {if $invalidInvoiceIdRequested}
+ <div class="ixir-invoice-shell">
+  <header class="ixir-invoice-topbar">
+   <div class="ixir-invoice-topbar-left">
+    <span class="ixir-invoice-number-label">Fatura No</span>
+    <strong class="ixir-invoice-number">{$invoiceid}</strong>
+    <span class="ixir-invoice-status is-{$status|lower|replace:' ':''}">
+     {if $status eq "Draft"}{$LANG.invoicesdraft}
+     {elseif $status eq "Unpaid"}ÖDENMEDİ
+     {elseif $status eq "Paid"}ÖDENDİ
+     {elseif $status eq "Refunded"}{$LANG.invoicesrefunded}
+     {elseif $status eq "Cancelled"}{$LANG.invoicescancelled}
+     {elseif $status eq "Collections"}{$LANG.invoicescollections}
+     {elseif $status eq "Payment Pending"}{$LANG.invoicesPaymentPending}
+     {else}{$status}
+     {/if}
+    </span>
+   </div>
+   <div class="ixir-invoice-topbar-actions hidden-print">
+    <a href="{$WEB_ROOT}/submitticket.php" class="ixir-invoice-link">Yardım?</a>
+    <a href="dl.php?type=i&amp;id={$invoiceid}" class="ixir-invoice-btn is-ghost"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a>
+    <a href="javascript:window.print()" class="ixir-invoice-btn is-ghost"><i class="fas fa-print" aria-hidden="true"></i> Yazdır</a>
+   </div>
+  </header>
 
-            {include file="$template/includes/panel.tpl" type="danger" headerTitle=$LANG.error bodyContent=$LANG.invoiceserror bodyTextCenter=true}
+  {if $paymentSuccessAwaitingNotification}
+   <div class="ixir-invoice-alert is-success">{$LANG.invoicePaymentSuccessAwaitingNotify}</div>
+  {elseif $paymentSuccess}
+   <div class="ixir-invoice-alert is-success">{$LANG.invoicepaymentsuccessconfirmation}</div>
+  {elseif $paymentInititated}
+   <div class="ixir-invoice-alert is-info">{$LANG.invoicePaymentInitiated}</div>
+  {elseif $pendingReview}
+   <div class="ixir-invoice-alert is-info">{$LANG.invoicepaymentpendingreview}</div>
+  {elseif $paymentFailed}
+   <div class="ixir-invoice-alert is-danger">{$LANG.invoicepaymentfailedconfirmation}</div>
+  {elseif $offlineReview}
+   <div class="ixir-invoice-alert is-info">{$LANG.invoiceofflinepaid}</div>
+  {/if}
 
-        {else}
+  {if $status eq "Unpaid" || $status eq "Draft"}
+   <section class="ixir-invoice-paypanel hidden-print">
+    <h2>Ödeme Yöntemi</h2>
 
-            <div class="row invoice-header">
-                <div class="invoice-col">
+    {if $allowchangegateway}
+     <div class="ixir-invoice-gateway-form" data-role="paymethod-info">
+      <form method="post" action="{$smarty.server.PHP_SELF}?id={$invoiceid}" class="ixir-invoice-gateway-select">
+       {$gatewaydropdown}
+      </form>
+     </div>
+    {else}
+     <div class="ixir-invoice-method-name">{$paymentmethod}{if $paymethoddisplayname} ({$paymethoddisplayname}){/if}</div>
+    {/if}
 
-                    {if $logo}
-                        <p><img src="{$logo}" title="{$companyname}" /></p>
-                    {else}
-                        <h2>{$companyname}</h2>
-                    {/if}
-                    <h3>{$pagetitle}</h3>
+    {if $ixirIsBankPay}
+     <div class="ixir-invoice-bank">
+      <p class="ixir-invoice-bank-note">
+       Havale yaptıysanız <a href="{$WEB_ROOT}/musteri-paneli">Ödeme Bildirimi</a> yapın.
+       Online öderseniz fatura otomatik ödenir.
+       <a href="{$WEB_ROOT}/kurumsal/banka-hesaplarimiz">Banka Hesaplarımız</a>
+      </p>
+      <div class="ixir-invoice-ref">Referans Numarası: <strong>{$invoiceid}</strong></div>
 
-                </div>
-                <div class="invoice-col text-center">
-
-                    <div class="invoice-status">
-                        {if $status eq "Draft"}
-                            <span class="draft">{$LANG.invoicesdraft}</span>
-                        {elseif $status eq "Unpaid"}
-                            <span class="unpaid">{$LANG.invoicesunpaid}</span>
-                        {elseif $status eq "Paid"}
-                            <span class="paid">{$LANG.invoicespaid}</span>
-                        {elseif $status eq "Refunded"}
-                            <span class="refunded">{$LANG.invoicesrefunded}</span>
-                        {elseif $status eq "Cancelled"}
-                            <span class="cancelled">{$LANG.invoicescancelled}</span>
-                        {elseif $status eq "Collections"}
-                            <span class="collections">{$LANG.invoicescollections}</span>
-                        {elseif $status eq "Payment Pending"}
-                            <span class="paid">{$LANG.invoicesPaymentPending}</span>
-                        {/if}
-                    </div>
-
-                    {if $status eq "Unpaid" || $status eq "Draft"}
-                        <div class="small-text">
-                            {$LANG.invoicesdatedue}: {$datedue}
-                        </div>
-                        <div class="payment-btn-container hidden-print" align="center">
-                            {$paymentbutton}
-                        </div>
-                    {/if}
-
-                </div>
-            </div>
-
-            <hr>
-
-            {if $paymentSuccessAwaitingNotification}
-                {include file="$template/includes/panel.tpl" type="success" headerTitle=$LANG.success bodyContent=$LANG.invoicePaymentSuccessAwaitingNotify bodyTextCenter=true}
-            {elseif $paymentSuccess}
-                {include file="$template/includes/panel.tpl" type="success" headerTitle=$LANG.success bodyContent=$LANG.invoicepaymentsuccessconfirmation bodyTextCenter=true}
-            {elseif $paymentInititated}
-                {include file="$template/includes/panel.tpl" type="info" headerTitle=$LANG.success bodyContent=$LANG.invoicePaymentInitiated bodyTextCenter=true}
-            {elseif $pendingReview}
-                {include file="$template/includes/panel.tpl" type="info" headerTitle=$LANG.success bodyContent=$LANG.invoicepaymentpendingreview bodyTextCenter=true}
-            {elseif $paymentFailed}
-                {include file="$template/includes/panel.tpl" type="danger" headerTitle=$LANG.error bodyContent=$LANG.invoicepaymentfailedconfirmation bodyTextCenter=true}
-            {elseif $offlineReview}
-                {include file="$template/includes/panel.tpl" type="info" headerTitle=$LANG.success bodyContent=$LANG.invoiceofflinepaid bodyTextCenter=true}
-            {/if}
-
-            <div class="row">
-                <div class="invoice-col right">
-                    <strong>{$LANG.invoicespayto}</strong>
-                    <address class="small-text">
-                        {$payto}
-                        {if $taxCode}<br />{$taxIdLabel}: {$taxCode}{/if}
-                    </address>
-                </div>
-                <div class="invoice-col">
-                    <strong>{$LANG.invoicesinvoicedto}</strong>
-                    <address class="small-text">
-                        {if $clientsdetails.companyname}{$clientsdetails.companyname}<br />{/if}
-                        {$clientsdetails.firstname} {$clientsdetails.lastname}<br />
-                        {$clientsdetails.address1}, {$clientsdetails.address2}<br />
-                        {$clientsdetails.city}, {$clientsdetails.state}, {$clientsdetails.postcode}<br />
-                        {$clientsdetails.country}
-                        {if $clientsdetails.tax_id}
-                            <br />{$taxIdLabel}: {$clientsdetails.tax_id}
-                        {/if}
-                        {if $customfields}
-                        <br /><br />
-                        {foreach from=$customfields item=customfield}
-                        {$customfield.fieldname}: {$customfield.value}<br />
-                        {/foreach}
-                        {/if}
-                    </address>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="invoice-col right">
-                    <strong>{$LANG.paymentmethod}</strong><br>
-                    <span class="small-text" data-role="paymethod-info">
-                        {if $status eq "Unpaid" && $allowchangegateway}
-                            <form method="post" action="{$smarty.server.PHP_SELF}?id={$invoiceid}" class="form-inline">
-                                {$gatewaydropdown}
-                            </form>
-                        {else}
-                            {$paymentmethod}{if $paymethoddisplayname} ({$paymethoddisplayname}){/if}
-                        {/if}
-                    </span>
-                    <br /><br />
-                </div>
-                <div class="invoice-col">
-                    <strong>{$LANG.invoicesdatecreated}</strong><br>
-                    <span class="small-text">
-                        {$date}<br><br>
-                    </span>
-                </div>
-            </div>
-
-            <br />
-
-            {if $manualapplycredit}
-                <div class="panel panel-success">
-                    <div class="panel-heading">
-                        <h3 class="panel-title"><strong>{$LANG.invoiceaddcreditapply}</strong></h3>
-                    </div>
-                    <div class="panel-body">
-                        <form method="post" action="{$smarty.server.PHP_SELF}?id={$invoiceid}">
-                            <input type="hidden" name="applycredit" value="true" />
-                            {$LANG.invoiceaddcreditdesc1} <strong>{$totalcredit}</strong>. {$LANG.invoiceaddcreditdesc2}. {$LANG.invoiceaddcreditamount}:
-                            <div class="row">
-                                <div class="col-xs-8 col-xs-offset-2 col-sm-4 col-sm-offset-4">
-                                    <div class="input-group">
-                                        <input type="text" name="creditamount" value="{$creditamount}" class="form-control" />
-                                        <span class="input-group-btn">
-                                            <input type="submit"
-                                                   value="{$LANG.invoiceaddcreditapply}"
-                                                   class="btn btn-success"
-                                                   id="btnInvoiceAddCreditApply"
-                                            />
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            {/if}
-
-            {if $notes}
-                {include file="$template/includes/panel.tpl" type="info" headerTitle=$LANG.invoicesnotes bodyContent=$notes}
-            {/if}
-
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <h3 class="panel-title"><strong>{$LANG.invoicelineitems}</strong></h3>
-                </div>
-                <div class="panel-body">
-                    <div class="table-responsive">
-                        <table class="table table-condensed">
-                            <thead>
-                                <tr>
-                                    <td><strong>{$LANG.invoicesdescription}</strong></td>
-                                    <td width="20%" class="text-center"><strong>{$LANG.invoicesamount}</strong></td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {foreach from=$invoiceitems item=item}
-                                    <tr>
-                                        <td>{$item.description}{if $item.taxed eq "true"} *{/if}</td>
-                                        <td class="text-center">{$item.amount}</td>
-                                    </tr>
-                                {/foreach}
-                                <tr>
-                                    <td class="total-row text-right"><strong>{$LANG.invoicessubtotal}</strong></td>
-                                    <td class="total-row text-center">{$subtotal}</td>
-                                </tr>
-                                {if $taxname}
-                                    <tr>
-                                        <td class="total-row text-right"><strong>{$taxrate}% {$taxname}</strong></td>
-                                        <td class="total-row text-center">{$tax}</td>
-                                    </tr>
-                                {/if}
-                                {if $taxname2}
-                                    <tr>
-                                        <td class="total-row text-right"><strong>{$taxrate2}% {$taxname2}</strong></td>
-                                        <td class="total-row text-center">{$tax2}</td>
-                                    </tr>
-                                {/if}
-                                <tr>
-                                    <td class="total-row text-right"><strong>{$LANG.invoicescredit}</strong></td>
-                                    <td class="total-row text-center">{$credit}</td>
-                                </tr>
-                                <tr>
-                                    <td class="total-row text-right"><strong>{$LANG.invoicestotal}</strong></td>
-                                    <td class="total-row text-center">{$total}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            {if $taxrate}
-                <p>* {$LANG.invoicestaxindicator}</p>
-            {/if}
-
-            <div class="transactions-container small-text">
-                <div class="table-responsive">
-                    <table class="table table-condensed">
-                        <thead>
-                            <tr>
-                                <td class="text-center"><strong>{$LANG.invoicestransdate}</strong></td>
-                                <td class="text-center"><strong>{$LANG.invoicestransgateway}</strong></td>
-                                <td class="text-center"><strong>{$LANG.invoicestransid}</strong></td>
-                                <td class="text-center"><strong>{$LANG.invoicestransamount}</strong></td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {foreach from=$transactions item=transaction}
-                                <tr>
-                                    <td class="text-center">{$transaction.date}</td>
-                                    <td class="text-center">{$transaction.gateway}</td>
-                                    <td class="text-center">{$transaction.transid}</td>
-                                    <td class="text-center">{$transaction.amount}</td>
-                                </tr>
-                            {foreachelse}
-                                <tr>
-                                    <td class="text-center" colspan="4">{$LANG.invoicestransnonefound}</td>
-                                </tr>
-                            {/foreach}
-                            <tr>
-                                <td class="text-right" colspan="3"><strong>{$LANG.invoicesbalance}</strong></td>
-                                <td class="text-center">{$balance}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="pull-right btn-group btn-group-sm hidden-print">
-                <a href="javascript:window.print()" class="btn btn-default"><i class="fas fa-print"></i> {$LANG.print}</a>
-                <a href="dl.php?type=i&amp;id={$invoiceid}" class="btn btn-default"><i class="fas fa-download"></i> {$LANG.invoicesdownload}</a>
-            </div>
-
-        {/if}
-
-    </div>
-
-    <p class="text-center hidden-print"><a href="clientarea.php?action=invoices">{$LANG.invoicesbacktoclientarea}</a></a></p>
-
-    <div id="fullpage-overlay" class="hidden">
-        <div class="outer-wrapper">
-            <div class="inner-wrapper">
-                <img src="{$WEB_ROOT}/assets/img/overlay-spinner.svg">
-                <br>
-                <span class="msg"></span>
-            </div>
+      <article class="ixir-invoice-bank-card">
+       <div class="ixir-invoice-bank-card-top">
+        <img src="{$WEB_ROOT}/templates/{$template}/img/garanti.png" alt="Garanti BBVA" width="110" height="28">
+        <span class="ixir-invoice-bank-currency">TL</span>
+       </div>
+       <div class="ixir-invoice-bank-holder">
+        <span>Hesap Sahibi</span>
+        <strong>Eurota Internet Services Ltd.</strong>
+       </div>
+       <div class="ixir-invoice-iban" data-iban="TR64 0006 2001 4450 0006 2989 93">
+        <div>
+         <span class="ixir-invoice-iban-label">IBAN</span>
+         <span class="ixir-invoice-iban-value">TR64 0006 2001 4450 0006 2989 93</span>
         </div>
+        <button type="button" class="ixir-invoice-copy" aria-label="IBAN kopyala">
+         <i class="far fa-copy" aria-hidden="true"></i>
+         <span>Kopyala</span>
+        </button>
+       </div>
+      </article>
+     </div>
+    {/if}
+
+    {if !$ixirIsBankPay}
+     <div class="ixir-invoice-online-pay">
+      {$paymentbutton}
+     </div>
+    {/if}
+   </section>
+  {/if}
+
+  {if $manualapplycredit}
+   <section class="ixir-invoice-credit panel panel-success">
+    <div class="panel-heading"><h3 class="panel-title">{$LANG.invoiceaddcreditapply}</h3></div>
+    <div class="panel-body">
+     <form method="post" action="{$smarty.server.PHP_SELF}?id={$invoiceid}">
+      <input type="hidden" name="applycredit" value="true" />
+      {$LANG.invoiceaddcreditdesc1} <strong>{$totalcredit}</strong>. {$LANG.invoiceaddcreditdesc2}.
+      <div class="input-group" style="max-width:280px;margin-top:10px">
+       <input type="text" name="creditamount" value="{$creditamount}" class="form-control" />
+       <span class="input-group-btn">
+        <input type="submit" value="{$LANG.invoiceaddcreditapply}" class="btn btn-success" id="btnInvoiceAddCreditApply" />
+       </span>
+      </div>
+     </form>
+    </div>
+   </section>
+  {/if}
+
+  <section class="ixir-invoice-doc">
+   <div class="ixir-invoice-doc-head">
+    <div class="ixir-invoice-brand">
+     {if $logo}
+      <img src="{$logo}" alt="{$companyname}" class="ixir-invoice-logo">
+     {else}
+      <strong class="ixir-invoice-brand-name">{$companyname}</strong>
+     {/if}
+     <div class="ixir-invoice-seller">
+      <strong>Eurota Internet Services Ltd.</strong>
+      <span>Salih Kanat Sk. N:12/2 Girne/KKTC</span>
+     </div>
+    </div>
+    <div class="ixir-invoice-doc-meta">
+     <div class="ixir-invoice-doc-title">FATURA NO {$invoiceid}</div>
+     <div class="ixir-invoice-dates">
+      <div><span>Fatura Tarihi</span><strong>{$date}</strong></div>
+      <div><span>Son Ödeme Tarihi</span><strong>{$datedue}</strong></div>
+     </div>
+    </div>
+   </div>
+
+   {if $notes}
+    <div class="ixir-invoice-notes">{$notes}</div>
+   {/if}
+
+   <div class="ixir-invoice-grid">
+    <div class="ixir-invoice-lines">
+     <table>
+      <thead>
+       <tr>
+        <th>Açıklama</th>
+        <th class="is-amount">Tutar</th>
+       </tr>
+      </thead>
+      <tbody>
+       {foreach from=$invoiceitems item=item}
+        <tr>
+         <td>{$item.description}{if $item.taxed eq "true"} *{/if}</td>
+         <td class="is-amount">{$item.amount}</td>
+        </tr>
+       {/foreach}
+      </tbody>
+     </table>
+     {if $taxrate}
+      <p class="ixir-invoice-tax-note">* {$LANG.invoicestaxindicator}</p>
+     {/if}
     </div>
 
+    <aside class="ixir-invoice-aside">
+     <div class="ixir-invoice-billto">
+      <h3>Fatura Sahibi</h3>
+      <address>
+       {if $clientsdetails.companyname}<strong>{$clientsdetails.companyname}</strong><br>{/if}
+       {$clientsdetails.firstname} {$clientsdetails.lastname}<br>
+       {if $clientsdetails.address1}{$clientsdetails.address1}{if $clientsdetails.address2}, {$clientsdetails.address2}{/if}<br>{/if}
+       {if $clientsdetails.city}{$clientsdetails.city}{if $clientsdetails.state}, {$clientsdetails.state}{/if}{if $clientsdetails.postcode} {$clientsdetails.postcode}{/if}<br>{/if}
+       {$clientsdetails.country}
+       {if $clientsdetails.tax_id}<br>{$taxIdLabel}: {$clientsdetails.tax_id}{/if}
+      </address>
+     </div>
+
+     <div class="ixir-invoice-totals">
+      <div><span>Ara Toplam</span><strong>{$subtotal}</strong></div>
+      {if $taxname}
+       <div><span>%{$taxrate} {$taxname}</span><strong>{$tax}</strong></div>
+      {/if}
+      {if $taxname2}
+       <div><span>%{$taxrate2} {$taxname2}</span><strong>{$tax2}</strong></div>
+      {/if}
+      <div><span>Kredi</span><strong>{$credit}</strong></div>
+      <div class="is-grand"><span>Toplam</span><strong>{$total}</strong></div>
+     </div>
+    </aside>
+   </div>
+
+   <div class="ixir-invoice-transactions">
+    <table>
+     <thead>
+      <tr>
+       <th>İşlem Tarihi</th>
+       <th>Ödeme Kanalı</th>
+       <th>İşlem No</th>
+       <th class="is-amount">Tutar</th>
+      </tr>
+     </thead>
+     <tbody>
+      {foreach from=$transactions item=transaction}
+       <tr>
+        <td>{$transaction.date}</td>
+        <td>{$transaction.gateway}</td>
+        <td>{$transaction.transid}</td>
+        <td class="is-amount">{$transaction.amount}</td>
+       </tr>
+      {foreachelse}
+       <tr>
+        <td colspan="4" class="is-empty">{$LANG.invoicestransnonefound}</td>
+       </tr>
+      {/foreach}
+     </tbody>
+     <tfoot>
+      <tr>
+       <td colspan="3" class="is-balance-label">{$LANG.invoicesbalance}</td>
+       <td class="is-amount is-balance">{$balance}</td>
+      </tr>
+     </tfoot>
+    </table>
+   </div>
+  </section>
+
+  <p class="ixir-invoice-back hidden-print">
+   <a href="{$WEB_ROOT}/musteri-paneli/faturalar">{$LANG.invoicesbacktoclientarea}</a>
+  </p>
+ </div>
+
+ <script>
+ {literal}
+ (function () {
+  document.addEventListener('click', function (e) {
+   var btn = e.target.closest('.ixir-invoice-copy');
+   if (!btn) return;
+   e.preventDefault();
+   var wrap = btn.closest('[data-iban]');
+   var iban = wrap ? (wrap.getAttribute('data-iban') || '').replace(/\s+/g, '') : '';
+   if (!iban || !navigator.clipboard) return;
+   navigator.clipboard.writeText(iban).then(function () {
+    btn.classList.add('is-copied');
+    var label = btn.querySelector('span');
+    var prev = label ? label.textContent : '';
+    if (label) label.textContent = 'Kopyalandı';
+    setTimeout(function () {
+     btn.classList.remove('is-copied');
+     if (label) label.textContent = prev || 'Kopyala';
+    }, 1600);
+   }).catch(function () {});
+  });
+ })();
+ {/literal}
+ </script>
+{/if}
+
+ <div id="fullpage-overlay" class="hidden">
+  <div class="outer-wrapper">
+   <div class="inner-wrapper">
+    <img src="{$WEB_ROOT}/assets/img/overlay-spinner.svg" alt="">
+    <br>
+    <span class="msg"></span>
+   </div>
+  </div>
+ </div>
 </body>
 </html>
