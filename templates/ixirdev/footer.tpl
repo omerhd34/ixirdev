@@ -144,7 +144,6 @@
 </script>
 
 {if $templatefile == 'viewcart' && !$checkout}
- <link href="{$WEB_ROOT}/templates/{$template}/css/cart.css?v={$versionHash}-r60" rel="stylesheet">
  <script>
   window.ixirCartConfigureUrls = {$ixirCartConfigureUrls|@json_encode nofilter};
   {literal}
@@ -565,6 +564,9 @@
     nameRow.appendChild(btn);
     wrap.hidden = true;
     row.classList.add('addons-collapsed');
+   }
+   if (!btn.getAttribute('data-ixir-bound')) {
+    btn.setAttribute('data-ixir-bound', '1');
     btn.addEventListener('click', function(event) {
      event.preventDefault();
      event.stopPropagation();
@@ -578,8 +580,50 @@
    }
    var countEl = btn.querySelector('.ixir-cart-addons-count');
    if (countEl) countEl.textContent = label;
-   btn.setAttribute('aria-label', 'Detayları göster');
-   btn.title = 'Detayları göster';
+   if (row.classList.contains('addons-collapsed')) {
+    wrap.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Detayları göster');
+    btn.title = 'Detayları göster';
+   }
+  }
+
+  function bindPayButtons() {
+   var buttons = document.querySelectorAll('#order-standard_cart .ixir-cart-pay[data-pay-kind]');
+   for (var i = 0; i < buttons.length; i++) {
+    if (buttons[i].getAttribute('data-ixir-bound')) continue;
+    buttons[i].setAttribute('data-ixir-bound', '1');
+    buttons[i].addEventListener('click', function() {
+     var button = this;
+     var url = cartAddUrl();
+     if (!url || button.disabled) return;
+     button.disabled = true;
+     var payBase = (typeof whmcsBaseUrl === 'string' ? whmcsBaseUrl : '').replace(/\/$/, '');
+     var update = new FormData();
+     update.append('action', 'checkout');
+     update.append('kind', button.getAttribute('data-pay-kind') || 'product');
+     update.append('i', button.getAttribute('data-pay-index'));
+     update.append('token', tokenValue());
+     fetch(url, { method: 'POST', credentials: 'same-origin', body: update })
+      .then(function(response) { return response.json(); })
+      .then(function(result) {
+       if (result && result.ok) {
+        window.location.href = payBase + '/sepet/odeme';
+        return;
+       }
+       button.disabled = false;
+      })
+      .catch(function() { button.disabled = false; });
+    });
+   }
+  }
+
+  function enhanceCartUi() {
+   var rows = document.querySelectorAll('#order-standard_cart .ixir-cart-row.has-addons');
+   for (var i = 0; i < rows.length; i++) bindAddonToggle(rows[i]);
+   bindPayButtons();
+   paintTotals();
+   bindCycleChoices();
   }
 
   function ensureAddonsWrap(row) {
@@ -614,10 +658,6 @@
    nameText.textContent = 'Domain Kaydı';
    nameRow.appendChild(nameText);
    copy.appendChild(nameRow);
-   var groupEl = document.createElement('div');
-   groupEl.className = 'ixir-cart-group';
-   groupEl.textContent = 'Domain';
-   copy.appendChild(groupEl);
    product.appendChild(copy);
 
    var desc = document.createElement('div');
@@ -727,14 +767,11 @@
    nameRow.appendChild(nameText);
    if (qty) nameRow.appendChild(qty);
    productCopy.appendChild(nameRow);
-   var groupEl = document.createElement('div');
-   groupEl.className = 'ixir-cart-group';
-   groupEl.textContent = group || 'Eklenti';
-   productCopy.appendChild(groupEl);
    product.appendChild(productCopy);
 
    var descEl = document.createElement('div');
    descEl.className = 'ixir-cart-desc';
+   descEl.textContent = 'Eklenti';
    var cycleEl = document.createElement('div');
    cycleEl.className = 'ixir-cart-cycle';
    cycleEl.textContent = cycleText;
@@ -833,7 +870,7 @@
       if (kindLabel) {
        desc.push(kindLabel);
       } else {
-       desc.push('Hosting');
+       desc.push(group || 'Hosting');
        if (note) desc.push(note);
       }
       if (domain) item.setAttribute('data-ixir-domain', domain.toLowerCase());
@@ -858,11 +895,6 @@
        domainEl.className = 'ixir-cart-group';
        domainEl.textContent = domain;
        productCopy.appendChild(domainEl);
-      } else if (group && group !== name) {
-       var groupEl = document.createElement('div');
-       groupEl.className = 'ixir-cart-group';
-       groupEl.textContent = group;
-       productCopy.appendChild(groupEl);
       }
       product.appendChild(productCopy);
 
@@ -1176,13 +1208,18 @@
      var currentList = document.querySelector('#order-standard_cart .view-cart-items');
      var nextList = doc.querySelector('#order-standard_cart .view-cart-items');
      if (!currentList || !nextList) return false;
-     currentList.removeAttribute('data-ixir-table');
+     var alreadyTable = nextList.getAttribute('data-ixir-table') === '1';
      currentList.innerHTML = nextList.innerHTML;
+     if (alreadyTable) {
+      currentList.setAttribute('data-ixir-table', '1');
+     } else {
+      currentList.removeAttribute('data-ixir-table');
+      buildTable();
+     }
      var header = document.querySelector('#order-standard_cart .view-cart-items-header');
-     if (header) header.style.display = '';
-     buildTable();
+     if (header) header.style.display = 'none';
+     enhanceCartUi();
      applySummary(doc);
-     bindCycleChoices();
      var hasItems = !!document.querySelector('#order-standard_cart .ixir-cart-row');
      var checkout = document.querySelector('#order-standard_cart .ixir-cart-checkout');
      var emptyButton = document.querySelector('#order-standard_cart .empty-cart');
@@ -1429,10 +1466,11 @@
     if (removeModal) returnToCart(removeModal.closest('form'));
     if (emptyModal) returnToCart(emptyModal.closest('form'));
 
-    restoreHeldCart(function() {
+    try {
      buildTable();
-     paintTotals();
-     bindCycleChoices();
+     enhanceCartUi();
+    } catch (e) {}
+    restoreHeldCart(function() {
      useTry();
     });
    })();

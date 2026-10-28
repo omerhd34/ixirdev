@@ -95,6 +95,10 @@ body.page-viewcart #order-standard_cart .header-lined h1::after {
  line-height: 1;
 }
 
+body.page-viewcart
+ #order-standard_cart
+ .header-lined
+ h1:not([data-count])::after,
 body.page-viewcart #order-standard_cart .header-lined h1[data-count=""]::after {
  display: none;
 }
