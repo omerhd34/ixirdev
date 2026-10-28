@@ -1,0 +1,1109 @@
+body.page-viewcart.ixir-checkout-page #main-body,
+body.page-viewcart:has(.ixir-checkout) #main-body,
+body.page-viewcart .ixir-checkout {
+ --ixir-pay-blue: #2456c9;
+ --ixir-pay-blue-deep: #1d4ed8;
+ --ixir-pay-ink: #1a1f2e;
+ --ixir-pay-muted: #64748b;
+ --ixir-pay-line: #e2e8f0;
+ --ixir-pay-soft: #f4f7fb;
+ --ixir-pay-panel: #ffffff;
+ --ixir-pay-radius: 14px;
+}
+
+body.page-viewcart.ixir-checkout-page #main-body,
+body.page-viewcart:has(.ixir-checkout) #main-body {
+ padding-top: 28px !important;
+ padding-bottom: 72px !important;
+ background:
+  radial-gradient(
+   1200px 420px at 12% -10%,
+   rgba(36, 86, 201, 0.1),
+   transparent 60%
+  ),
+  radial-gradient(
+   900px 380px at 100% 0%,
+   rgba(14, 165, 233, 0.08),
+   transparent 55%
+  ),
+  var(--ixir-pay-soft) !important;
+}
+
+#order-standard_cart.ixir-checkout {
+ width: 100%;
+ max-width: 1120px;
+ margin: 0 auto;
+ padding: 0 16px;
+ color: var(--ixir-pay-ink);
+ font-family: "Roboto", "Segoe UI", sans-serif;
+}
+
+#order-standard_cart.ixir-checkout .cart-sidebar,
+#order-standard_cart.ixir-checkout .sidebar-collapsed {
+ display: none !important;
+}
+
+.ixir-checkout-alert {
+ margin-bottom: 18px;
+ border-radius: 12px;
+}
+
+.ixir-checkout-layout {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+ gap: 22px;
+ align-items: start;
+}
+
+.ixir-checkout-card,
+.ixir-checkout-pay,
+.ixir-checkout-summary {
+ border: 1px solid rgba(226, 232, 240, 0.95);
+ border-radius: var(--ixir-pay-radius);
+ background: var(--ixir-pay-panel);
+ box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+.ixir-checkout-card {
+ margin-bottom: 16px;
+ padding: 20px 22px;
+}
+
+.ixir-checkout-card-title {
+ margin: 0 0 6px;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 18px;
+ font-weight: 700;
+ letter-spacing: -0.02em;
+}
+
+.ixir-checkout-card-lead {
+ margin: 0 0 14px;
+ color: var(--ixir-pay-muted);
+ font-size: 14px;
+}
+
+.ixir-checkout-accounts {
+ display: grid;
+ gap: 10px;
+}
+
+.ixir-checkout-account {
+ display: flex;
+ gap: 12px;
+ align-items: flex-start;
+ margin: 0;
+ padding: 12px 14px;
+ border: 1px solid var(--ixir-pay-line);
+ border-radius: 10px;
+ cursor: pointer;
+ transition:
+  border-color 0.15s ease,
+  box-shadow 0.15s ease;
+}
+
+.ixir-checkout-account.is-active,
+.ixir-checkout-account:has(input:checked) {
+ border-color: var(--ixir-pay-blue);
+ box-shadow: 0 0 0 3px rgba(36, 86, 201, 0.12);
+}
+
+.ixir-checkout-account strong {
+ display: block;
+ font-size: 14px;
+}
+
+.ixir-checkout-account small {
+ color: var(--ixir-pay-muted);
+}
+
+.ixir-checkout-pay {
+ padding: 26px 26px 22px;
+ animation: ixirCheckoutIn 0.45s ease both;
+}
+
+@keyframes ixirCheckoutIn {
+ from {
+  opacity: 0;
+  transform: translateY(10px);
+ }
+ to {
+  opacity: 1;
+  transform: none;
+ }
+}
+
+.ixir-checkout-pay-head {
+ margin-bottom: 20px;
+}
+
+.ixir-checkout-pay-head h1 {
+ margin: 0 0 6px;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 28px;
+ font-weight: 700;
+ letter-spacing: -0.03em;
+ line-height: 1.15;
+ color: var(--ixir-pay-ink) !important;
+}
+
+.ixir-checkout-pay-head p {
+ margin: 0;
+ color: var(--ixir-pay-muted);
+ font-size: 15px;
+}
+
+.ixir-checkout-paybox {
+ margin: 0 0 20px;
+ border: 1px solid rgba(226, 232, 240, 0.95);
+ border-radius: 16px;
+ background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+ box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+ overflow: hidden;
+}
+
+#paymentGatewaysContainer.ixir-checkout-gateways,
+#order-standard_cart.ixir-checkout #paymentGatewaysContainer {
+ display: block !important;
+ visibility: visible !important;
+ height: auto !important;
+ margin: 0 !important;
+ opacity: 1 !important;
+}
+
+.ixir-checkout-tabs {
+ display: grid !important;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 6px;
+ margin: 0;
+ padding: 8px;
+ border: 0;
+ border-bottom: 1px solid #e8eef7;
+ border-radius: 0;
+ background: #eef2f7;
+ min-height: 0;
+}
+
+.ixir-checkout-paybody {
+ padding: 20px 18px 18px;
+ animation: ixirPayBodyIn 0.28s ease both;
+}
+
+@keyframes ixirPayBodyIn {
+ from {
+  opacity: 0.35;
+  transform: translateY(4px);
+ }
+ to {
+  opacity: 1;
+  transform: none;
+ }
+}
+
+.ixir-checkout-panel.ixir-checkout-bank:not([hidden]) {
+ display: block !important;
+ margin: 0;
+}
+
+.ixir-checkout-panel.ixir-checkout-cc-shell:not([hidden]) {
+ display: block !important;
+ margin: 0;
+}
+
+.ixir-checkout-tab {
+ position: relative;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 10px;
+ margin: 0;
+ padding: 12px 14px;
+ border: 0;
+ border-radius: 12px;
+ background: transparent;
+ color: #64748b;
+ cursor: pointer;
+ transition:
+  background 0.18s ease,
+  color 0.18s ease,
+  box-shadow 0.18s ease,
+  transform 0.18s ease;
+}
+
+.ixir-checkout-tab input {
+ position: absolute;
+ opacity: 0;
+ pointer-events: none;
+}
+
+.ixir-checkout-tab:hover {
+ color: #334155;
+ background: rgba(255, 255, 255, 0.55);
+}
+
+.ixir-checkout-tab.is-active {
+ background: #fff;
+ color: var(--ixir-pay-blue);
+ box-shadow: 0 4px 14px rgba(36, 86, 201, 0.12);
+}
+
+.ixir-checkout-tab-icon {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 28px;
+ height: 28px;
+ border-radius: 9px;
+ background: rgba(36, 86, 201, 0.08);
+ color: inherit;
+ font-size: 12px;
+}
+
+.ixir-checkout-tab.is-active .ixir-checkout-tab-icon {
+ background: rgba(36, 86, 201, 0.12);
+ color: var(--ixir-pay-blue);
+}
+
+.ixir-checkout-tab-text {
+ font-size: 15px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ line-height: 1.3;
+}
+
+.ixir-checkout-bank-holder {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: baseline;
+ gap: 6px 10px;
+ margin: 0 0 14px;
+}
+
+.ixir-checkout-bank-label {
+ color: var(--ixir-pay-muted);
+ font-size: 12px;
+ font-weight: 600;
+ letter-spacing: 0.04em;
+ text-transform: uppercase;
+}
+
+.ixir-checkout-bank-holder strong {
+ color: var(--ixir-pay-ink);
+ font-size: 15px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+}
+
+.ixir-checkout-bank-card {
+ padding: 16px;
+ border: 1px solid #dbe7fb;
+ border-radius: 14px;
+ background: linear-gradient(160deg, #f8fbff 0%, #ffffff 55%);
+ box-shadow: 0 10px 24px rgba(36, 86, 201, 0.06);
+}
+
+.ixir-checkout-bank-card-top {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ margin-bottom: 14px;
+}
+
+.ixir-checkout-bank-radio {
+ flex: 0 0 auto;
+ display: inline-block;
+ width: 18px;
+ height: 18px;
+ border: 2px solid var(--ixir-pay-blue);
+ border-radius: 999px;
+ background: #fff;
+ box-shadow: inset 0 0 0 4px var(--ixir-pay-blue);
+}
+
+.ixir-checkout-bank-brand {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ min-width: 0;
+ flex: 1 1 auto;
+}
+
+.ixir-checkout-bank-brand img {
+ display: block;
+ height: 28px;
+ width: auto;
+ object-fit: contain;
+}
+
+.ixir-checkout-bank-brand strong {
+ display: block;
+ font-size: 14px;
+ font-weight: 700;
+ color: var(--ixir-pay-ink);
+ line-height: 1.25;
+}
+
+.ixir-checkout-bank-brand small {
+ display: block;
+ margin-top: 2px;
+ color: var(--ixir-pay-muted);
+ font-size: 12px;
+}
+
+.ixir-checkout-bank-currency {
+ flex: 0 0 auto;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-width: 40px;
+ padding: 5px 10px;
+ border-radius: 999px;
+ background: #e8eefc;
+ color: var(--ixir-pay-blue);
+ font-size: 12px;
+ font-weight: 700;
+}
+
+.ixir-checkout-iban {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 12px 14px;
+ border-radius: 12px;
+ background: #fff;
+ border: 1px dashed #c7d7f5;
+}
+
+.ixir-checkout-iban-meta {
+ min-width: 0;
+}
+
+.ixir-checkout-iban-label {
+ display: block;
+ margin-bottom: 3px;
+ color: var(--ixir-pay-muted);
+ font-size: 11px;
+ font-weight: 700;
+ letter-spacing: 0.06em;
+ text-transform: uppercase;
+}
+
+.ixir-checkout-iban-value {
+ display: block;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 14px;
+ font-weight: 700;
+ font-variant-numeric: tabular-nums;
+ letter-spacing: 0.03em;
+ color: var(--ixir-pay-ink);
+ word-break: break-all;
+}
+
+.ixir-checkout-copy {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ flex: 0 0 auto;
+ min-height: 36px;
+ padding: 0 12px;
+ border: 1px solid #c7d7f5;
+ border-radius: 10px;
+ background: #eff6ff;
+ color: var(--ixir-pay-blue);
+ font-size: 12px;
+ font-weight: 700;
+ cursor: pointer;
+ transition:
+  background 0.15s ease,
+  color 0.15s ease,
+  border-color 0.15s ease;
+}
+
+.ixir-checkout-copy:hover,
+.ixir-checkout-copy:focus {
+ border-color: var(--ixir-pay-blue);
+ background: #dbeafe;
+ outline: none;
+}
+
+.ixir-checkout-copy.is-copied {
+ border-color: #86efac;
+ color: #15803d;
+ background: #f0fdf4;
+}
+
+.ixir-checkout-bank-hint {
+ display: flex;
+ gap: 8px;
+ align-items: flex-start;
+ margin: 14px 0 0;
+ color: var(--ixir-pay-muted);
+ font-size: 13px;
+ line-height: 1.45;
+}
+
+.ixir-checkout-bank-hint i {
+ margin-top: 2px;
+ color: var(--ixir-pay-blue);
+}
+
+.ixir-checkout-cc-hero {
+ display: grid;
+ grid-template-columns: 230px minmax(0, 1fr);
+ gap: 40px;
+ align-items: center;
+ margin: 0;
+ padding: 16px;
+ border-radius: 14px;
+ background: linear-gradient(145deg, #eff6ff 0%, #f8fafc 48%, #ffffff 100%);
+ border: 1px solid #dbe7fb;
+}
+
+.ixir-checkout-cc-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ margin-bottom: 10px;
+ padding: 5px 10px;
+ border-radius: 999px;
+ background: rgba(22, 163, 74, 0.1);
+ color: #15803d;
+ font-size: 11px;
+ font-weight: 700;
+ letter-spacing: 0.02em;
+}
+
+.ixir-checkout-cc-fields {
+ margin-top: 16px;
+}
+
+.ixir-checkout-pay.is-remote-cc .ixir-checkout-cc-fields {
+ display: none !important;
+}
+
+.ixir-checkout-pay.is-cc #paymentGatewayInput:empty {
+ display: none;
+}
+
+.ixir-checkout-cc-visual {
+ position: relative;
+ width: 100%;
+ max-width: 280px;
+ margin: 0;
+ padding: 0;
+ border-radius: 0;
+ background: transparent;
+ box-shadow: none;
+ overflow: visible;
+}
+
+.ixir-checkout-cc-visual img {
+ display: block;
+ width: 100%;
+ height: auto;
+ object-fit: contain;
+ filter: drop-shadow(0 14px 28px rgba(37, 99, 235, 0.22));
+}
+
+.ixir-checkout-cc-copy h3 {
+ margin: 0 0 8px;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 20px;
+ font-weight: 700;
+ letter-spacing: -0.02em;
+ text-transform: none;
+ color: var(--ixir-pay-ink);
+}
+
+.ixir-checkout-cc-copy p {
+ margin: 0 0 18px;
+ color: var(--ixir-pay-muted);
+ font-size: 14px;
+ line-height: 1.55;
+ max-width: 36ch;
+}
+
+.ixir-checkout-cc-copy p strong {
+ color: var(--ixir-pay-ink);
+}
+
+.ixir-checkout-cc-cta {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 12px;
+ min-height: 48px;
+ padding: 12px 22px;
+ border: 0;
+ border-radius: 8px;
+ background: #2db84c;
+ color: #fff !important;
+ font-family: "Roboto", "Segoe UI", sans-serif;
+ font-size: 15px;
+ font-weight: 700;
+ letter-spacing: 0;
+ box-shadow: 0 8px 18px rgba(45, 184, 76, 0.28);
+ transition:
+  transform 0.15s ease,
+  filter 0.15s ease,
+  box-shadow 0.15s ease;
+}
+
+.ixir-checkout-cc-cta i {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 22px;
+ height: 22px;
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.22);
+ font-size: 11px;
+}
+
+.ixir-checkout-cc-cta:hover,
+.ixir-checkout-cc-cta:focus {
+ color: #fff !important;
+ filter: brightness(1.04);
+ transform: translateY(-1px);
+ box-shadow: 0 14px 26px rgba(22, 163, 74, 0.34);
+ outline: none;
+}
+
+.ixir-checkout-cc-cta:disabled {
+ opacity: 0.6;
+ cursor: not-allowed;
+ transform: none;
+}
+
+.ixir-checkout-cc-new {
+ margin: 0 0 12px;
+ padding: 0;
+ list-style: none;
+}
+
+.ixir-checkout-notes {
+ margin-top: 18px;
+}
+
+.ixir-checkout-notes label {
+ display: block;
+ margin-bottom: 6px;
+ font-size: 13px;
+ font-weight: 600;
+ color: var(--ixir-pay-muted);
+}
+
+.ixir-checkout-tos {
+ display: flex;
+ gap: 10px;
+ align-items: flex-start;
+ margin: 16px 0 0;
+ font-size: 13px;
+ color: var(--ixir-pay-muted);
+}
+
+.ixir-checkout-tos a {
+ color: var(--ixir-pay-blue);
+ font-weight: 600;
+}
+
+.ixir-checkout-submit {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 10px;
+ width: 100%;
+ margin-top: 18px;
+ padding: 14px 20px;
+ border: 0;
+ border-radius: 10px;
+ background: linear-gradient(
+  180deg,
+  #3b82f6 0%,
+  var(--ixir-pay-blue-deep) 100%
+ );
+ color: #fff !important;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 16px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
+ transition:
+  transform 0.15s ease,
+  box-shadow 0.15s ease,
+  filter 0.15s ease;
+}
+
+.ixir-checkout-submit:hover,
+.ixir-checkout-submit:focus {
+ color: #fff !important;
+ filter: brightness(1.04);
+ transform: translateY(-1px);
+ box-shadow: 0 14px 28px rgba(29, 78, 216, 0.34);
+ outline: none;
+}
+
+.ixir-checkout-submit:disabled {
+ opacity: 0.6;
+ cursor: not-allowed;
+ transform: none;
+}
+
+.ixir-checkout-secure {
+ margin: 14px 0 0;
+ color: var(--ixir-pay-muted);
+ font-size: 12px;
+ line-height: 1.45;
+}
+
+.ixir-checkout-secure i {
+ color: #16a34a;
+}
+
+.ixir-checkout-aside {
+ position: sticky;
+ top: 88px;
+}
+
+.ixir-checkout-summary {
+ --ixir-pay-price-rail: 16px;
+ padding: 22px 20px 18px;
+ animation: ixirCheckoutIn 0.55s ease 0.05s both;
+}
+
+.ixir-checkout-summary-total {
+ margin: 0 0 16px;
+ padding: 16px 16px 14px;
+ border-radius: 12px;
+ background: linear-gradient(
+  145deg,
+  #1e3a8a 0%,
+  var(--ixir-pay-blue) 55%,
+  #2563eb 100%
+ );
+ color: #fff;
+ box-shadow: 0 12px 28px rgba(30, 58, 138, 0.28);
+}
+
+.ixir-checkout-summary-total span {
+ display: block;
+ margin-bottom: 4px;
+ font-size: 12px;
+ font-weight: 600;
+ letter-spacing: 0.04em;
+ text-transform: uppercase;
+ opacity: 0.85;
+}
+
+.ixir-checkout-summary-total strong {
+ display: block;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 28px;
+ font-weight: 700;
+ letter-spacing: -0.03em;
+ line-height: 1.1;
+}
+
+.ixir-checkout-summary h2 {
+ margin: 0 0 12px;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 18px;
+ font-weight: 700;
+ letter-spacing: -0.02em;
+}
+
+.ixir-checkout-lines {
+ margin: 0;
+ padding: 0 var(--ixir-pay-price-rail) 0 0;
+ list-style: none;
+ max-height: 360px;
+ overflow-y: auto;
+ overflow-x: hidden;
+}
+
+.ixir-checkout-lines::-webkit-scrollbar {
+ width: 8px;
+}
+
+.ixir-checkout-lines::-webkit-scrollbar-track {
+ background: #f1f5f9;
+ border-radius: 999px;
+ margin: 4px 0;
+}
+
+.ixir-checkout-lines::-webkit-scrollbar-thumb {
+ border-radius: 999px;
+ background: #94a3b8;
+ border: 2px solid #f1f5f9;
+}
+
+.ixir-checkout-lines > li {
+ display: block;
+ padding: 12px 0;
+ border-bottom: 1px solid var(--ixir-pay-line);
+}
+
+.ixir-checkout-product-row,
+.ixir-checkout-product-toggle {
+ display: flex;
+ gap: 10px;
+ justify-content: space-between;
+ align-items: flex-start;
+ width: 100%;
+}
+
+.ixir-checkout-product-toggle {
+ appearance: none;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: inherit;
+ text-align: left;
+ cursor: pointer;
+ font: inherit;
+}
+
+.ixir-checkout-product-toggle:hover .ixir-checkout-line-main strong,
+.ixir-checkout-product-toggle:focus-visible .ixir-checkout-line-main strong {
+ color: var(--ixir-pay-blue, #2563eb);
+}
+
+.ixir-checkout-product-toggle:focus-visible {
+ outline: 2px solid rgba(37, 99, 235, 0.35);
+ outline-offset: 2px;
+ border-radius: 6px;
+}
+
+.ixir-checkout-product-chevron {
+ flex: 0 0 auto;
+ width: 14px;
+ margin-top: 3px;
+ color: #64748b;
+ font-size: 11px;
+ line-height: 1;
+ transition: transform 0.18s ease;
+}
+
+.ixir-checkout-product-block.is-open .ixir-checkout-product-chevron,
+.is-addons-group.is-open .ixir-checkout-product-chevron {
+ transform: rotate(90deg);
+}
+
+.ixir-checkout-extras {
+ margin-top: 10px;
+ padding-left: 24px;
+}
+
+.ixir-checkout-product-block .ixir-checkout-addons-head {
+ margin: 0 0 8px;
+ padding-left: 0;
+ font-size: 13px;
+ color: var(--ixir-pay-muted);
+}
+
+.ixir-checkout-line-main {
+ flex: 1 1 auto;
+ min-width: 0;
+}
+
+.ixir-checkout-line-main strong {
+ display: block;
+ font-size: 14px;
+ line-height: 1.3;
+}
+
+.ixir-checkout-line-main small {
+ display: block;
+ margin-top: 2px;
+ color: var(--ixir-pay-muted);
+ font-size: 12px;
+ line-height: 1.35;
+ word-break: break-word;
+}
+
+.ixir-checkout-line-price {
+ flex: 0 0 auto;
+ padding-right: 0;
+ font-size: 14px;
+ font-weight: 700;
+ font-variant-numeric: tabular-nums;
+ white-space: nowrap;
+ text-align: right;
+}
+
+.ixir-checkout-lines li.is-addons-group {
+ display: block;
+ padding: 10px 0 12px;
+}
+
+.ixir-checkout-addons-head {
+ margin: 0 0 8px;
+ color: var(--ixir-pay-ink);
+ font-size: 14px;
+ font-weight: 700;
+ line-height: 1.3;
+}
+
+.ixir-checkout-addons {
+ margin: 0;
+ padding: 0;
+ list-style: none;
+}
+
+.ixir-checkout-addons li {
+ display: flex;
+ gap: 10px;
+ justify-content: space-between;
+ align-items: flex-start;
+ margin: 0;
+ padding: 6px 0 6px 12px;
+ border: 0;
+ border-left: 2px solid #dbe7fb;
+}
+
+.ixir-checkout-addon-name {
+ min-width: 0;
+ color: var(--ixir-pay-muted);
+ font-size: 13px;
+ font-weight: 500;
+ line-height: 1.35;
+ word-break: break-word;
+}
+
+.ixir-checkout-addons .ixir-checkout-line-price {
+ font-size: 13px;
+}
+
+.ixir-checkout-summary-rows {
+ margin-top: 12px;
+ padding-top: 4px;
+ padding-right: var(--ixir-pay-price-rail);
+}
+
+.ixir-checkout-summary-rows > div {
+ display: flex;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 8px 0;
+ color: var(--ixir-pay-muted);
+ font-size: 14px;
+ border-bottom: 1px solid #f1f5f9;
+}
+
+.ixir-checkout-summary-rows > div > span:last-child {
+ font-variant-numeric: tabular-nums;
+ text-align: right;
+}
+
+.ixir-checkout-summary-rows > div.is-grand {
+ margin-top: 4px;
+ border-bottom: 0;
+ color: var(--ixir-pay-ink);
+ font-size: 14px;
+ font-weight: 700;
+}
+
+.ixir-checkout-summary-cta {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ width: 100%;
+ margin-top: 16px;
+ padding: 13px 18px;
+ border: 0;
+ border-radius: 10px;
+ background: linear-gradient(
+  180deg,
+  #3b82f6 0%,
+  var(--ixir-pay-blue-deep) 100%
+ );
+ color: #fff !important;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 15px;
+ font-weight: 700;
+ box-shadow: 0 10px 22px rgba(29, 78, 216, 0.25);
+ transition:
+  transform 0.15s ease,
+  filter 0.15s ease;
+}
+
+.ixir-checkout-summary-cta:hover,
+.ixir-checkout-summary-cta:focus {
+ color: #fff !important;
+ filter: brightness(1.04);
+ transform: translateY(-1px);
+ outline: none;
+}
+
+.ixir-checkout-back {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ width: 100%;
+ margin-top: 10px;
+ padding: 12px 18px;
+ border: 1px solid var(--ixir-pay-line);
+ border-radius: 10px;
+ background: #fff;
+ color: var(--ixir-pay-ink) !important;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 14px;
+ font-weight: 650;
+ letter-spacing: -0.01em;
+ text-decoration: none !important;
+ transition:
+  border-color 0.15s ease,
+  background 0.15s ease,
+  color 0.15s ease,
+  transform 0.15s ease,
+  box-shadow 0.15s ease;
+}
+
+.ixir-checkout-back i {
+ font-size: 12px;
+ color: var(--ixir-pay-blue);
+ transition: transform 0.15s ease;
+}
+
+.ixir-checkout-back:hover,
+.ixir-checkout-back:focus {
+ border-color: #bfdbfe;
+ background: #eff6ff;
+ color: var(--ixir-pay-blue) !important;
+ box-shadow: 0 6px 16px rgba(36, 86, 201, 0.1);
+ transform: translateY(-1px);
+ outline: none;
+ text-decoration: none !important;
+}
+
+.ixir-checkout-back:hover i,
+.ixir-checkout-back:focus i {
+ transform: translateX(-2px);
+}
+
+.ixir-checkout .form-control,
+.ixir-checkout .field {
+ border-radius: 10px;
+ border-color: var(--ixir-pay-line);
+ box-shadow: none;
+}
+
+.ixir-checkout .form-control:focus,
+.ixir-checkout .field:focus {
+ border-color: var(--ixir-pay-blue);
+ box-shadow: 0 0 0 3px rgba(36, 86, 201, 0.12);
+}
+
+.ixir-checkout-credit {
+ margin-bottom: 16px;
+ padding: 12px 14px;
+ border-radius: 10px;
+ background: #f8fafc;
+ border: 1px solid var(--ixir-pay-line);
+}
+
+@media (max-width: 960px) {
+ .ixir-checkout-layout {
+  grid-template-columns: 1fr;
+ }
+
+ .ixir-checkout-aside {
+  position: static;
+  order: -1;
+ }
+
+ .ixir-checkout-cc-hero {
+  grid-template-columns: 1fr;
+ }
+
+ .ixir-checkout-cc-visual {
+  max-width: 260px;
+ }
+}
+
+@media (max-width: 640px) {
+ .ixir-checkout-pay,
+ .ixir-checkout-summary,
+ .ixir-checkout-card {
+  padding-left: 16px;
+  padding-right: 16px;
+ }
+
+ .ixir-checkout-pay-head h1 {
+  font-size: 24px;
+ }
+
+ .ixir-checkout-tabs {
+  grid-template-columns: 1fr;
+ }
+
+ .ixir-checkout-tab {
+  justify-content: flex-start;
+  padding: 12px 12px;
+ }
+
+ .ixir-checkout-tab-text {
+  font-size: 14px;
+ }
+
+ .ixir-checkout-iban {
+  flex-direction: column;
+  align-items: stretch;
+ }
+
+ .ixir-checkout-copy {
+  width: 100%;
+ }
+
+ .ixir-checkout-cc-copy h3 {
+  font-size: 17px;
+ }
+
+ .ixir-checkout-cc-cta {
+  width: 100%;
+ }
+}
+
+.ixir-checkout-complete {
+ max-width: 560px;
+ margin: 40px auto;
+ padding: 0 16px;
+}
+
+.ixir-checkout-complete-card {
+ padding: 28px 24px;
+ border: 1px solid var(--ixir-pay-line, #e2e8f0);
+ border-radius: 16px;
+ background: #fff;
+ box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+ text-align: center;
+}
+
+.ixir-checkout-complete-card h1 {
+ margin: 0 0 8px;
+ font-family: "Space Grotesk", "Roboto", sans-serif;
+ font-size: 28px;
+}
+
+.ixir-checkout-complete-order {
+ margin: 12px 0;
+}
+
+.ixir-checkout-complete-cta {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-height: 46px;
+ margin-top: 14px;
+ padding: 0 18px;
+ border-radius: 10px;
+ background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+ color: #fff !important;
+ font-weight: 700;
+ text-decoration: none !important;
+}
