@@ -1391,7 +1391,6 @@
     result.find('.domain-unavailable').show().find('strong').text(name);
     window.jQuery('#resultDomain').val('');
     window.jQuery('#btnDomainContinue').attr('disabled', 'disabled');
-    ixirPaintSpotlight(domain);
    }
    ixirGuardDomainResults(false);
   }
