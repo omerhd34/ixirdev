@@ -65,13 +65,42 @@ add_hook('EmailPreSend', 1, function ($vars) {
     return ['abortsend' => true];
 });
 
+function ixir_loggedin_auth_redirect_target()
+{
+    $candidates = [
+        $_SESSION['loginurlredirect'] ?? '',
+        $_SESSION['ixir_checkout_return'] ?? '',
+    ];
+    foreach ($candidates as $target) {
+        $target = trim((string) $target);
+        if ($target === '') {
+            continue;
+        }
+        unset($_SESSION['loginurlredirect'], $_SESSION['ixir_checkout_return']);
+        if (preg_match('#^https?://#i', $target)) {
+            return $target;
+        }
+        if ($target[0] !== '/') {
+            $target = '/' . ltrim($target, '/');
+        }
+        $root = function_exists('ixir_web_root') ? ixir_web_root() : '';
+        if ($root !== '' && strpos($target, $root . '/') !== 0 && $target !== $root) {
+            return $root . $target;
+        }
+        return $target;
+    }
+
+    $root = function_exists('ixir_web_root') ? ixir_web_root() : '';
+    return $root . '/musteri-paneli';
+}
+
 add_hook('ClientAreaPageRegister', 1, function ($vars) {
     if (empty($vars['loggedin'])) {
         return [];
     }
     ixir_log_register_error('ClientAreaPageRegister loggedin redirect');
     if (!headers_sent()) {
-        header('Location: clientarea.php', true, 303);
+        header('Location: ' . ixir_loggedin_auth_redirect_target(), true, 303);
         exit;
     }
     return [];
@@ -83,12 +112,12 @@ add_hook('ClientAreaPage', 1, function ($vars) {
     }
     $template = $vars['templatefile'] ?? '';
     $filename = $vars['filename'] ?? '';
-    if ($template !== 'clientregister' && $filename !== 'register') {
+    if ($template !== 'clientregister' && $filename !== 'register' && $filename !== 'ixir-hesabim') {
         return [];
     }
     ixir_log_register_error('ClientAreaPage loggedin register redirect');
     if (!headers_sent()) {
-        header('Location: clientarea.php', true, 303);
+        header('Location: ' . ixir_loggedin_auth_redirect_target(), true, 303);
         exit;
     }
     return [];
