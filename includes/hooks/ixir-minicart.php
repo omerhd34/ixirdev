@@ -154,21 +154,6 @@ function ixir_cart_clear_session()
 
 function ixir_cart_prune_orphan_domains(array $cart)
 {
-    $products = (isset($cart['products']) && is_array($cart['products'])) ? $cart['products'] : [];
-    $hasProduct = false;
-    foreach ($products as $product) {
-        if (is_array($product) && !empty($product['pid'])) {
-            $hasProduct = true;
-            break;
-        }
-    }
-    if ($hasProduct) {
-        return $cart;
-    }
-    if (!empty($cart['domains'])) {
-        $cart['domains'] = [];
-    }
-    unset($_SESSION['ixirLastAddedDomain'], $_SESSION['ixirEditDomain']);
     return $cart;
 }
 
