@@ -104,7 +104,16 @@
 {if !$ixirIsAuthPage && !$showingLoginPage && $templatefile != 'login' && $templatefile != 'clientregister' && $templatefile != 'password-reset' && $filename != 'ixir-hesabim' && $filename != 'register'}
  <link href="{$WEB_ROOT}/templates/{$template}/components/help/help.css?v={$versionHash}-r18" rel="stylesheet">
 {/if}
-<link href="{$WEB_ROOT}/templates/{$template}/components/footer/footer.css?v={$versionHash}-r44" rel="stylesheet">
+<link href="{$WEB_ROOT}/templates/{$template}/components/footer/footer.css?v={$versionHash}-r48" rel="stylesheet">
+{if $templatefile == 'viewcart' && !$checkout}
+ <link href="{$WEB_ROOT}/templates/{$template}/css/cart.css?v={$versionHash}-r62" rel="stylesheet">
+{/if}
+{if $templatefile == 'viewcart' && $checkout}
+ <link href="{$WEB_ROOT}/templates/{$template}/css/checkout.css?v={$versionHash}-r17" rel="stylesheet">
+{/if}
+{if $templatefile == 'complete'}
+ <link href="{$WEB_ROOT}/templates/{$template}/css/checkout.css?v={$versionHash}-r17" rel="stylesheet">
+{/if}
 {if $templatefile == 'homepage'}
  <link href="{$WEB_ROOT}/templates/{$template}/components/home/ixir-next/ixir-next.css?v={$versionHash}-r2"
   rel="stylesheet">
