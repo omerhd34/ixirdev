@@ -7,10 +7,16 @@ if (!defined('WHMCS')) {
 function ixir_desired_security_questions()
 {
     return [
-        'En sevdiğiniz kahraman?',
-        'İlkokul öğretmeniniz?',
-        'En sevdiğiniz SQL sorgusu?',
+        'En Sevdiğiniz Kahraman?',
+        'İlkokul Öğretmeniniz?',
+        'En Sevdiğiniz SQL Sorgusu?',
     ];
+}
+
+function ixir_security_question_key($text)
+{
+    $text = html_entity_decode(trim((string) $text), ENT_QUOTES, 'UTF-8');
+    return mb_strtolower(strtr($text, ['İ' => 'i', 'I' => 'ı']), 'UTF-8');
 }
 
 function ixir_ensure_security_questions()
@@ -19,11 +25,12 @@ function ixir_ensure_security_questions()
     $byText = [];
 
     try {
-        $rows = \WHMCS\Database\Capsule::table('tbladminsecurityquestions')->get();
+        $rows = \WHMCS\Database\Capsule::table('tbladminsecurityquestions')->orderBy('id')->get();
         foreach ($rows as $row) {
             $text = function_exists('decrypt') ? decrypt($row->question) : $row->question;
-            if ($text !== '' && $text !== false && $text !== null) {
-                $byText[$text] = (int) $row->id;
+            $key = ixir_security_question_key($text);
+            if ($key !== '' && !isset($byText[$key])) {
+                $byText[$key] = (int) $row->id;
             }
         }
     } catch (\Throwable $e) {
@@ -31,7 +38,8 @@ function ixir_ensure_security_questions()
     }
 
     foreach ($desired as $text) {
-        if (isset($byText[$text])) {
+        $key = ixir_security_question_key($text);
+        if (isset($byText[$key])) {
             continue;
         }
         try {
@@ -40,20 +48,20 @@ function ixir_ensure_security_questions()
                 'question' => $payload,
             ]);
             if ($id > 0) {
-                $byText[$text] = $id;
+                $byText[$key] = $id;
             }
         } catch (\Throwable $e) {
-            // ignore insert failure; fall through
         }
     }
 
     $questions = [];
     foreach ($desired as $text) {
-        if (!isset($byText[$text])) {
+        $key = ixir_security_question_key($text);
+        if (!isset($byText[$key])) {
             continue;
         }
         $questions[] = [
-            'id' => $byText[$text],
+            'id' => $byText[$key],
             'question' => $text,
         ];
     }
