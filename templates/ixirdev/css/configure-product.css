@@ -279,6 +279,19 @@ body:has(#order-standard_cart.ixir-configure) {
  white-space: nowrap;
 }
 
+@media (min-width: 641px) {
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle-rate:last-child {
+  grid-column: 3 / -1;
+  justify-content: flex-end;
+ }
+
+ #order-standard_cart.ixir-configure .ixir-cfg-cycle-rate:last-child strong {
+  color: #172033;
+  font-size: 22px;
+  font-weight: 700;
+ }
+}
+
 #order-standard_cart.ixir-configure .ixir-cfg-cycle-rate s {
  color: #94a3b8;
  font-size: 14px;

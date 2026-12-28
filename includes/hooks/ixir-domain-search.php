@@ -1845,62 +1845,19 @@ add_hook('ClientAreaPage', -100, function ($vars) {
     return ixir_domain_search_page_vars($vars);
 });
 
-function ixir_linux_configure_prices()
+function ixir_configure_cycles($pid)
 {
-    return [
-        'starter' => [
-            'annually' => ['was' => '111.24', 'now' => '85.57', 'total' => '1026.80', 'save' => '30'],
-            'biennially' => ['was' => '108.69', 'now' => '77.21', 'total' => '1853.00', 'save' => '40'],
-            'triennially' => ['was' => '105.71', 'now' => '70.47', 'total' => '2537.00', 'save' => '50'],
-        ],
-        'essential' => [
-            'annually' => ['was' => '191.21', 'now' => '147.17', 'total' => '1765.00', 'save' => '30'],
-            'biennially' => ['was' => '191.21', 'now' => '132.99', 'total' => '3192.00', 'save' => '40'],
-            'triennially' => ['was' => '191.21', 'now' => '122.00', 'total' => '4392.00', 'save' => '50'],
-        ],
-        'advanced' => [
-            'annually' => ['was' => '268.45', 'now' => '206.58', 'total' => '2478.00', 'save' => '30'],
-            'biennially' => ['was' => '268.45', 'now' => '188.86', 'total' => '4531.00', 'save' => '40'],
-            'triennially' => ['was' => '268.45', 'now' => '173.42', 'total' => '6244.00', 'save' => '50'],
-        ],
-        'premium' => [
-            'annually' => ['was' => '389.24', 'now' => '299.40', 'total' => '3593.00', 'save' => '30'],
-            'biennially' => ['was' => '389.24', 'now' => '273.33', 'total' => '6560.00', 'save' => '40'],
-            'triennially' => ['was' => '389.24', 'now' => '250.33', 'total' => '9012.00', 'save' => '50'],
-        ],
-    ];
-}
-
-function ixir_linux_configure_plan_key($vars)
-{
-    $info = is_array($vars['productinfo'] ?? null) ? $vars['productinfo'] : [];
-    $pid = (int) ($info['pid'] ?? $vars['pid'] ?? 0);
-    $byPid = [
-        1 => 'starter',
-        2 => 'essential',
-        3 => 'advanced',
-        4 => 'premium',
-        211 => 'starter',
-        212 => 'essential',
-        213 => 'advanced',
-        324 => 'premium',
-    ];
-    if (isset($byPid[$pid])) {
-        return $byPid[$pid];
+    $out = [];
+    foreach (function_exists('ixir_plan_prices') ? (ixir_plan_prices()[(int) $pid]['cycles'] ?? []) : [] as $cycle => $row) {
+        $out[$cycle] = [
+            'was' => $row['save'] > 0 ? str_replace(',', '.', $row['was']) : '',
+            'save' => $row['save'] > 0 ? (string) $row['save'] : '',
+            'now' => number_format($row['amount'] / $row['months'], 2, '.', ''),
+            'total' => number_format($row['amount'], 2, '.', ''),
+            'best' => $row['best'],
+        ];
     }
-    $name = strtolower(trim((string) ($info['name'] ?? '')));
-    $name = preg_replace('/[^a-z0-9]/', '', $name);
-    $byName = [
-        'starter' => 'starter',
-        'budgetlin' => 'starter',
-        'essential' => 'essential',
-        'economylin' => 'essential',
-        'advanced' => 'advanced',
-        'prolin' => 'advanced',
-        'premium' => 'premium',
-        'extremelin' => 'premium',
-    ];
-    return $byName[$name] ?? '';
+    return $out;
 }
 
 function ixir_linux_configure_money($amount)
@@ -2322,6 +2279,32 @@ function ixir_linux_configure_addon_row($row, $currencyId, $productCycle, array 
     }
     return $addon;
 }
+function ixir_product_free_domain_cycles($pid, $domainName)
+{
+    try {
+        $row = \WHMCS\Database\Capsule::table('tblproducts')
+            ->where('id', (int) $pid)
+            ->first(['freedomain', 'freedomainpaymentterms', 'freedomaintlds']);
+    } catch (\Throwable $e) {
+        return '';
+    }
+    if (!$row || !in_array(strtolower(trim((string) $row->freedomain)), ['on', 'once'], true)) {
+        return '';
+    }
+    $split = static function ($text) {
+        return array_filter(array_map('trim', explode(',', strtolower((string) $text))));
+    };
+    $tld = explode('.', strtolower((string) $domainName), 2)[1] ?? '';
+    $tlds = array_map(static function ($item) {
+        return ltrim($item, '.');
+    }, $split($row->freedomaintlds));
+    if ($tld === '' || !in_array($tld, $tlds, true)) {
+        return '';
+    }
+    return implode(',', array_map(static function ($item) {
+        return preg_replace('/[^a-z]/', '', $item);
+    }, $split($row->freedomainpaymentterms)));
+}
 
 function ixir_configure_bound_domain_summary($domainName, array $cart = [])
 {
@@ -2530,11 +2513,12 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
     }
     if ($file === 'configureproduct') {
         unset($_SESSION['ixirForceConf']);
-        $planKey = ixir_linux_configure_plan_key($vars);
-        $plans = ixir_linux_configure_prices();
+        $configurePid = ixir_linux_configure_product_id($vars);
+        $catalogRow = function_exists('ixir_product_catalog') ? (ixir_product_catalog()[$configurePid] ?? []) : [];
         $result = [
-            'ixirLinuxPlanKey' => $planKey,
-            'ixirLinuxCycles' => $planKey !== '' ? $plans[$planKey] : [],
+            'ixirPlanName' => $catalogRow['name'] ?? '',
+            'ixirPlanGroup' => $catalogRow['product'] ?? '',
+            'ixirLinuxCycles' => ixir_configure_cycles($configurePid),
         ];
         $addons = ixir_linux_configure_addons($vars);
         if ($addons) {
@@ -2612,6 +2596,9 @@ add_hook('ClientAreaPageCart', 50, function ($vars) {
             }
             $domainSummary = ixir_configure_bound_domain_summary($latestDomain, is_array($cart) ? $cart : []);
             if ($domainSummary) {
+                if (!empty($domainSummary['billable'])) {
+                    $domainSummary['freeCycles'] = ixir_product_free_domain_cycles($configurePid, $latestDomain);
+                }
                 $result['ixirBoundDomain'] = $domainSummary;
             }
         }

@@ -1,5 +1,5 @@
 {include file="orderforms/standard_cart/common.tpl"}
-<link href="{$WEB_ROOT}/templates/{$template}/css/configure-product.css?v=16" rel="stylesheet">
+<link href="{$WEB_ROOT}/templates/{$template}/css/configure-product.css?v=17" rel="stylesheet">
 
 <script>
 var _localLang = {
@@ -8,7 +8,7 @@ var _localLang = {
 }
 </script>
 
-<div id="order-standard_cart" class="ixir-configure">
+<div id="order-standard_cart" class="ixir-configure"{if !empty($ixirTaxInclusive)} data-ixir-tax-inclusive="1"{/if}>
  <div class="row">
   <div class="cart-sidebar">
    {include file="orderforms/standard_cart/sidebar-categories.tpl"}
@@ -20,14 +20,8 @@ var _localLang = {
    {if $domain}{assign var="ixirHostDomain" value=$domain}{/if}
    {if !$ixirHostDomain && $productinfo.domain}{assign var="ixirHostDomain" value=$productinfo.domain}{/if}
 
-   {assign var="ixirPlanLabel" value=""}
-   {if $ixirLinuxPlanKey == "starter"}{assign var="ixirPlanLabel" value="Starter"}
-   {elseif $ixirLinuxPlanKey == "essential"}{assign var="ixirPlanLabel" value="Essential"}
-   {elseif $ixirLinuxPlanKey == "advanced"}{assign var="ixirPlanLabel" value="Advanced"}
-   {elseif $ixirLinuxPlanKey == "premium"}{assign var="ixirPlanLabel" value="Premium"}
-   {/if}
-   {assign var="ixirGroupLabel" value=$productinfo.groupname}
-   {if $ixirPlanLabel && !$ixirGroupLabel}{assign var="ixirGroupLabel" value="Linux Hosting"}{/if}
+   {assign var="ixirPlanLabel" value=$ixirPlanName|default:""}
+   {assign var="ixirGroupLabel" value=$ixirPlanGroup|default:$productinfo.groupname}
    {assign var="ixirProductTitle" value=$productinfo.name}
    {if $ixirPlanLabel && $ixirGroupLabel}
     {assign var="ixirProductTitle" value="`$ixirGroupLabel` - `$ixirPlanLabel`"}
@@ -70,6 +64,14 @@ var _localLang = {
          "biennially" => "24 ay",
          "triennially" => "36 ay"
        ]}
+       {assign var="ixirSetupKeys" value=[
+         "monthly" => "msetupfee",
+         "quarterly" => "qsetupfee",
+         "semiannually" => "ssetupfee",
+         "annually" => "asetupfee",
+         "biennially" => "bsetupfee",
+         "triennially" => "tsetupfee"
+       ]}
        {assign var="ixirHasSelected" value=false}
        {foreach $ixirCycleOrder as $cycle}
         {if $pricing.$cycle && $billingcycle eq $cycle}{assign var="ixirHasSelected" value=true}{/if}
@@ -98,8 +100,8 @@ var _localLang = {
             {assign var="ixirOfferTotal" value=$ixirLinuxCycles.$cycle.total}
             {assign var="ixirOfferSave" value=$ixirLinuxCycles.$cycle.save}
            {/if}
-           <label class="ixir-cfg-cycle{if $cycle == 'triennially' && $ixirOfferNow} is-best{/if}">
-            <input type="radio" class="no-icheck" name="billingcycle" value="{$cycle}" {if $ixirCheck}checked{/if}
+           <label class="ixir-cfg-cycle{if $ixirLinuxCycles.$cycle.best|default:false} is-best{/if}">
+            <input type="radio" class="no-icheck" name="billingcycle" value="{$cycle}" {if $ixirCheck}checked{/if}{if isset($pricing.rawpricing.$cycle)} data-ixir-amount="{$pricing.rawpricing.$cycle|escape}"{elseif $ixirOfferTotal} data-ixir-amount="{$ixirOfferTotal|escape}"{/if}{assign var="ixirSetupKey" value=$ixirSetupKeys.$cycle}{if isset($pricing.rawpricing.$ixirSetupKey)} data-ixir-setup="{$pricing.rawpricing.$ixirSetupKey|escape}"{/if}
              onchange="updateConfigurableOptions({$i}, this.value)" />
             <span class="ixir-cfg-radio" aria-hidden="true"></span>
             <span class="ixir-cfg-cycle-copy">
@@ -113,10 +115,6 @@ var _localLang = {
              <span class="ixir-cfg-cycle-rate">
               {if $ixirOfferWas}<s>{$ixirOfferWas}</s>{/if}
               <strong>{$ixirOfferNow} <small>₺/ay</small></strong>
-             </span>
-             <span class="ixir-cfg-cycle-due">
-              <strong>{$ixirOfferTotal} ₺</strong>
-              <span>{if $cycle == "annually"}1 yıllık toplam{elseif $cycle == "biennially"}2 yıllık toplam{elseif $cycle == "triennially"}3 yıllık toplam{/if}</span>
              </span>
             {else}
              <span class="ixir-cfg-cycle-due ixir-cfg-cycle-due-only">
@@ -311,7 +309,7 @@ var _localLang = {
         <i class="fas fa-fw fa-sync fa-spin"></i>
        </div>
        <h2><i class="fas fa-shopping-basket" aria-hidden="true"></i> Sipariş Özeti</h2>
-       <div class="summary-container" id="producttotal" data-product-title="{$ixirProductTitle|escape}" data-plan-label="{$ixirPlanLabel|escape}" data-raw-name="{$productinfo.name|escape}"{if $billingcycle == 'monthly'} data-ixir-host-months="1"{elseif $billingcycle == 'quarterly'} data-ixir-host-months="3"{elseif $billingcycle == 'semiannually'} data-ixir-host-months="6"{elseif $billingcycle == 'annually'} data-ixir-host-months="12"{elseif $billingcycle == 'biennially'} data-ixir-host-months="24"{elseif $billingcycle == 'triennially'} data-ixir-host-months="36"{else} data-ixir-host-months="36"{/if}{if isset($ixirBoundDomain.name) && $ixirBoundDomain.name} data-ixir-domain="{$ixirBoundDomain.name|escape}"{/if}{if isset($ixirBoundDomain.amountText) && $ixirBoundDomain.amountText !== ''} data-ixir-domain-price="{$ixirBoundDomain.amountText|escape}"{/if}{if isset($ixirBoundDomain.billable)} data-ixir-domain-billable="{if $ixirBoundDomain.billable}1{else}0{/if}"{/if}{if isset($ixirBoundDomain.type) && $ixirBoundDomain.type} data-ixir-domain-type="{$ixirBoundDomain.type|escape}"{/if}></div>
+       <div class="summary-container" id="producttotal" data-product-title="{$ixirProductTitle|escape}" data-plan-label="{$ixirPlanLabel|escape}" data-raw-name="{$productinfo.name|escape}"{if $billingcycle == 'monthly'} data-ixir-host-months="1"{elseif $billingcycle == 'quarterly'} data-ixir-host-months="3"{elseif $billingcycle == 'semiannually'} data-ixir-host-months="6"{elseif $billingcycle == 'annually'} data-ixir-host-months="12"{elseif $billingcycle == 'biennially'} data-ixir-host-months="24"{elseif $billingcycle == 'triennially'} data-ixir-host-months="36"{else} data-ixir-host-months="36"{/if}{if isset($ixirBoundDomain.name) && $ixirBoundDomain.name} data-ixir-domain="{$ixirBoundDomain.name|escape}"{/if}{if isset($ixirBoundDomain.amountText) && $ixirBoundDomain.amountText !== ''} data-ixir-domain-price="{$ixirBoundDomain.amountText|escape}"{/if}{if isset($ixirBoundDomain.billable)} data-ixir-domain-billable="{if $ixirBoundDomain.billable}1{else}0{/if}"{/if}{if isset($ixirBoundDomain.type) && $ixirBoundDomain.type} data-ixir-domain-type="{$ixirBoundDomain.type|escape}"{/if}{if !empty($ixirBoundDomain.freeCycles)} data-ixir-domain-free="{$ixirBoundDomain.freeCycles|escape}"{/if}></div>
        <button type="submit" id="btnCompleteProductConfig">
         Devam Et <i class="fas fa-arrow-circle-right" aria-hidden="true"></i>
        </button>
@@ -450,6 +448,26 @@ var _localLang = {
     var map = { monthly: 1, quarterly: 3, semiannually: 6, annually: 12, biennially: 24, triennially: 36 };
     return map[cycle] || 36;
    }
+
+   function selectedHostAmount() {
+    var input = document.querySelector('.ixir-cfg-cycle input[name="billingcycle"]:checked');
+    var amount = input ? parseFloat(input.getAttribute('data-ixir-amount') || '') : NaN;
+    return amount >= 0 ? amount : null;
+   }
+
+   function cycleLabelMonths(label) {
+    var text = String(label || '').toLocaleLowerCase('tr-TR').replace(/[:.]+\s*$/, '').trim();
+    if (/^(3 yıllık|triennially|trıennıally)$/.test(text)) return 36;
+    if (/^(2 yıllık|biennially|bıennıally)$/.test(text)) return 24;
+    if (/^((1 )?yıllık|annually)$/.test(text)) return 12;
+    if (/^(6 aylık|semi-?annually)$/.test(text)) return 6;
+    if (/^(3 aylık|quarterly)$/.test(text)) return 3;
+    if (/^((1 )?aylık|monthly)$/.test(text)) return 1;
+    return 0;
+   }
+
+   var serverHostMonths = 0;
+   var serverHostAmount = null;
 
    function lockAddonListPrices() {
     document.querySelectorAll('.ixir-cfg-addon input[type="checkbox"]').forEach(function (input) {
@@ -593,11 +611,39 @@ var _localLang = {
     if (amount === null) amount = 0;
     var billableAttr = root.getAttribute('data-ixir-domain-billable');
     var billable = billableAttr === null ? amount > 0 : billableAttr === '1';
+    var cycleInput = document.querySelector('.ixir-cfg-cycle input[name="billingcycle"]:checked')
+     || document.querySelector('input[type="hidden"][name="billingcycle"]');
+    var freeCycles = (root.getAttribute('data-ixir-domain-free') || '').split(',');
+    var free = !!(cycleInput && cycleInput.value && freeCycles.indexOf(cycleInput.value) !== -1);
     return {
      name: name,
      key: name.toLocaleLowerCase('tr-TR'),
-     amount: billable ? amount : 0
+     free: free,
+     amount: billable && !free ? amount : 0
     };
+   }
+
+   // Sunucu özeti gelmediyse (boş, hatalı ya da başarısız cevap) satırları sayfadaki fiyatlardan kurar.
+   function seedLocalSummary(root) {
+    var usable = root.querySelector('.total-due-today .amt')
+     && !root.querySelector('form, #producttotal, .ixir-summary-local');
+    if (usable) return;
+    var amount = selectedHostAmount();
+    if (amount === null) return;
+    var input = document.querySelector('.ixir-cfg-cycle input[name="billingcycle"]:checked');
+    var setup = parseFloat(input.getAttribute('data-ixir-setup') || '');
+    if (!(setup > 0)) setup = 0;
+    var row = function (cls) {
+     return '<div class="clearfix ' + cls + '"><span class="pull-left float-left"></span><span class="pull-right float-right"></span></div>';
+    };
+    root.innerHTML = row('ixir-summary-local') + '<div class="summary-totals">' + row('ixir-local-setup') + row('ixir-summary-tax') + '</div>'
+     + '<div class="total-due-today"><span class="amt"></span><span>Ödenecek Toplam Tutar</span></div>';
+    var fill = function (el, name, value) {
+     summarySide(el, 'left').textContent = name;
+     summarySide(el, 'right').textContent = formatSummaryMoney(value);
+    };
+    fill(root.querySelector('.ixir-summary-local'), root.getAttribute('data-product-title') || root.getAttribute('data-plan-label') || root.getAttribute('data-raw-name') || 'Hizmet', amount);
+    fill(root.querySelector('.ixir-local-setup'), 'Kurulum Ücreti:', setup);
    }
 
    function paintFreeRows() {
@@ -607,6 +653,7 @@ var _localLang = {
     ignoreSummaryMutations = true;
     try {
      syncAddonPeriodAmounts();
+     seedLocalSummary(root);
      var title = root.getAttribute('data-product-title') || '';
      var planLabel = root.getAttribute('data-plan-label') || '';
      if (!planLabel && title.indexOf(' - ') !== -1) {
@@ -662,7 +709,7 @@ var _localLang = {
        if (row.parentNode) row.parentNode.removeChild(row);
        return;
       }
-      var isProduct = (displayName && label === displayName) || (planLabel && label === planLabel) || (rawName && label === rawName) || (title && label === title);
+      var isProduct = row.classList.contains('ixir-summary-local') || (displayName && label === displayName) || (planLabel && label === planLabel) || (rawName && label === rawName) || (title && label === title);
       if (isProduct && !productRow) {
        productRow = row;
        row.classList.add('ixir-summary-product');
@@ -681,6 +728,19 @@ var _localLang = {
      var baseRight = summarySide(baseRow, 'right');
      var productAmount = parseSummaryMoney(baseRight ? baseRight.textContent : '');
      if (productAmount === null) return;
+     var hostMonths = selectedHostMonths();
+     var taxInclusive = !!document.querySelector('#order-standard_cart[data-ixir-tax-inclusive="1"]');
+     if (cycleRow) {
+      var cycleLeft = summarySide(cycleRow, 'left');
+      serverHostMonths = cycleLabelMonths(cycleLeft ? cycleLeft.textContent : '') || hostMonths;
+      serverHostAmount = productAmount;
+     }
+     if (serverHostAmount !== null && serverHostMonths === hostMonths && !(taxInclusive && selectedHostAmount() !== null)) {
+      productAmount = serverHostAmount;
+     } else {
+      var localAmount = selectedHostAmount();
+      if (localAmount !== null) productAmount = localAmount;
+     }
      if (baseRight) baseRight.textContent = formatSummaryMoney(productAmount);
      if (!productRow && cycleRow) extras = 0;
      var sample = baseRight.textContent;
@@ -725,7 +785,7 @@ var _localLang = {
       var domainLeft = summarySide(domainRow, 'left');
       var domainRight = summarySide(domainRow, 'right');
       if (domainLeft) domainLeft.textContent = domainItem.name;
-      if (domainRight) domainRight.textContent = formatSummaryMoney(domainItem.amount, sample);
+      if (domainRight) domainRight.textContent = domainItem.free ? 'Ücretsiz' : formatSummaryMoney(domainItem.amount, sample);
       var domainParent = after && after.parentNode ? after.parentNode : root;
       if (after && after.nextSibling) domainParent.insertBefore(domainRow, after.nextSibling);
       else domainParent.appendChild(domainRow);
@@ -733,8 +793,8 @@ var _localLang = {
      }
      var subtotal = Math.round((productAmount + extras + addonSum + domainSum) * 100) / 100;
      var taxBase = Math.round((subtotal + (setupAmount > 0 ? setupAmount : 0)) * 100) / 100;
-     var tax = Math.round(taxBase * 20) / 100;
-     var due = Math.round((taxBase + tax) * 100) / 100;
+     var tax = taxInclusive ? Math.round(taxBase * 2000 / 120) / 100 : Math.round(taxBase * 20) / 100;
+     var due = taxInclusive ? taxBase : Math.round((taxBase + tax) * 100) / 100;
      if (cycleRow && cycleRow.parentNode) {
       cycleRow.parentNode.removeChild(cycleRow);
       cycleRow = null;
@@ -747,7 +807,7 @@ var _localLang = {
      }
      var taxLeft = summarySide(taxRow, 'left');
      var taxRight = summarySide(taxRow, 'right');
-     if (taxLeft) taxLeft.textContent = 'Vergi';
+     if (taxLeft) taxLeft.textContent = taxInclusive ? 'Vergi (dahil)' : 'Vergi';
      if (taxRight) taxRight.textContent = formatSummaryMoney(tax, sample);
      var dueNode = root.querySelector('.total-due-today .amt');
      if (dueNode) dueNode.textContent = formatSummaryMoney(due, dueNode.textContent || sample);
