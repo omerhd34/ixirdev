@@ -28,9 +28,9 @@
      </div>
      <div class="ixir-wh-table-prices">
       <div></div>
-      <div><s>120,77 TL</s><b>76,83 TL</b><small>/ay</small></div>
-      <div class="is-best"><s>209,75 TL</s><b>134,44 TL</b><small>/ay</small></div>
-      <div><s>299,70 TL</s><b>192,48 TL</b><small>/ay</small></div>
+      <div>{if $ixirPlans[21].best.save}<s>{$ixirPlans[21].best.was} TL</s>{/if}<b>{$ixirPlans[21].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+      <div class="is-best">{if $ixirPlans[22].best.save}<s>{$ixirPlans[22].best.was} TL</s>{/if}<b>{$ixirPlans[22].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+      <div>{if $ixirPlans[23].best.save}<s>{$ixirPlans[23].best.was} TL</s>{/if}<b>{$ixirPlans[23].best.monthly|default:'—'} TL</b><small>/ay</small></div>
      </div>
      <div class="ixir-wh-table-group is-open">
       <button type="button" class="ixir-wh-table-toggle" aria-expanded="true" aria-controls="ixir-cmp-genel">
@@ -450,16 +450,16 @@
      <div class="ixir-wh-table-foot">
       <div></div>
       <div>
-       <a class="ixir-wh-buy" data-pid="287" data-name="Starter" data-product="WordPress Hosting"
-        data-billingcycle="triennially" href="#">Satın Al</a>
+       <a class="ixir-wh-buy" data-pid="21" data-name="Starter" data-product="WordPress Hosting"
+        data-billingcycle="{$ixirPlans[21].best.cycle|default:'annually'}" href="#">Satın Al</a>
       </div>
       <div class="is-best">
-       <a class="ixir-wh-buy" data-pid="288" data-name="Growth" data-product="WordPress Hosting"
-        data-billingcycle="triennially" href="#">Satın Al</a>
+       <a class="ixir-wh-buy" data-pid="22" data-name="Growth" data-product="WordPress Hosting"
+        data-billingcycle="{$ixirPlans[22].best.cycle|default:'annually'}" href="#">Satın Al</a>
       </div>
       <div>
-       <a class="ixir-wh-buy" data-pid="289" data-name="Advanced" data-product="WordPress Hosting"
-        data-billingcycle="triennially" href="#">Satın Al</a>
+       <a class="ixir-wh-buy" data-pid="23" data-name="Advanced" data-product="WordPress Hosting"
+        data-billingcycle="{$ixirPlans[23].best.cycle|default:'annually'}" href="#">Satın Al</a>
       </div>
      </div>
     </div>

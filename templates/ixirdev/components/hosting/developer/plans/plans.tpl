@@ -22,13 +22,13 @@
   <div class="ixir-wh-grid">
    <article class="ixir-wh-plan">
     <header class="ixir-wh-plan-head">
-     <h3>Starter</h3>
+     <h3>Budget</h3>
      <p>Uygulama geliştirmeye yeni başlayanlar için</p>
     </header>
     <div class="ixir-wh-price">
-     <s>222,47 TL</s>
-     <div class="ixir-wh-amount"><b>140</b><span>,97</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-wh-save">%50 tasarruf</span>
+     {if $ixirPlans[9].best.save}<s>{$ixirPlans[9].best.was} TL</s>{/if}
+     <div class="ixir-wh-amount"><b>{$ixirPlans[9].best.whole|default:'—'}</b>{if $ixirPlans[9].best}<span>,{$ixirPlans[9].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[9].best.save}<span class="ixir-wh-save">%{$ixirPlans[9].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-wh-billing">
      <button type="button" class="ixir-wh-billing-btn" aria-expanded="false" aria-controls="ixir-wh-bill-starter">Ödeme
@@ -47,27 +47,17 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Yıllık</td>
-         <td>171,13 TL</td>
-         <td>2053,59 TL</td>
-        </tr>
-        <tr>
-         <td>2 Yıllık</td>
-         <td>154,36 TL</td>
-         <td>3704,59 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>3 Yıllık</td>
-         <td>140,97 TL</td>
-         <td>5074,90 TL</td>
-        </tr>
+        {foreach $ixirPlans[9].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="363" data-name="Starter" data-billingcycle="triennially"
+    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="9" data-name="Starter" data-billingcycle="{$ixirPlans[9].best.cycle|default:'annually'}"
      href="#ixir-wh-plans">Satın Al</a>
     <ul class="ixir-wh-specs">
      <li><span>Web sitesi adeti</span><b>1<span class="ixir-wh-tip"><button type="button" class="ixir-wh-tip-btn"
@@ -98,13 +88,13 @@
    </article>
    <article class="ixir-wh-plan">
     <header class="ixir-wh-plan-head">
-     <h3>Essential</h3>
+     <h3>Economy</h3>
      <p>Çoklu web sitesi barındırmak isteyenler için</p>
     </header>
     <div class="ixir-wh-price">
-     <s>382,97 TL</s>
-     <div class="ixir-wh-amount"><b>243</b><span>,99</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-wh-save">%50 tasarruf</span>
+     {if $ixirPlans[10].best.save}<s>{$ixirPlans[10].best.was} TL</s>{/if}
+     <div class="ixir-wh-amount"><b>{$ixirPlans[10].best.whole|default:'—'}</b>{if $ixirPlans[10].best}<span>,{$ixirPlans[10].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[10].best.save}<span class="ixir-wh-save">%{$ixirPlans[10].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-wh-billing">
      <button type="button" class="ixir-wh-billing-btn" aria-expanded="false"
@@ -124,27 +114,17 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Yıllık</td>
-         <td>294,59 TL</td>
-         <td>3534,41 TL</td>
-        </tr>
-        <tr>
-         <td>2 Yıllık</td>
-         <td>266,12 TL</td>
-         <td>6385,56 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>3 Yıllık</td>
-         <td>243,99 TL</td>
-         <td>8783,50 TL</td>
-        </tr>
+        {foreach $ixirPlans[10].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="364" data-name="Essential" data-billingcycle="triennially"
+    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="10" data-name="Essential" data-billingcycle="{$ixirPlans[10].best.cycle|default:'annually'}"
      href="#ixir-wh-plans">Satın Al</a>
     <ul class="ixir-wh-specs">
      <li><span>Web sitesi adeti</span><b>3<span class="ixir-wh-tip"><button type="button" class="ixir-wh-tip-btn"
@@ -189,13 +169,13 @@
    <article class="ixir-wh-plan ixir-wh-plan--best">
     <span class="ixir-wh-badge">En İyi Tercih</span>
     <header class="ixir-wh-plan-head">
-     <h3>Advanced</h3>
+     <h3>Professional</h3>
      <p>Çoklu web sitesi ve yüksek performans isteyenler için</p>
     </header>
     <div class="ixir-wh-price">
-     <s>537,43 TL</s>
-     <div class="ixir-wh-amount"><b>346</b><span>,99</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-wh-save">%50 tasarruf</span>
+     {if $ixirPlans[11].best.save}<s>{$ixirPlans[11].best.was} TL</s>{/if}
+     <div class="ixir-wh-amount"><b>{$ixirPlans[11].best.whole|default:'—'}</b>{if $ixirPlans[11].best}<span>,{$ixirPlans[11].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[11].best.save}<span class="ixir-wh-save">%{$ixirPlans[11].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-wh-billing">
      <button type="button" class="ixir-wh-billing-btn" aria-expanded="false" aria-controls="ixir-wh-bill-advanced">Ödeme
@@ -214,27 +194,17 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Yıllık</td>
-         <td>413,41 TL</td>
-         <td>4960,62 TL</td>
-        </tr>
-        <tr>
-         <td>2 Yıllık</td>
-         <td>377,84 TL</td>
-         <td>9067,80 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>3 Yıllık</td>
-         <td>346,33 TL</td>
-         <td>12491,70 TL</td>
-        </tr>
+        {foreach $ixirPlans[11].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="365" data-name="Advanced" data-billingcycle="triennially"
+    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="11" data-name="Advanced" data-billingcycle="{$ixirPlans[11].best.cycle|default:'annually'}"
      href="#ixir-wh-plans">Satın Al</a>
     <ul class="ixir-wh-specs">
      <li><span>Web sitesi adeti</span><b>10<span class="ixir-wh-tip"><button type="button" class="ixir-wh-tip-btn"
@@ -277,13 +247,13 @@
    </article>
    <article class="ixir-wh-plan">
     <header class="ixir-wh-plan-head">
-     <h3>Premium</h3>
+     <h3>Extreme</h3>
      <p>Yüksek performans isteyenler için</p>
     </header>
     <div class="ixir-wh-price">
-     <s>778,66 TL</s>
-     <div class="ixir-wh-amount"><b>500</b><span>,69</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-wh-save">%50 tasarruf</span>
+     {if $ixirPlans[12].best.save}<s>{$ixirPlans[12].best.was} TL</s>{/if}
+     <div class="ixir-wh-amount"><b>{$ixirPlans[12].best.whole|default:'—'}</b>{if $ixirPlans[12].best}<span>,{$ixirPlans[12].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[12].best.save}<span class="ixir-wh-save">%{$ixirPlans[12].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-wh-billing">
      <button type="button" class="ixir-wh-billing-btn" aria-expanded="false" aria-controls="ixir-wh-bill-premium">Ödeme
@@ -302,27 +272,17 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Yıllık</td>
-         <td>598,97 TL</td>
-         <td>7187,60 TL</td>
-        </tr>
-        <tr>
-         <td>2 Yıllık</td>
-         <td>546,65 TL</td>
-         <td>13119,50 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>3 Yıllık</td>
-         <td>500,68 TL</td>
-         <td>18024,70 TL</td>
-        </tr>
+        {foreach $ixirPlans[12].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="366" data-name="Premium" data-billingcycle="triennially"
+    <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="12" data-name="Premium" data-billingcycle="{$ixirPlans[12].best.cycle|default:'annually'}"
      href="#ixir-wh-plans">Satın Al</a>
     <ul class="ixir-wh-specs">
      <li><span>Web sitesi adeti</span><b>Limitsiz<span class="ixir-wh-tip"><button type="button" class="ixir-wh-tip-btn"

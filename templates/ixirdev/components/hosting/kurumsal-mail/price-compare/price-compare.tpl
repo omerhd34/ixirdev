@@ -1,4 +1,4 @@
-<section class="ixir-km-cmp ixir-slide ixir-slide--left is-slide-on" id="ixir-km-cmp" aria-labelledby="ixir-km-cmp-title" data-usd="49" data-gmail="7"
+<section class="ixir-km-cmp ixir-slide ixir-slide--left is-slide-on" id="ixir-km-cmp" aria-labelledby="ixir-km-cmp-title" data-prices="{$ixirPlans[27].best.monthly}|{$ixirPlans[28].best.monthly}|{$ixirPlans[29].best.monthly}|{$ixirPlans[30].best.monthly}" data-usd="49" data-gmail="7"
  data-ms="6">
  <div class="container">
   <header class="ixir-km-cmp-head">
@@ -26,8 +26,8 @@
      </div>
      <h3>İXİRHOST</h3>
      <p class="ixir-km-cmp-meta">Yerli - Sabit TL fiyat</p>
-     <div class="ixir-km-cmp-price"><b data-km="ixir-total">1631</b><span>TL/ay</span></div>
-     <p class="ixir-km-cmp-per"><span data-km="ixir-per">17</span> TL / kullanıcı / ay</p>
+     <div class="ixir-km-cmp-price"><b data-km="ixir-total">—</b><span>TL/ay</span></div>
+     <p class="ixir-km-cmp-per"><span data-km="ixir-per">—</span> TL / kullanıcı / ay</p>
     </div>
     <ul class="ixir-km-cmp-list">
      <li><i class="fas fa-check" aria-hidden="true"></i>Kurumsal e-posta (kendi alan adı)</li>
@@ -83,7 +83,7 @@
   <div class="ixir-km-cmp-save">
    <div class="ixir-km-cmp-save-head">
     <p>Diğer servislere kıyasla aylık tasarrufunuz</p>
-    <span>Yıllık <b data-km="year-save">186.148</b> TL'ye varan tasarruf</span>
+    <span>Yıllık <b data-km="year-save">—</b> TL'ye varan tasarruf</span>
    </div>
    <div class="ixir-km-cmp-row">
     <span class="ixir-km-cmp-row-name">G Mail</span>
@@ -91,7 +91,7 @@
      <span class="ixir-km-cmp-bar-them" data-km="gmail-bar"></span>
      <span class="ixir-km-cmp-bar-us" data-km="gmail-bar-us"></span>
     </div>
-    <span class="ixir-km-cmp-row-val">+<b data-km="gmail-save">15.512</b> TL tasarruf</span>
+    <span class="ixir-km-cmp-row-val">+<b data-km="gmail-save">—</b> TL tasarruf</span>
    </div>
    <div class="ixir-km-cmp-row">
     <span class="ixir-km-cmp-row-name">365 Mail</span>
@@ -99,7 +99,7 @@
      <span class="ixir-km-cmp-bar-them" data-km="ms-bar"></span>
      <span class="ixir-km-cmp-bar-us" data-km="ms-bar-us"></span>
     </div>
-    <span class="ixir-km-cmp-row-val">+<b data-km="ms-save">13.063</b> TL tasarruf</span>
+    <span class="ixir-km-cmp-row-val">+<b data-km="ms-save">—</b> TL tasarruf</span>
    </div>
    <div class="ixir-km-cmp-legend" aria-hidden="true">
     <span><i class="is-us"></i>İXİRHOST maliyeti</span>
@@ -116,8 +116,8 @@
      aria-hidden="true"></i></a>
   </div>
 
-  <p class="ixir-km-cmp-note">1 USD = 49 TL - G Mail $7/kullanıcı - 365 Mail $6/kullanıcı - İXİRHOST fiyatları %30
-   indirimli yıllık paket fiyatıdır.</p>
+  <p class="ixir-km-cmp-note">1 USD = 49 TL - G Mail $7/kullanıcı - 365 Mail $6/kullanıcı - İXİRHOST fiyatları en avantajlı
+   dönemin aylık karşılığıdır.</p>
  </div>
  <script>
   {literal}
@@ -128,12 +128,17 @@
    var usd = parseFloat(root.getAttribute('data-usd')) || 49;
    var gPer = (parseFloat(root.getAttribute('data-gmail')) || 7) * usd;
    var mPer = (parseFloat(root.getAttribute('data-ms')) || 6) * usd;
+   var prices = (root.getAttribute('data-prices') || '').split('|');
    var tiers = [
-    { max: 10, name: 'Starter Mail', price: 732.92 },
-    { max: 30, name: 'Essential Mail', price: 1182.17 },
-    { max: 100, name: 'Advanced Mail', price: 1630.67 },
-    { max: 300, name: 'Premium Mail', price: 3299.50 }
-   ];
+    { max: 10, name: 'Starter Mail' },
+    { max: 30, name: 'Essential Mail' },
+    { max: 100, name: 'Advanced Mail' },
+    { max: 300, name: 'Premium Mail' }
+   ].filter(function(tier, i) {
+    tier.price = parseFloat((prices[i] || '').replace(',', '.'));
+    return tier.price > 0;
+   });
+   if (!tiers.length) { root.hidden = true; return; }
    var fmt = function(n) { return Math.round(n).toLocaleString('tr-TR'); };
    var set = function(key, val) {
     var el = root.querySelector('[data-km="' + key + '"]');

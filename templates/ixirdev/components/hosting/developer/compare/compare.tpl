@@ -29,10 +29,10 @@
     </div>
     <div class="ixir-wh-table-prices">
      <div></div>
-     <div><s>111,24 TL</s><b>70,47 TL</b><small>/ay</small></div>
-     <div><s>191,21 TL</s><b>122,00 TL</b><small>/ay</small></div>
-     <div class="is-best"><s>268,45 TL</s><b>173,42 TL</b><small>/ay</small></div>
-     <div><s>389,24 TL</s><b>250,33 TL</b><small>/ay</small></div>
+     <div>{if $ixirPlans[9].best.save}<s>{$ixirPlans[9].best.was} TL</s>{/if}<b>{$ixirPlans[9].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+     <div>{if $ixirPlans[10].best.save}<s>{$ixirPlans[10].best.was} TL</s>{/if}<b>{$ixirPlans[10].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+     <div class="is-best">{if $ixirPlans[11].best.save}<s>{$ixirPlans[11].best.was} TL</s>{/if}<b>{$ixirPlans[11].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+     <div>{if $ixirPlans[12].best.save}<s>{$ixirPlans[12].best.was} TL</s>{/if}<b>{$ixirPlans[12].best.monthly|default:'—'} TL</b><small>/ay</small></div>
     </div>
     <div class="ixir-wh-table-group is-open">
      <button type="button" class="ixir-wh-table-toggle" aria-expanded="true" aria-controls="ixir-cmp-genel">
@@ -513,19 +513,19 @@
     <div class="ixir-wh-table-foot">
      <div></div>
      <div>
-      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="363" data-name="Starter" data-billingcycle="triennially"
+      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="9" data-name="Starter" data-billingcycle="{$ixirPlans[9].best.cycle|default:'annually'}"
        href="#ixir-wh-plans">Satın Al</a>
      </div>
      <div>
-      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="364" data-name="Essential" data-billingcycle="triennially"
+      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="10" data-name="Essential" data-billingcycle="{$ixirPlans[10].best.cycle|default:'annually'}"
        href="#ixir-wh-plans">Satın Al</a>
      </div>
      <div class="is-best">
-      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="365" data-name="Advanced" data-billingcycle="triennially"
+      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="11" data-name="Advanced" data-billingcycle="{$ixirPlans[11].best.cycle|default:'annually'}"
        href="#ixir-wh-plans">Satın Al</a>
      </div>
      <div>
-      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="366" data-name="Premium" data-billingcycle="triennially"
+      <a class="ixir-wh-buy" data-product="Developer Hosting" data-pid="12" data-name="Premium" data-billingcycle="{$ixirPlans[12].best.cycle|default:'annually'}"
        href="#ixir-wh-plans">Satın Al</a>
      </div>
     </div>

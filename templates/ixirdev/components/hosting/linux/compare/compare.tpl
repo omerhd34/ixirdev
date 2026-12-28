@@ -29,10 +29,10 @@
     </div>
     <div class="ixir-wh-table-prices">
      <div></div>
-     <div><s>111,24 TL</s><b>70,47 TL</b><small>/ay</small></div>
-     <div><s>191,21 TL</s><b>122,00 TL</b><small>/ay</small></div>
-     <div class="is-best"><s>268,45 TL</s><b>173,42 TL</b><small>/ay</small></div>
-     <div><s>389,24 TL</s><b>250,33 TL</b><small>/ay</small></div>
+     <div>{if $ixirPlans[1].best.save}<s>{$ixirPlans[1].best.was} TL</s>{/if}<b>{$ixirPlans[1].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+     <div>{if $ixirPlans[2].best.save}<s>{$ixirPlans[2].best.was} TL</s>{/if}<b>{$ixirPlans[2].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+     <div class="is-best">{if $ixirPlans[3].best.save}<s>{$ixirPlans[3].best.was} TL</s>{/if}<b>{$ixirPlans[3].best.monthly|default:'—'} TL</b><small>/ay</small></div>
+     <div>{if $ixirPlans[4].best.save}<s>{$ixirPlans[4].best.was} TL</s>{/if}<b>{$ixirPlans[4].best.monthly|default:'—'} TL</b><small>/ay</small></div>
     </div>
     <div class="ixir-wh-table-group is-open">
      <button type="button" class="ixir-wh-table-toggle" aria-expanded="true" aria-controls="ixir-cmp-genel">
@@ -514,23 +514,23 @@
      <div></div>
      <div>
       <a class="ixir-wh-buy" data-pid="1" data-name="Starter" data-product="Linux Hosting"
-       data-billingcycle="triennially" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/starter"
-       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=1&amp;billingcycle=triennially">Satın Al</a>
+       data-billingcycle="{$ixirPlans[1].best.cycle|default:'annually'}" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/starter"
+       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=1&amp;billingcycle={$ixirPlans[1].best.cycle|default:'annually'}">Satın Al</a>
      </div>
      <div>
       <a class="ixir-wh-buy" data-pid="2" data-name="Essential" data-product="Linux Hosting"
-       data-billingcycle="triennially" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/essential"
-       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=2&amp;billingcycle=triennially">Satın Al</a>
+       data-billingcycle="{$ixirPlans[2].best.cycle|default:'annually'}" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/essential"
+       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=2&amp;billingcycle={$ixirPlans[2].best.cycle|default:'annually'}">Satın Al</a>
      </div>
      <div class="is-best">
       <a class="ixir-wh-buy" data-pid="3" data-name="Advanced" data-product="Linux Hosting"
-       data-billingcycle="triennially" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/advanced"
-       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=3&amp;billingcycle=triennially">Satın Al</a>
+       data-billingcycle="{$ixirPlans[3].best.cycle|default:'annually'}" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/advanced"
+       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=3&amp;billingcycle={$ixirPlans[3].best.cycle|default:'annually'}">Satın Al</a>
      </div>
      <div>
       <a class="ixir-wh-buy" data-pid="4" data-name="Premium" data-product="Linux Hosting"
-       data-billingcycle="triennially" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/premium"
-       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=4&amp;billingcycle=triennially">Satın Al</a>
+       data-billingcycle="{$ixirPlans[4].best.cycle|default:'annually'}" data-sepet="{$WEB_ROOT}/sepet/linux-hosting/premium"
+       href="{$WEB_ROOT}/cart.php?a=add&amp;pid=4&amp;billingcycle={$ixirPlans[4].best.cycle|default:'annually'}">Satın Al</a>
      </div>
     </div>
    </div>
