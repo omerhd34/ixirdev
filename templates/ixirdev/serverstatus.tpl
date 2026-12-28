@@ -1,86 +1,106 @@
-{foreach from=$issues item=issue}
+<div class="ixp" id="sunucu-ag-durumu">
+ {if $loggedin}
+  {include file="$template/components/clientarea/shell.tpl" ixirPanelTab="support"}
+ {else}
+  <div class="ixp-sheet ixp-tk-guest">
+  <div class="ixp-wrap">
+ {/if}
 
-    <div class="panel {if $issue.clientaffected}panel-warning{else}panel-info{/if}">
-        <div class="panel-heading">
-            {$issue.title} ({$issue.status})
-        </div>
-        <ul class="list-group">
-            <li id="issuePriorityLabel" class="list-group-item {if $issue.rawPriority == 'Critical'}list-group-item-danger{elseif $issue.rawPriority == 'High'}list-group-item-warning{elseif $issue.rawPriority == 'Low'}list-group-item-success{else}list-group-item-info{/if}"><strong>{$LANG.networkissuespriority}</strong> - {$issue.priority}</li>
-            {if $issue.server or $issue.affecting}<li class="list-group-item"><strong>{$LANG.networkissuesaffecting} {$issue.type}</strong> - {if $issue.type eq $LANG.networkissuestypeserver}{$issue.server}{else}{$issue.affecting}{/if}</li>{/if}
-            <li class="list-group-item">
-                <p>
-                    {$issue.description}
-                </p>
-            </li>
-            <li class="list-group-item"><strong>{$LANG.networkissuesdate}</strong> - {$issue.startdate}{if $issue.enddate} - {$issue.enddate}{/if}</li>
-            <li class="list-group-item"><strong>{$LANG.networkissueslastupdated}</strong> - {$issue.lastupdate}</li>
-        </ul>
-    </div>
-
-{foreachelse}
-    {include file="$template/includes/alert.tpl" type="success" msg=$noissuesmsg textcenter=true}
-{/foreach}
-
-<div class="btn-group">
-    <a href="{if $prevpage}{$smarty.server.PHP_SELF}?{if $view}view={$view}&amp;{/if}page={$prevpage}{else}#{/if}" class="btn btn-default {if !$prevpage}disabled{/if}">&lt; {$LANG.previouspage}</a>
-    <a href="{if $nextpage}{$smarty.server.PHP_SELF}?{if $view}view={$view}&amp;{/if}page={$nextpage}{else}#{/if}" class="btn btn-default {if !$nextpage}disabled{/if}">{$LANG.nextpage} &gt;</a>
-</div>
-
-{if $servers}
-
-    {include file="$template/includes/subheader.tpl" title=$LANG.serverstatustitle}
-
+ <div class="ixp-main">
+  <header class="ixp-card ixp-net-intro">
+   <span class="ixp-sec-icon is-blue"><i class="fas fa-server" aria-hidden="true"></i></span>
+   <div>
+    <h1>Sunucu Durumu</h1>
     <p>{$LANG.serverstatusheadingtext}</p>
+   </div>
+  </header>
 
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>{$LANG.servername}</th>
-                    <th class="text-center">HTTP</th>
-                    <th class="text-center">FTP</th>
-                    <th class="text-center">POP3</th>
-                    <th class="text-center">{$LANG.serverstatusphpinfo}</th>
-                    <th class="text-center">{$LANG.serverstatusserverload}</th>
-                    <th class="text-center">{$LANG.serverstatusuptime}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {foreach from=$servers key=num item=server}
-                    <tr>
-                        <td>{$server.name}</td>
-                        <td class="text-center" id="port80_{$num}">
-                            <span class="fas fa-spinner fa-spin"></span>
-                        </td>
-                        <td class="text-center" id="port21_{$num}">
-                            <span class="fas fa-spinner fa-spin"></span>
-                        </td>
-                        <td class="text-center" id="port110_{$num}">
-                            <span class="fas fa-spinner fa-spin"></span>
-                        </td>
-                        <td class="text-center"><a href="{$server.phpinfourl}" target="_blank">{$LANG.serverstatusphpinfo}</a></td>
-                        <td class="text-center" id="load{$num}">
-                            <span class="fas fa-spinner fa-spin"></span>
-                        </td>
-                        <td class="text-center" id="uptime{$num}">
-                            <span class="fas fa-spinner fa-spin"></span>
-                            <script>
-                            jQuery(document).ready(function() {
-                                checkPort({$num}, 80);
-                                checkPort({$num}, 21);
-                                checkPort({$num}, 110);
-                                getStats({$num});
-                            });
-                            </script>
-                        </td>
-                    </tr>
-                {foreachelse}
-                    <tr>
-                        <td colspan="7">{$LANG.serverstatusnoservers}</td>
-                    </tr>
-                {/foreach}
-            </tbody>
-        </table>
+  <section class="ixp-card" aria-labelledby="ixirNetTitle">
+   <div class="ixp-card-head">
+    <h2 id="ixirNetTitle"><i class="fas fa-network-wired" aria-hidden="true"></i> Ağ Durumu ve Sorunlar</h2>
+   </div>
+   {foreach $issues as $issue}
+    <article class="ixp-net-issue{if $issue.clientaffected} is-mine{/if}">
+     <div class="ixp-net-issue-head">
+      <h3>{$issue.title}</h3>
+      <span class="ixp-status {if $issue.rawPriority == 'Critical'}is-overdue{elseif $issue.rawPriority == 'High'}is-unpaid{elseif $issue.rawPriority == 'Low'}is-paid{/if}">{$LANG.networkissuespriority}: {$issue.priority}</span>
+      <span class="ixp-status">{$issue.status}</span>
+     </div>
+     <div class="ixp-net-text">{$issue.description}</div>
+     <ul class="ixp-net-meta">
+      {if $issue.server || $issue.affecting}
+       <li><strong>{$LANG.networkissuesaffecting} {$issue.type}:</strong> {if $issue.type == $LANG.networkissuestypeserver}{$issue.server}{else}{$issue.affecting}{/if}</li>
+      {/if}
+      <li><strong>{$LANG.networkissuesdate}:</strong> {$issue.startdate}{if $issue.enddate} - {$issue.enddate}{/if}</li>
+      <li><strong>{$LANG.networkissueslastupdated}:</strong> {$issue.lastupdate}</li>
+     </ul>
+    </article>
+   {foreachelse}
+    <div class="ixp-net-ok">
+     <i class="fas fa-check-circle" aria-hidden="true"></i>
+     <h3>Tüm Sistemler Çalışıyor</h3>
+     <p>Şu an için bir ağ sorunu bulunmuyor.</p>
     </div>
+   {/foreach}
+  </section>
 
-{/if}
+  {if $prevpage || $nextpage}
+   <nav class="ixp-net-pager" aria-label="Sayfalar">
+    {if $prevpage}
+     <a class="ixp-btn ixp-btn--ghost" href="{$WEB_ROOT}/serverstatus.php?{if $view}view={$view|escape:'url'}&amp;{/if}page={$prevpage}">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i> {$LANG.previouspage}</a>
+    {/if}
+    {if $nextpage}
+     <a class="ixp-btn ixp-btn--ghost" href="{$WEB_ROOT}/serverstatus.php?{if $view}view={$view|escape:'url'}&amp;{/if}page={$nextpage}">
+      {$LANG.nextpage} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+    {/if}
+   </nav>
+  {/if}
+
+  {if $servers}
+   <section class="ixp-card" aria-labelledby="ixirNetServers">
+    <div class="ixp-card-head">
+     <h2 id="ixirNetServers"><i class="fas fa-server" aria-hidden="true"></i> Sunucular</h2>
+    </div>
+    <div class="ixp-table-wrap">
+     <table class="ixp-table">
+      <thead>
+       <tr>
+        <th scope="col">{$LANG.servername}</th>
+        <th scope="col">HTTP</th>
+        <th scope="col">FTP</th>
+        <th scope="col">POP3</th>
+        <th scope="col">{$LANG.serverstatusserverload}</th>
+        <th scope="col">{$LANG.serverstatusuptime}</th>
+       </tr>
+      </thead>
+      <tbody>
+       {foreach $servers as $num => $server}
+        <tr>
+         <td class="ixp-cell-title">{$server.name}</td>
+         <td id="port80_{$num}"><span class="fas fa-spinner fa-spin"></span></td>
+         <td id="port21_{$num}"><span class="fas fa-spinner fa-spin"></span></td>
+         <td id="port110_{$num}"><span class="fas fa-spinner fa-spin"></span></td>
+         <td id="load{$num}"><span class="fas fa-spinner fa-spin"></span></td>
+         <td id="uptime{$num}"><span class="fas fa-spinner fa-spin"></span></td>
+        </tr>
+       {/foreach}
+      </tbody>
+     </table>
+    </div>
+    <script>
+     jQuery(document).ready(function() {
+      {foreach $servers as $num => $server}
+       checkPort({$num}, 80);
+       checkPort({$num}, 21);
+       checkPort({$num}, 110);
+       getStats({$num});
+      {/foreach}
+     });
+    </script>
+   </section>
+  {/if}
+ </div>
+ </div>
+ </div>
+</div>
