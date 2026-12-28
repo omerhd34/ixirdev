@@ -42,8 +42,21 @@ function ixir_cart_merge_domains($left, $right)
     return $out;
 }
 
+function ixir_cart_valid_products($products)
+{
+    if (!is_array($products)) {
+        return [];
+    }
+    $valid = array_filter($products, static function ($row) {
+        return is_array($row) && (int) ($row['pid'] ?? 0) > 0;
+    });
+    return count($valid) === count($products) ? $products : array_values($valid);
+}
+
 function ixir_cart_merge_products($left, $right)
 {
+    $left = ixir_cart_valid_products($left);
+    $right = ixir_cart_valid_products($right);
     $out = [];
     if (is_array($left)) {
         foreach ($left as $row) {
@@ -67,7 +80,7 @@ function ixir_cart_merge_products($left, $right)
             $existingPid = (int) ($existing['pid'] ?? 0);
             $existingDomain = strtolower(trim((string) ($existing['domain'] ?? '')));
             $existingCycle = (string) ($existing['billingcycle'] ?? '');
-            if ($pid > 0 && $existingPid === $pid && $existingCycle === $cycle && $existingDomain === $domain) {
+            if ($pid > 0 && $existingPid === $pid && $existingDomain === $domain && ($existingCycle === $cycle || $domain !== '')) {
                 $matched = true;
                 break;
             }
@@ -122,7 +135,11 @@ function ixir_cart_session()
             $storedCart = [];
         }
     }
-    return ixir_cart_merge($storedCart, $phpCart);
+    $cart = ixir_cart_merge($storedCart, $phpCart);
+    if (isset($cart['products'])) {
+        $cart['products'] = ixir_cart_valid_products($cart['products']);
+    }
+    return $cart;
 }
 
 function ixir_cart_empty_payload()
@@ -163,9 +180,7 @@ function ixir_cart_save(array $cart, $final = false)
         $cart['domains'] = [];
     }
     $cart['domains'] = array_values($cart['domains']);
-    if (!isset($cart['products']) || !is_array($cart['products'])) {
-        $cart['products'] = [];
-    }
+    $cart['products'] = ixir_cart_valid_products($cart['products'] ?? []);
     if (!empty($GLOBALS['ixir_cart_cleared']) && ixir_cart_score($cart) > 0) {
         $cart = ixir_cart_empty_payload();
     }
