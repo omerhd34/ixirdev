@@ -1,69 +1,59 @@
-{if $announcementsFbRecommend}
-    <script>
-        (function(d, s, id) {
-            var js, fjs = d.getElementsByTagName(s)[0];
-            if (d.getElementById(id)) {
-                return;
-            }
-            js = d.createElement(s); js.id = id;
-            js.src = "//connect.facebook.net/{$LANG.locale}/all.js#xfbml=1";
-            fjs.parentNode.insertBefore(js, fjs);
-        }(document, 'script', 'facebook-jssdk'));
-    </script>
-{/if}
-{foreach from=$announcements item=announcement}
+{assign var="ixirAy" value=['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']}
+<div class="ixp" id="duyurular">
+ {if $loggedin}
+  {include file="$template/components/clientarea/shell.tpl" ixirPanelTab="support"}
+ {else}
+  <div class="ixp-sheet ixp-tk-guest">
+  <div class="ixp-wrap">
+ {/if}
 
-    <div class="announcement-single">
+ <div class="ixp-main">
+  <header class="ixp-card ixp-net-intro">
+   <span class="ixp-sec-icon is-blue"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>
+   <div>
+    <h1>Duyuru ve Haberler</h1>
+    <p>Hizmetlerimiz, güvenlik güncellemeleri ve fiyat değişiklikleri hakkındaki son duyurular.</p>
+   </div>
+  </header>
 
-        <a href="{routePath('announcement-view', $announcement.id, $announcement.urlfriendlytitle)}" class="title">
-            {$announcement.title}
-        </a>
+  {if $announcements}
+   <div class="ixp-ann-grid">
+    {foreach $announcements as $announcement}
+     {assign var="ixirAnnUrl" value=routePath('announcement-view', $announcement.id, $announcement.urlfriendlytitle)}
+     {assign var="ixirAnnDate" value=$carbon->createFromTimestamp($announcement.timestamp)}
+     {assign var="ixirAnnMonth" value=$ixirAnnDate->format('n')}
+     <article class="ixp-card ixp-ann">
+      <h2><a href="{$ixirAnnUrl}">{$announcement.title}</a></h2>
+      <p>{if $announcement.text|strip_tags|strlen < 350}{$announcement.text|strip_tags}{else}{$announcement.summary|strip_tags}{/if}</p>
+      <footer class="ixp-ann-foot">
+       <span class="ixp-ann-date"><i class="fas fa-calendar-alt" aria-hidden="true"></i>
+        {$ixirAnnDate->format('j')} {$ixirAy[$ixirAnnMonth]} {$ixirAnnDate->format('Y')}</span>
+       {if $announcement.editLink}
+        <a class="ixp-btn ixp-btn--ghost" href="{$announcement.editLink}"><i class="fas fa-pencil-alt" aria-hidden="true"></i> {$LANG.edit}</a>
+       {/if}
+       <a class="ixp-btn ixp-btn--blue" href="{$ixirAnnUrl}" aria-label="{$announcement.title|strip_tags|escape:'html':'UTF-8':false}: Devamını Oku">Devamını Oku <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </footer>
+     </article>
+    {/foreach}
+   </div>
+  {else}
+   <section class="ixp-card">
+    <p class="ixp-empty">Şu anda yayında duyuru bulunmuyor.</p>
+   </section>
+  {/if}
 
-        {if $announcement.text|strip_tags|strlen < 350}
-            <p>{$announcement.text}</p>
-        {else}
-            <p>{$announcement.summary}
-            <a href="{routePath('announcement-view', $announcement.id, $announcement.urlfriendlytitle)}" class="label label-warning">{$LANG.readmore} &raquo;</a>
-            </p>
-        {/if}
-
-        <div class="article-items">
-            <i class="fas fa-calendar-alt fa-fw"></i>
-            {$carbon->createFromTimestamp($announcement.timestamp)->format('jS M Y')}
-            {if $announcement.editLink}
-                <a href="{$announcement.editLink}" class="admin-inline-edit">
-                    <i class="fas fa-pencil-alt fa-fw"></i>
-                    {$LANG.edit}
-                </a>
-            {/if}
-        </div>
-
-        {if $announcementsFbRecommend}
-            <div class="fb-like hidden-sm hidden-xs" data-layout="standard" data-href="{fqdnRoutePath('announcement-view', $announcement.id, $announcement.urlfriendlytitle)}" data-send="true" data-width="450" data-show-faces="true" data-action="recommend"></div>
-            <div class="fb-like hidden-lg hidden-md" data-layout="button_count" data-href="{fqdnRoutePath('announcement-view', $announcement.id, $announcement.urlfriendlytitle)}" data-send="true" data-width="450" data-show-faces="true" data-action="recommend"></div>
-        {/if}
-
-    </div>
-
-{foreachelse}
-
-    {include file="$template/includes/alert.tpl" type="info" msg="{$LANG.noannouncements}" textcenter=true}
-
-{/foreach}
-
-{if $prevpage || $nextpage}
-    <div class="col-xs-12 margin-bottom">
-        <form class="form-inline" role="form">
-            <div class="form-group">
-                <div class="input-group">
-                    <span class="btn-group">
-                        {foreach $pagination as $item}
-                            <a href="{$item.link}" class="btn btn-default{if $item.active} active{/if}"{if $item.disabled} disabled="disabled"{/if}>{$item.text}</a>
-                        {/foreach}
-                    </span>
-                </div>
-            </div>
-        </form>
-    </div>
-    <div class="clearfix"></div>
-{/if}
+  {if $prevpage || $nextpage}
+   <nav class="ixp-ann-pager" aria-label="Duyuru sayfaları">
+    {foreach $pagination as $item}
+     {if $item.disabled}
+      <span class="ixp-btn ixp-btn--ghost is-off">{$item.text}</span>
+     {else}
+      <a class="ixp-btn {if $item.active}ixp-btn--blue{else}ixp-btn--ghost{/if}" href="{$item.link}"{if $item.active} aria-current="page"{/if}>{$item.text}</a>
+     {/if}
+    {/foreach}
+   </nav>
+  {/if}
+ </div>
+ </div>
+ </div>
+</div>
