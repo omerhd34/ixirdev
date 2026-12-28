@@ -23,13 +23,13 @@
   <div class="ixir-omg-grid ixir-wh-grid ixir-omg-grid--3 ixir-wh-grid--3">
    <article class="ixir-omg-plan ixir-wh-plan">
     <header class="ixir-omg-plan-head ixir-wh-plan-head">
-     <h3>Starter</h3>
+     <h3>Budget</h3>
      <p>Bireysel ve küçük ölçekli gönderimler için ideal outbound çözümü</p>
     </header>
     <div class="ixir-omg-price ixir-wh-price">
-     <s>1345,42 TL</s>
-     <div class="ixir-omg-amount ixir-wh-amount"><b>1034</b><span>,94</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-omg-save ixir-wh-save">%30 tasarruf</span>
+     {if $ixirPlans[48].best.save}<s>{$ixirPlans[48].best.was} TL</s>{/if}
+     <div class="ixir-omg-amount ixir-wh-amount"><b>{$ixirPlans[48].best.whole|default:'—'}</b>{if $ixirPlans[48].best}<span>,{$ixirPlans[48].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[48].best.save}<span class="ixir-omg-save ixir-wh-save">%{$ixirPlans[48].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-omg-billing ixir-wh-billing">
      <button type="button" class="ixir-omg-billing-btn ixir-wh-billing-btn" aria-expanded="false"
@@ -49,23 +49,18 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Aylık</td>
-         <td>1129 TL</td>
-         <td>13.548 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>1 Yıllık</td>
-         <td>1034,94 TL</td>
-         <td>12.419,30 TL</td>
-        </tr>
+        {foreach $ixirPlans[48].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-omg-buy ixir-wh-buy" data-pid="281" data-name="Starter" data-product="Outbound Mail Gateway"
-     data-billingcycle="annually" href="#">Satın Al</a>
+    <a class="ixir-omg-buy ixir-wh-buy" data-pid="48" data-name="Starter" data-product="Outbound Mail Gateway"
+     data-billingcycle="{$ixirPlans[48].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-omg-specs ixir-wh-specs">
      <li><span>Aylık Maksimum Mail Çıkışı</span><b>10000</b></li>
      <li><span>Öncelikli Destek</span><b><i class="fas fa-times" aria-label="Yok"></i></b></li>
@@ -79,9 +74,9 @@
      <p>KOBİ'ler ve düzenli kurumsal mail gönderimi yapan şirketler için optimize edilmiş</p>
     </header>
     <div class="ixir-omg-price ixir-wh-price">
-     <s>6.277 TL</s>
-     <div class="ixir-omg-amount ixir-wh-amount"><b>4829</b><span>,20</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-omg-save ixir-wh-save">%30 tasarruf</span>
+     {if $ixirPlans[49].best.save}<s>{$ixirPlans[49].best.was} TL</s>{/if}
+     <div class="ixir-omg-amount ixir-wh-amount"><b>{$ixirPlans[49].best.whole|default:'—'}</b>{if $ixirPlans[49].best}<span>,{$ixirPlans[49].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[49].best.save}<span class="ixir-omg-save ixir-wh-save">%{$ixirPlans[49].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-omg-billing ixir-wh-billing">
      <button type="button" class="ixir-omg-billing-btn ixir-wh-billing-btn" aria-expanded="false"
@@ -101,23 +96,18 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Aylık</td>
-         <td>5268,20 TL</td>
-         <td>63.218,40 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>1 Yıllık</td>
-         <td>4829,20 TL</td>
-         <td>57.950,40 TL</td>
-        </tr>
+        {foreach $ixirPlans[49].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-omg-buy ixir-wh-buy" data-pid="282" data-name="Growth" data-product="Outbound Mail Gateway"
-     data-billingcycle="annually" href="#">Satın Al</a>
+    <a class="ixir-omg-buy ixir-wh-buy" data-pid="49" data-name="Growth" data-product="Outbound Mail Gateway"
+     data-billingcycle="{$ixirPlans[49].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-omg-specs ixir-wh-specs">
      <li><span>Aylık Maksimum Mail Çıkışı</span><b>50000</b></li>
      <li><span>Öncelikli Destek</span><b><i class="fas fa-check" aria-label="Yok"></i></b></li>
@@ -126,13 +116,13 @@
 
    <article class="ixir-omg-plan ixir-wh-plan">
     <header class="ixir-omg-plan-head ixir-wh-plan-head">
-     <h3>Advanced</h3>
+     <h3>Professional</h3>
      <p>Yüksek hacimli kurumsal gönderimler ve e-ticaret altyapıları için</p>
     </header>
     <div class="ixir-omg-price ixir-wh-price">
-     <s>11.658 TL</s>
-     <div class="ixir-omg-amount ixir-wh-amount"><b>8968</b><span>,38</span><small>TL<small>/ay</small></small></div>
-     <span class="ixir-omg-save ixir-wh-save">%30 tasarruf</span>
+     {if $ixirPlans[50].best.save}<s>{$ixirPlans[50].best.was} TL</s>{/if}
+     <div class="ixir-omg-amount ixir-wh-amount"><b>{$ixirPlans[50].best.whole|default:'—'}</b>{if $ixirPlans[50].best}<span>,{$ixirPlans[50].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[50].best.save}<span class="ixir-omg-save ixir-wh-save">%{$ixirPlans[50].best.save} tasarruf</span>{/if}
     </div>
     <div class="ixir-omg-billing ixir-wh-billing">
      <button type="button" class="ixir-omg-billing-btn ixir-wh-billing-btn" aria-expanded="false"
@@ -152,23 +142,18 @@
         </tr>
        </thead>
        <tbody>
-        <tr>
-         <td>1 Aylık</td>
-         <td>9811 TL</td>
-         <td>117.732 TL</td>
-        </tr>
-        <tr class="is-best">
-         <td>1 Yıllık</td>
-         <td>8968,38 TL</td>
-         <td>107.620,60 TL</td>
-        </tr>
+        {foreach $ixirPlans[50].cycles as $ixirCycle}<tr{if $ixirCycle.best} class="is-best"{/if}>
+         <td>{$ixirCycle.label}</td>
+         <td>{$ixirCycle.monthly} TL</td>
+         <td>{$ixirCycle.total} TL</td>
+        </tr>{/foreach}
        </tbody>
       </table>
       <p>* En avantajlı fiyat</p>
      </div>
     </div>
-    <a class="ixir-omg-buy ixir-wh-buy" data-pid="283" data-name="Advanced" data-product="Outbound Mail Gateway"
-     data-billingcycle="annually" href="#">Satın Al</a>
+    <a class="ixir-omg-buy ixir-wh-buy" data-pid="50" data-name="Advanced" data-product="Outbound Mail Gateway"
+     data-billingcycle="{$ixirPlans[50].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-omg-specs ixir-wh-specs">
      <li><span>Aylık Maksimum Mail Çıkışı</span><b>100000</b></li>
      <li><span>Öncelikli Destek</span><b><i class="fas fa-check" aria-label="Yok"></i></b></li>
