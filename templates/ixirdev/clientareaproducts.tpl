@@ -93,14 +93,14 @@
      <span class="ixp-upsell-icon is-red"><i class="fas fa-envelope" aria-hidden="true"></i></span>
      <h3>Kurumsal E-posta</h3>
      <p>Profesyonel e-posta adresleriyle kurumsal kimliğinizi güçlendirin. Spam koruması ve mobil erişim dahil.</p>
-     <strong class="ixp-upsell-price">577,15₺ <span>/ aylık</span></strong>
+     {if $ixirPlans[27]}<strong class="ixp-upsell-price">{$ixirPlans[27].best.monthly}₺ <span>/ aylık</span></strong>{/if}
      <a class="ixp-btn ixp-btn--soft" href="{$WEB_ROOT}/kurumsal-mail-hosting">Satın Al</a>
     </article>
     <article class="ixp-upsell-card">
      <span class="ixp-upsell-icon is-orange"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
      <h3>Anti-Spam &amp; Anti-Virüs</h3>
      <p>Yapay zeka destekli anti-spam ve anti-virüs koruması ile maillerinizi risklerden koruyun.</p>
-     <strong class="ixp-upsell-price">162,87₺ <span>/ aylık</span></strong>
+     {if $ixirPlans[44]}<strong class="ixp-upsell-price">{$ixirPlans[44].best.monthly}₺ <span>/ aylık</span></strong>{/if}
      <a class="ixp-btn ixp-btn--soft" href="{$WEB_ROOT}/antispam">Satın Al</a>
     </article>
     <article class="ixp-upsell-card">
@@ -108,7 +108,7 @@
      <h3>Outbound &amp; Smarthost</h3>
      <p>Sunucularınızdan gönderdiğiniz maillere değer katalım, yüksek inbox garantisi, yüksek reputasyon ile mail
       trafiğinizi koruyalım.</p>
-     <strong class="ixp-upsell-price">814,92₺ <span>/ aylık</span></strong>
+     {if $ixirPlans[48]}<strong class="ixp-upsell-price">{$ixirPlans[48].best.monthly}₺ <span>/ aylık</span></strong>{/if}
      <a class="ixp-btn ixp-btn--soft" href="{$WEB_ROOT}/outbound-mail-gateway">Satın Al</a>
     </article>
     <article class="ixp-upsell-card">
@@ -116,7 +116,7 @@
      <h3>3 Adımda Sitenizi Yapın</h3>
      <p>Hiçbir tasarım ve kodlama bilgisine gerek olmadan sürükle bırak ile 3 adımda kolayca web sitenizi yapın ve
       yayınlayın!</p>
-     <strong class="ixp-upsell-price">65,03₺ <span>/ aylık</span></strong>
+     {if $ixirPlans[52]}<strong class="ixp-upsell-price">{$ixirPlans[52].best.monthly}₺ <span>/ aylık</span></strong>{/if}
      <a class="ixp-btn ixp-btn--soft" href="{$WEB_ROOT}/site-pratik">Satın Al</a>
     </article>
    </div>
@@ -125,7 +125,7 @@
      <span class="ixp-upsell-icon is-line"><i class="fas fa-cloud" aria-hidden="true"></i></span>
      <h3>Bulut Sunucu</h3>
      <p>60 saniyede hemen bulut sunucunuzu kullanmaya başlayın, üstelik ücretsiz control paneli seçenekleriyle.</p>
-     <strong class="ixp-upsell-price">171₺ <span>/ aylık</span></strong>
+     {if $ixirPlans[35]}<strong class="ixp-upsell-price">{$ixirPlans[35].best.monthly}₺ <span>/ aylık</span></strong>{/if}
      <a class="ixp-btn ixp-btn--soft" href="{$WEB_ROOT}/cloud-server">Satın Al</a>
     </article>
     <article class="ixp-upsell-card">

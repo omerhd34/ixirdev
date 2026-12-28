@@ -52,24 +52,15 @@
 
 {assign var="ixirOpenTickets" value=0}
 {if $clientsstats.numactivetickets != ""}{assign var="ixirOpenTickets" value=$clientsstats.numactivetickets}{/if}
-{assign var="ixirUnpaidInvoices" value=0}
-{if $clientsstats.numdueinvoices != ""}
- {assign var="ixirUnpaidInvoices" value=$clientsstats.numdueinvoices}
-{elseif $clientsstats.numunpaidinvoices != ""}
- {assign var="ixirUnpaidInvoices" value=$clientsstats.numunpaidinvoices}
-{/if}
 {assign var="ixirOverdueCount" value=0}
 {if $clientsstats.numoverdueinvoices != ""}{assign var="ixirOverdueCount" value=$clientsstats.numoverdueinvoices}{/if}
 {assign var="ixirActiveServices" value=0}
 {if $clientsstats.productsnumactive != ""}{assign var="ixirActiveServices" value=$clientsstats.productsnumactive}{/if}
 
-{assign var="ixirNewsItems" value=false}
 {assign var="ixirTicketItems" value=false}
 {if $panels}
  {foreach $panels as $ixirPanel}
-  {if $ixirPanel->getName() == "Recent News" && $ixirPanel->hasChildren()}
-   {assign var="ixirNewsItems" value=$ixirPanel->getChildren()}
-  {elseif $ixirPanel->getName() == "Recent Support Tickets" && $ixirPanel->hasChildren()}
+  {if $ixirPanel->getName() == "Recent Support Tickets" && $ixirPanel->hasChildren()}
    {assign var="ixirTicketItems" value=$ixirPanel->getChildren()}
   {/if}
  {/foreach}
@@ -129,22 +120,90 @@
    </a>
   </div>
 
+  {if $ixirDashRenewalsReady}
+  <section class="ixp-card" aria-label="Yaklaşan yenilemeler">
+   <div class="ixp-card-head">
+    <h2><i class="fas fa-calendar-alt" aria-hidden="true"></i> Yaklaşan Yenilemeler ({$ixirDashRenewalsTotal})</h2>
+    <div class="ixp-card-actions">
+     {if $ixirDashRenewalsServices}
+      <a class="ixp-btn ixp-btn--ghost" href="{$WEB_ROOT}/clientarea.php?action=services"><i class="fas fa-server"
+        aria-hidden="true"></i> Hizmetlerim</a>
+     {/if}
+     {if $ixirDashRenewalsDomains}
+      <a class="ixp-btn ixp-btn--ghost" href="{$WEB_ROOT}/clientarea.php?action=domains"><i class="fas fa-globe"
+        aria-hidden="true"></i> Alan Adlarım</a>
+     {/if}
+    </div>
+   </div>
+   <div class="ixp-table-wrap">
+    <table class="ixp-table" data-sortable>
+     <thead>
+      <tr>
+       <th scope="col" data-sort="text">Hizmet</th>
+       <th scope="col" data-sort="text">Tür</th>
+       <th scope="col" data-sort="number" aria-sort="ascending">Yenileme Tarihi</th>
+       <th scope="col" data-sort="number">Tutar</th>
+       <th scope="col" data-sort="number">Kalan Süre</th>
+       <th scope="col">İşlem</th>
+      </tr>
+     </thead>
+     <tbody>
+      {assign var="ixirRenewExtra" value=0}
+      {foreach $ixirDashRenewals as $ixirRenew}
+       {assign var="ixirRenewExtra" value=$ixirRenew@total-3}
+       {if $ixirRenew.type == "domain"}
+        {assign var="ixirRenewUrl" value="`$WEB_ROOT`/clientarea.php?action=domaindetails&amp;id=`$ixirRenew.id`"}
+       {else}
+        {assign var="ixirRenewUrl" value="`$WEB_ROOT`/clientarea.php?action=productdetails&amp;id=`$ixirRenew.id`"}
+       {/if}
+       <tr{if $ixirRenew@iteration > 3} hidden{/if}>
+        <td class="ixp-cell-title"><a href="{$ixirRenewUrl}">{$ixirRenew.name|escape}</a></td>
+        <td>{if $ixirRenew.type == "domain"}Alan Adı{else}Hizmet{/if}</td>
+        <td data-value="{$ixirRenew.sortDue}">{$ixirRenew.date|escape}</td>
+        <td data-value="{$ixirRenew.sortPrice}">{if $ixirRenew.price}{$ixirRenew.price}{else}—{/if}</td>
+        <td data-value="{$ixirRenew.sortDue}"><span class="ixp-status {if $ixirRenew.urgent}is-overdue{else}is-unpaid{/if}"><i class="fas fa-clock" aria-hidden="true"></i> {$ixirRenew.left}</span></td>
+        <td>
+         {if $ixirRenew.invoice}
+          <a class="ixp-btn ixp-btn--tiny" href="{$WEB_ROOT}/viewinvoice.php?id={$ixirRenew.invoice}"><i class="fas fa-credit-card" aria-hidden="true"></i> Öde</a>
+         {elseif $ixirRenew.type == "domain" && $ixirDashDomainRenew}
+          <a class="ixp-btn ixp-btn--tiny" href="{routePath('domain-renewal', $ixirRenew.domain)}"><i class="fas fa-sync-alt" aria-hidden="true"></i> Yenile</a>
+         {else}
+          <a class="ixp-btn ixp-btn--tiny" href="{$ixirRenewUrl}"><i class="fas fa-cog" aria-hidden="true"></i> Yönet</a>
+         {/if}
+        </td>
+       </tr>
+      {foreachelse}
+       <tr>
+        <td class="ixp-empty" colspan="6">Önümüzdeki 30 gün içinde yenilenecek hizmetiniz veya alan adınız bulunmamaktadır.</td>
+       </tr>
+      {/foreach}
+     </tbody>
+    </table>
+   </div>
+   {if $ixirRenewExtra > 0}
+    <button type="button" class="ixp-more" data-noun="kaydı" aria-expanded="false">
+     <span>Diğer {if $ixirRenewExtra > 3}3{else}{$ixirRenewExtra}{/if} kaydı göster</span>
+     <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </button>
+   {/if}
+  </section>
+  {/if}
+
   <section class="ixp-card ixp-news" aria-label="Önemli duyurular">
    <div class="ixp-news-head">
     <h2><i class="fas fa-bullhorn" aria-hidden="true"></i> Önemli Duyurular</h2>
    </div>
    <div class="ixp-news-body">
-    {if $ixirNewsItems}
-     {foreach $ixirNewsItems as $ixirNews}
-      {if $ixirNews@index < 5}
-       <a class="ixp-news-item" href="{$ixirNews->getUri()}">
-        <i class="fas fa-chevron-right" aria-hidden="true"></i>
-        <span>{$ixirNews->getLabel()|strip_tags}</span>
-       </a>
-      {/if}
+    {if $ixirImportantNews}
+     {foreach $ixirImportantNews as $ixirNews}
+      <a class="ixp-news-item" href="{routePath('announcement-view', $ixirNews.id, $ixirNews.urlfriendlytitle)}">
+       <i class="fas fa-chevron-right" aria-hidden="true"></i>
+       <span>{$ixirNews.title|escape:'html':'UTF-8':false}</span>
+       <small>{$ixirNews.date}</small>
+      </a>
      {/foreach}
     {else}
-     <p class="ixp-empty">Şu anda yayında duyuru bulunmuyor.</p>
+     <p class="ixp-empty">Şu anda önemli duyuru bulunmuyor.</p>
     {/if}
    </div>
   </section>
@@ -169,15 +228,6 @@
     </a>
    </article>
    <article class="ixp-metric">
-    <span class="ixp-metric-icon is-amber"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
-    <h2>Faturalar</h2>
-    <strong>{$ixirUnpaidInvoices}</strong>
-    <p>Ödenmemiş Fatura</p>
-    <a class="ixp-btn ixp-btn--soft-amber" href="{$WEB_ROOT}/clientarea.php?action=invoices">
-     <i class="fas fa-eye" aria-hidden="true"></i> Faturaları Görüntüle
-    </a>
-   </article>
-   <article class="ixp-metric">
     <span class="ixp-metric-icon is-green"><i class="fas fa-server" aria-hidden="true"></i></span>
     <h2>Hizmetler</h2>
     <strong>{$ixirActiveServices}</strong>
@@ -188,6 +238,7 @@
    </article>
   </div>
 
+  {if $ixirOpenTickets > 0 || ($ixirDashTicketsReady && $ixirDashTickets) || (!$ixirDashTicketsReady && $ixirTicketItems)}
   <section class="ixp-card" aria-label="Destek talepleri">
    <div class="ixp-card-head">
     <h2><i class="fas fa-headset" aria-hidden="true"></i> Destek Talepleriniz ({$ixirOpenTickets})</h2>
@@ -212,7 +263,19 @@
      </thead>
      <tbody>
       {assign var="ixirTicketShown" value=0}
-      {if $ixirTicketItems}
+      {if $ixirDashTicketsReady}
+       {foreach $ixirDashTickets as $ixirTicket}
+        {assign var="ixirTicketShown" value=1}
+        <tr>
+         <td class="ixp-cell-title"><a href="{$WEB_ROOT}{$ixirTicket.url|escape}">{$ixirTicket.title|escape}</a></td>
+         <td>{$ixirTicket.date|escape}</td>
+         <td>{$ixirTicket.department|escape}</td>
+         <td><span class="ixp-status">{$ixirTicket.status|escape}</span></td>
+         <td>{$ixirTicket.lastreply|escape}</td>
+         <td><a class="ixp-btn ixp-btn--tiny" href="{$WEB_ROOT}{$ixirTicket.url|escape}">Görüntüle</a></td>
+        </tr>
+       {/foreach}
+      {elseif $ixirTicketItems}
        {foreach $ixirTicketItems as $ixirTicket}
         {if $ixirTicket@index < 5}
          {math equation="x + 1" x=$ixirTicketShown assign="ixirTicketShown"}
@@ -244,32 +307,55 @@
     </table>
    </div>
   </section>
+  {/if}
 
   <section class="ixp-card" aria-label="Süresi geçmiş faturalar">
    <div class="ixp-card-head">
-    <h2><i class="fas fa-file-invoice" aria-hidden="true"></i> Son Ödeme Tarihi Geçmiş Faturalar ({$ixirOverdueCount})
-    </h2>
+    <div>
+     <h2><i class="fas fa-file-invoice" aria-hidden="true"></i> Son Ödeme Tarihi Geçmiş Faturalar ({$ixirOverdueCount})</h2>
+     {if $ixirDashDebt && $ixirDashDebt.count > 0}
+      <p class="ixp-debt">Toplam borç: <strong>{$ixirDashDebt.total}</strong>{if $ixirDashDebt.partial} ({$ixirDashDebt.overdue} gecikmiş){/if}</p>
+     {/if}
+    </div>
     <div class="ixp-card-actions">
+     {if $ixirDashDebt.masspay}
+      <a class="ixp-btn ixp-btn--blue" href="{$WEB_ROOT}/clientarea.php?action=masspay&amp;all=true"><i class="fas fa-credit-card" aria-hidden="true"></i> Tümünü Öde</a>
+     {/if}
      <a class="ixp-btn ixp-btn--ghost" href="{$WEB_ROOT}/clientarea.php?action=invoices"><i class="fas fa-list"
        aria-hidden="true"></i> Tüm Faturalar</a>
     </div>
    </div>
    <div class="ixp-table-wrap">
-    <table class="ixp-table">
+    <table class="ixp-table"{if $ixirDashInvoicesReady} data-sortable{/if}>
      <thead>
       <tr>
-       <th scope="col">Fatura No</th>
-       <th scope="col">Fatura Tarihi</th>
-       <th scope="col">Son Ödeme</th>
-       <th scope="col">Toplam</th>
-       <th scope="col">Bakiye</th>
-       <th scope="col">Durum</th>
+       <th scope="col" data-sort="text">Fatura No</th>
+       <th scope="col" data-sort="number">Fatura Tarihi</th>
+       <th scope="col" data-sort="number" aria-sort="ascending">Son Ödeme</th>
+       <th scope="col" data-sort="number">Toplam</th>
+       <th scope="col" data-sort="number">Bakiye</th>
+       <th scope="col" data-sort="text">Durum</th>
        <th scope="col">İşlem</th>
       </tr>
      </thead>
      <tbody>
       {assign var="ixirInvoiceShown" value=0}
-      {if $invoices}
+      {assign var="ixirInvoiceExtra" value=0}
+      {if $ixirDashInvoicesReady}
+       {foreach $ixirDashInvoices as $ixirDue}
+        {assign var="ixirInvoiceShown" value=1}
+        {assign var="ixirInvoiceExtra" value=$ixirDue@total-3}
+        <tr{if $ixirDue@iteration > 3} hidden{/if}>
+         <td class="ixp-cell-title"><a href="{$WEB_ROOT}/viewinvoice.php?id={$ixirDue.id}">{$ixirDue.number|escape}</a></td>
+         <td data-value="{$ixirDue.sortDate}">{$ixirDue.date|escape}</td>
+         <td data-value="{$ixirDue.sortDue}">{$ixirDue.duedate|escape}</td>
+         <td data-value="{$ixirDue.sortTotal}">{$ixirDue.total}</td>
+         <td data-value="{$ixirDue.sortBalance}">{$ixirDue.balance}</td>
+         <td><span class="ixp-status is-overdue"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> Gecikmiş</span></td>
+         <td><a class="ixp-btn ixp-btn--tiny" href="{$WEB_ROOT}/viewinvoice.php?id={$ixirDue.id}"><i class="fas fa-credit-card" aria-hidden="true"></i> Öde</a></td>
+        </tr>
+       {/foreach}
+      {elseif $invoices}
        {foreach $invoices as $invoice}
         {assign var="ixirKeepInvoice" value=true}
         {if $invoice.statusClass == "paid" || $invoice.statusClass == "cancelled" || $invoice.statusClass == "refunded"}
@@ -293,13 +379,13 @@
           <td>{$invoice.datedue|escape}</td>
           <td>{$invoice.total}</td>
           <td>{if $invoice.balance}{$invoice.balance}{else}{$invoice.total}{/if}</td>
-          <td><span class="ixp-status is-{$invoice.statusClass|escape}">{$invoice.status|strip_tags}</span></td>
-          <td><a class="ixp-btn ixp-btn--tiny" href="{$WEB_ROOT}/viewinvoice.php?id={$invoice.id}">Öde</a></td>
+          <td><span class="ixp-status is-{$invoice.statusClass|escape}">{if $invoice.statusClass == "overdue"}<i class="fas fa-exclamation-circle" aria-hidden="true"></i> {/if}{$invoice.status|strip_tags}</span></td>
+          <td><a class="ixp-btn ixp-btn--tiny" href="{$WEB_ROOT}/viewinvoice.php?id={$invoice.id}"><i class="fas fa-credit-card" aria-hidden="true"></i> Öde</a></td>
          </tr>
         {/if}
        {/foreach}
       {/if}
-      {if !$ixirInvoiceShown && $panels}
+      {if !$ixirInvoiceShown && !$ixirDashInvoicesReady && $panels}
        {foreach $panels as $ixirPanel}
         {if $ixirPanel->getName() == "Overdue Invoices" && $ixirPanel->hasChildren()}
          {foreach $ixirPanel->getChildren() as $ixirInvoiceItem}
@@ -313,7 +399,7 @@
             <td>{if $ixirInvoiceItem->hasBadge()}{$ixirInvoiceItem->getBadge()|strip_tags}{else}—{/if}</td>
             <td>{if $ixirInvoiceItem->hasBadge()}{$ixirInvoiceItem->getBadge()|strip_tags}{else}—{/if}</td>
             <td><span class="ixp-status is-unpaid">Ödenmedi</span></td>
-            <td><a class="ixp-btn ixp-btn--tiny" href="{$ixirInvoiceItem->getUri()}">Öde</a></td>
+            <td><a class="ixp-btn ixp-btn--tiny" href="{$ixirInvoiceItem->getUri()}"><i class="fas fa-credit-card" aria-hidden="true"></i> Öde</a></td>
            </tr>
           {/if}
          {/foreach}
@@ -322,12 +408,18 @@
       {/if}
       {if !$ixirInvoiceShown}
        <tr>
-        <td class="ixp-empty" colspan="7">Ödenmemiş faturanız bulunmamaktadır</td>
+        <td class="ixp-empty" colspan="7">Son ödeme tarihi geçmiş faturanız bulunmamaktadır</td>
        </tr>
       {/if}
      </tbody>
     </table>
    </div>
+   {if $ixirInvoiceExtra > 0}
+    <button type="button" class="ixp-more" data-noun="faturayı" aria-expanded="false">
+     <span>Diğer {if $ixirInvoiceExtra > 3}3{else}{$ixirInvoiceExtra}{/if} faturayı göster</span>
+     <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </button>
+   {/if}
   </section>
 
   <div class="ixp-shortcuts">
@@ -342,15 +434,15 @@
     <span class="ixp-shortcut-icon is-green"><i class="fas fa-shopping-cart" aria-hidden="true"></i></span>
     <h2>Sipariş Verin</h2>
     <p>Yeni servis, alan adı veya ürün siparişi verin.</p>
-    <a class="ixp-btn ixp-btn--green" href="{$WEB_ROOT}/sepet"><i class="fas fa-plus" aria-hidden="true"></i> Sipariş
+    <a class="ixp-btn ixp-btn--green" href="{$WEB_ROOT}/"><i class="fas fa-plus" aria-hidden="true"></i> Sipariş
      Ver</a>
    </article>
    <article class="ixp-shortcut">
     <span class="ixp-shortcut-icon is-teal"><i class="fas fa-question-circle" aria-hidden="true"></i></span>
-    <h2>Bilgi Bankası</h2>
+    <h2>Bilgi Merkezi</h2>
     <p>Sık sorulan sorular ve yardım makalelerine göz atın.</p>
     <a class="ixp-btn ixp-btn--teal" href="{$WEB_ROOT}/knowledgebase.php"><i class="fas fa-book-open"
-      aria-hidden="true"></i> Bilgi Bankası</a>
+      aria-hidden="true"></i> Bilgi Merkezi</a>
    </article>
   </div>
 
@@ -369,4 +461,71 @@
   if (!tab || !nav || nav.scrollWidth <= nav.clientWidth) return;
   nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
  })();
+ document.querySelectorAll(".ixp-table[data-sortable]").forEach(function(table) {
+  var step = 3;
+  var shown = step;
+  var body = table.tBodies[0];
+  var rows = Array.prototype.slice.call(body.rows);
+  var heads = Array.prototype.slice.call(table.querySelectorAll("th[data-sort]"));
+  var button = table.closest(".ixp-card").querySelector(".ixp-more");
+
+  function render() {
+   rows.forEach(function(row, index) {
+    row.hidden = index >= shown;
+    body.appendChild(row);
+   });
+  }
+
+  if (button) {
+   var label = button.querySelector("span");
+   button.addEventListener("click", function() {
+    shown = shown >= rows.length ? step : shown + step;
+    var left = rows.length - shown;
+    button.setAttribute("aria-expanded", left > 0 ? "false" : "true");
+    label.textContent = left > 0 ? "Diğer " + Math.min(left, step) + " " + button.getAttribute("data-noun") + " göster" : "Daha az göster";
+    render();
+   });
+  }
+
+  if (rows.length < 2) return;
+
+  function setIcon(head) {
+   var state = head.getAttribute("aria-sort");
+   var name = state === "ascending" ? "fa-sort-up" : (state === "descending" ? "fa-sort-down" : "fa-sort");
+   head.querySelector("i").className = "fas " + name;
+  }
+
+  heads.forEach(function(head) {
+   var column = head.cellIndex;
+   var numeric = head.getAttribute("data-sort") === "number";
+   var sorter = document.createElement("button");
+   var icon = document.createElement("i");
+   sorter.type = "button";
+   sorter.className = "ixp-sort";
+   sorter.textContent = head.textContent;
+   icon.setAttribute("aria-hidden", "true");
+   sorter.appendChild(icon);
+   head.textContent = "";
+   head.appendChild(sorter);
+   setIcon(head);
+
+   sorter.addEventListener("click", function() {
+    var direction = head.getAttribute("aria-sort") === "ascending" ? -1 : 1;
+    rows.sort(function(a, b) {
+     var x = a.cells[column];
+     var y = b.cells[column];
+     var result = numeric ?
+      Number(x.getAttribute("data-value")) - Number(y.getAttribute("data-value")) :
+      x.textContent.trim().localeCompare(y.textContent.trim(), "tr", { numeric: true });
+     return result * direction;
+    });
+    heads.forEach(function(other) {
+     other.removeAttribute("aria-sort");
+     if (other === head) other.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+     setIcon(other);
+    });
+    render();
+   });
+  });
+ });
 </script>
