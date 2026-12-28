@@ -1,4 +1,4 @@
-{if $templatefile != 'clientareahome' && $templatefile != 'clientareaproducts' && $templatefile != 'clientareadomains' && $templatefile != 'whois-sorgulama' && !$ixirCorporate && !$ixirDomainSearchPage && !$ixirDomainTransferPage && !($templatefile == 'product-landing' && ($ixirPageSlug == 'linux-hosting' || $ixirPageSlug == 'windows-hosting' || $ixirPageSlug == 'wordpress-hosting' || $ixirPageSlug == 'developer-hosting' || $ixirPageSlug == 'cloud-drive' || $ixirPageSlug == 'kurumsal-mail-hosting' || $ixirPageSlug == 'kurumsal-mail-server' || $ixirPageSlug == 'linux-reseller-hosting' || $ixirPageSlug == 'windows-reseller-hosting' || $ixirPageSlug == 'cloud-server' || $ixirPageSlug == 'dedicated-server' || $ixirPageSlug == 'colocation' || $ixirPageSlug == 'pci-tarama' || $ixirPageSlug == 'ek-servisler' || $ixirPageSlug == 'server-servisleri' || $ixirPageSlug == 'antispam' || $ixirPageSlug == 'outbound-mail-gateway' || $ixirPageSlug == 'site-pratik' || $ixirPageSlug == 'ssl-sertifikalari')) && ($templatefile != 'homepage' || $twitterusername || $announcements)}
+{if $templatefile != 'clientareahome' && $templatefile != 'clientareaproducts' && $templatefile != 'clientareadomains' && $templatefile != 'user-security' && $templatefile != 'affiliates' && $templatefile != 'affiliatessignup' && $templatefile != 'clientareaaddfunds' && $templatefile != 'supportticketslist' && $templatefile != 'supportticketsubmit-stepone' && $templatefile != 'supportticketsubmit-steptwo' && $templatefile != 'serverstatus' && $templatefile != 'announcements' && $templatefile != 'viewannouncement' && $templatefile != 'knowledgebase' && $templatefile != 'knowledgebasecat' && $templatefile != 'knowledgebasearticle' && $templatefile != 'clientareainvoices' && $templatefile != 'clientareaemails' && $templatefile != 'whois-sorgulama' && !$ixirCorporate && !$ixirDomainSearchPage && !$ixirDomainTransferPage && !($templatefile == 'product-landing' && ($ixirPageSlug == 'linux-hosting' || $ixirPageSlug == 'windows-hosting' || $ixirPageSlug == 'wordpress-hosting' || $ixirPageSlug == 'developer-hosting' || $ixirPageSlug == 'cloud-drive' || $ixirPageSlug == 'kurumsal-mail-hosting' || $ixirPageSlug == 'kurumsal-mail-server' || $ixirPageSlug == 'linux-reseller-hosting' || $ixirPageSlug == 'windows-reseller-hosting' || $ixirPageSlug == 'cloud-server' || $ixirPageSlug == 'dedicated-server' || $ixirPageSlug == 'colocation' || $ixirPageSlug == 'pci-tarama' || $ixirPageSlug == 'ek-servisler' || $ixirPageSlug == 'server-servisleri' || $ixirPageSlug == 'antispam' || $ixirPageSlug == 'outbound-mail-gateway' || $ixirPageSlug == 'site-pratik' || $ixirPageSlug == 'ssl-sertifikalari')) && ($templatefile != 'homepage' || $twitterusername || $announcements)}
  </div>
  {if !$inShoppingCart && $secondarySidebar && $secondarySidebar->hasChildren()}
   <div class="col-md-3 pull-md-left sidebar sidebar-secondary">
@@ -15,7 +15,7 @@
  {include file="$template/components/home/ixir-next/ixir-next.tpl"}
 {/if}
 
-{if !$ixirIsAuthPage && !$showingLoginPage && $templatefile != 'login' && $templatefile != 'clientregister' && $templatefile != 'password-reset' && $templatefile != 'clientareahome' && $templatefile != 'clientareaproducts' && $templatefile != 'clientareadomains' && $filename != 'ixir-hesabim' && $filename != 'register'}
+{if !$ixirIsAuthPage && !$showingLoginPage && $templatefile != 'login' && $templatefile != 'clientregister' && $templatefile != 'password-reset' && $templatefile != 'clientareahome' && $templatefile != 'clientareaproducts' && $templatefile != 'clientareadomains' && $templatefile != 'user-security' && $templatefile != 'affiliates' && $templatefile != 'affiliatessignup' && $templatefile != 'clientareaaddfunds' && $templatefile != 'supportticketslist' && $templatefile != 'supportticketsubmit-stepone' && $templatefile != 'supportticketsubmit-steptwo' && $templatefile != 'serverstatus' && $templatefile != 'announcements' && $templatefile != 'viewannouncement' && $templatefile != 'knowledgebase' && $templatefile != 'knowledgebasecat' && $templatefile != 'knowledgebasearticle' && $templatefile != 'clientareainvoices' && $templatefile != 'clientareaemails' && $filename != 'ixir-hesabim' && $filename != 'register'}
  {include file="$template/components/help/help.tpl"}
 {/if}
 
@@ -275,6 +275,10 @@
      return /ssl|certificate|\bcert\b/.test(name);
     }
 
+    function taxInclusive() {
+     return !!document.querySelector('#order-standard_cart[data-ixir-tax-inclusive="1"]');
+    }
+
     function cartUnitSubtotal(includeDomain) {
      if (typeof includeDomain === 'undefined') includeDomain = true;
      var total = 0;
@@ -338,7 +342,7 @@
        if (addonTotalEl) addonTotalEl.textContent = formatMoney(addonUnitEl.textContent, periodTotal);
        group += periodTotal;
       }
-      totalEl.textContent = formatMoney(sample, Math.round(group * (1 + rate) * 100) / 100);
+      totalEl.textContent = formatMoney(sample, Math.round(group * (taxInclusive() ? 1 : 1 + rate) * 100) / 100);
      }
     }
 
@@ -449,12 +453,19 @@
      var discountEl = document.getElementById('ixirDiscount');
      if (!taxEl || !subtotalEl) return;
      var unitSum = cartUnitSubtotal(true);
+     var inclusive = taxInclusive();
+     if (inclusive && !(unitSum > 0)) return;
      var subtotal = unitSum > 0 ? unitSum : parseMoney(subtotalEl.textContent);
      if (isNaN(subtotal)) return;
      var discount = discountEl ? Math.abs(parseMoney(discountEl.textContent) || 0) : 0;
      var taxable = Math.max(0, subtotal - discount);
      var tax = Math.round(taxable * rate * 100) / 100;
      var grand = Math.round((taxable + tax) * 100) / 100;
+     if (inclusive) {
+      grand = taxable;
+      tax = Math.round((grand - grand / (1 + rate)) * 100) / 100;
+      subtotal = Math.round((grand - tax + discount) * 100) / 100;
+     }
      var sample = subtotalEl.textContent || '0,00';
      subtotalEl.textContent = formatMoney(sample, subtotal);
      taxEl.textContent = formatMoney(sample, tax);

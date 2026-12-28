@@ -97,23 +97,40 @@
      <span>Alan Adlarım</span>
     </a>
     <div class="ixp-tab-menu" role="menu">
-     <a href="{$ixpDomains}" {if $ixirPanelTab == 'domains'} class="is-current" {/if}>Alan Adlarım</a>
-     <a href="{$WEB_ROOT}/sepet/domain/renew">Alan Adı Yenileme</a>
-     <a href="{$WEB_ROOT}/domain-sorgu">Yeni Alan Adı Kayıt</a>
-     <a href="{$WEB_ROOT}/domain-transfer">Alan Adı Transfer</a>
-     <a href="{$WEB_ROOT}/whois-sorgulama">Whois Sorgulama</a>
+     <a href="{$ixpDomains}" {if $ixirPanelTab == 'domains'} class="is-current" {/if}><i class="fas fa-list" aria-hidden="true"></i>Alan Adlarım</a>
+     <a href="{$WEB_ROOT}/sepet/domain/renew"><i class="fas fa-sync-alt" aria-hidden="true"></i>Alan Adı Yenileme</a>
+     <a href="{$WEB_ROOT}/domain-sorgu"><i class="fas fa-plus-circle" aria-hidden="true"></i>Yeni Alan Adı Kayıt</a>
+     <a href="{$WEB_ROOT}/domain-transfer"><i class="fas fa-exchange-alt" aria-hidden="true"></i>Alan Adı Transfer</a>
+     <a href="{$WEB_ROOT}/whois-sorgulama"><i class="fas fa-search" aria-hidden="true"></i>Whois Sorgulama</a>
     </div>
    </div>
-   <a class="ixp-tab{if $ixirPanelTab == 'billing'} is-active{/if}" href="{$ixpInvoices}"
-    {if $ixirPanelTab == 'billing'} aria-current="page" {/if}>
-    <i class="fas fa-file-invoice" aria-hidden="true"></i>
-    <span>Muhasebe</span>
-   </a>
-   <a class="ixp-tab{if $ixirPanelTab == 'support'} is-active{/if}" href="{$ixpTickets}" {if $ixirPanelTab == 'support'}
-    aria-current="page" {/if}>
-    <i class="fas fa-headset" aria-hidden="true"></i>
-    <span>Destek</span>
-   </a>
+   <div class="ixp-tab-drop{if $ixirPanelTab == 'billing'} is-active{/if}">
+    <a class="ixp-tab{if $ixirPanelTab == 'billing'} is-active{/if}" href="{$ixpInvoices}"
+     {if $ixirPanelTab == 'billing'} aria-current="page" {/if} aria-haspopup="true">
+     <i class="fas fa-file-invoice" aria-hidden="true"></i>
+     <span>Muhasebe</span>
+    </a>
+    <div class="ixp-tab-menu" role="menu">
+     <a href="{$ixpInvoices}" {if $templatefile == 'clientareainvoices'} class="is-current" {/if}><i class="fas fa-file-invoice" aria-hidden="true"></i>Faturalarım</a>
+     <a href="{$WEB_ROOT}/clientarea.php?action=addfunds" {if $templatefile == 'clientareaaddfunds'} class="is-current" {/if}><i class="fas fa-wallet" aria-hidden="true"></i>Kredi Ekle</a>
+     <a href="{$WEB_ROOT}/clientarea.php?action=masspay&amp;all=true" {if $templatefile == 'masspay'} class="is-current" {/if}><i class="fas fa-credit-card" aria-hidden="true"></i>Toplu Ödeme</a>
+    </div>
+   </div>
+   <div class="ixp-tab-drop{if $ixirPanelTab == 'support'} is-active{/if}">
+    <a class="ixp-tab{if $ixirPanelTab == 'support'} is-active{/if}" href="{$ixpTickets}"
+     {if $ixirPanelTab == 'support'} aria-current="page" {/if} aria-haspopup="true">
+     <i class="fas fa-headset" aria-hidden="true"></i>
+     <span>Destek</span>
+    </a>
+    <div class="ixp-tab-menu" role="menu">
+     <a href="https://blog.ixirhost.com/" target="_blank" rel="noopener"><i class="fas fa-lightbulb" aria-hidden="true"></i>Çözüm Merkezi</a>
+     <a href="{$WEB_ROOT}/submitticket.php" {if $templatefile == 'supportticketsubmit-stepone' || $templatefile == 'supportticketsubmit-steptwo'} class="is-current" {/if}><i class="fas fa-plus-circle" aria-hidden="true"></i>Yeni Destek Talebi Aç</a>
+     <a href="{$ixpTickets}" {if $templatefile == 'supportticketslist'} class="is-current" {/if}><i class="fas fa-ticket-alt" aria-hidden="true"></i>Tüm Destek Taleplerim</a>
+     <a href="{$WEB_ROOT}/serverstatus.php" {if $templatefile == 'serverstatus'} class="is-current" {/if}><i class="fas fa-signal" aria-hidden="true"></i>Sunucu Ağ Durumu</a>
+     <a href="{$WEB_ROOT}/announcements.php" {if $templatefile == 'announcements' || $templatefile == 'viewannouncement'} class="is-current" {/if}><i class="fas fa-bullhorn" aria-hidden="true"></i>Duyuru ve Haberler</a>
+     <a href="{$WEB_ROOT}/clientarea.php?action=emails" {if $templatefile == 'clientareaemails'} class="is-current" {/if}><i class="fas fa-envelope-open-text" aria-hidden="true"></i>E-Posta Geçmişi</a>
+    </div>
+   </div>
    <a class="ixp-tab{if $ixirPanelTab == 'knowledge'} is-active{/if}" href="{$ixpKnowledge}"
     {if $ixirPanelTab == 'knowledge'} aria-current="page" {/if}>
     <i class="fas fa-bell" aria-hidden="true"></i>

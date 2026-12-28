@@ -31,7 +31,7 @@
  {/literal}
 </script>
 <link href="{$WEB_ROOT}/templates/{$template}/css/common.css?v={$versionHash}-r5" rel="stylesheet">
-<link href="{$WEB_ROOT}/templates/{$template}/components/header/header.css?v={$versionHash}-r48" rel="stylesheet">
+<link href="{$WEB_ROOT}/templates/{$template}/components/header/header.css?v={$versionHash}-r49" rel="stylesheet">
 {if $templatefile == 'homepage'}
  <link href="{$WEB_ROOT}/templates/{$template}/components/home/news-bar/news-bar.css?v={$versionHash}-r12"
   rel="stylesheet">
@@ -504,6 +504,6 @@
 {if $templatefile == "viewticket" && !$loggedin}
  <meta name="robots" content="noindex" />
 {/if}
-{if $templatefile == 'clientareahome' || $templatefile == 'clientareaproducts' || $templatefile == 'clientareadomains'}
- <link href="{$WEB_ROOT}/templates/{$template}/css/clientarea.css?v={$versionHash}-r8" rel="stylesheet">
+{if $templatefile == 'clientareahome' || $templatefile == 'clientareaproducts' || $templatefile == 'clientareadomains' || $templatefile == 'user-security' || $templatefile == 'affiliates' || $templatefile == 'affiliatessignup' || $templatefile == 'clientareaaddfunds' || $templatefile == 'supportticketslist' || $templatefile == 'supportticketsubmit-stepone' || $templatefile == 'supportticketsubmit-steptwo' || $templatefile == 'serverstatus' || $templatefile == 'announcements' || $templatefile == 'viewannouncement' || $templatefile == 'knowledgebase' || $templatefile == 'knowledgebasecat' || $templatefile == 'knowledgebasearticle' || $templatefile == 'clientareainvoices' || $templatefile == 'clientareaemails' || $templatefile == 'viewemail'}
+ <link href="{$WEB_ROOT}/templates/{$template}/css/clientarea.css?v={$versionHash}-r54" rel="stylesheet">
 {/if}
