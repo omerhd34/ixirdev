@@ -67,14 +67,26 @@ add_hook('EmailPreSend', 1, function ($vars) {
 
 function ixir_loggedin_auth_redirect_target()
 {
+    if (function_exists('ixir_checkout_consume_return_url')) {
+        $checkout = ixir_checkout_consume_return_url();
+        if ($checkout !== '') {
+            return $checkout;
+        }
+    }
+
     $candidates = [
-        $_SESSION['loginurlredirect'] ?? '',
         $_SESSION['ixir_checkout_return'] ?? '',
+        $_SESSION['loginurlredirect'] ?? '',
     ];
     foreach ($candidates as $target) {
         $target = trim((string) $target);
         if ($target === '') {
             continue;
+        }
+        if (function_exists('ixir_checkout_normalize_return_url')) {
+            $target = ixir_checkout_normalize_return_url($target);
+        } elseif (preg_match('#/sepet/?$#i', $target)) {
+            $target = preg_replace('#/sepet/?$#i', '/sepet/odeme', $target);
         }
         unset($_SESSION['loginurlredirect'], $_SESSION['ixir_checkout_return']);
         if (preg_match('#^https?://#i', $target)) {
@@ -96,29 +108,51 @@ function ixir_loggedin_auth_redirect_target()
 
 add_hook('ClientAreaPageRegister', 1, function ($vars) {
     if (empty($vars['loggedin'])) {
-        return [];
+        return [
+            'ixirAuthReturnUrl' => (string) ($_SESSION['ixir_checkout_return'] ?? $_SESSION['loginurlredirect'] ?? ''),
+        ];
     }
     ixir_log_register_error('ClientAreaPageRegister loggedin redirect');
     if (!headers_sent()) {
         header('Location: ' . ixir_loggedin_auth_redirect_target(), true, 303);
         exit;
     }
-    return [];
+    return [
+        'ixirAuthReturnUrl' => ixir_loggedin_auth_redirect_target(),
+    ];
 });
 
 add_hook('ClientAreaPage', 1, function ($vars) {
+    $returnUrl = (string) ($_SESSION['ixir_checkout_return'] ?? $_SESSION['loginurlredirect'] ?? '');
+    if (function_exists('ixir_checkout_normalize_return_url')) {
+        $returnUrl = ixir_checkout_normalize_return_url($returnUrl);
+    }
+
     if (empty($vars['loggedin'])) {
-        return [];
+        return [
+            'ixirAuthReturnUrl' => $returnUrl,
+        ];
     }
-    $template = $vars['templatefile'] ?? '';
-    $filename = $vars['filename'] ?? '';
-    if ($template !== 'clientregister' && $filename !== 'register' && $filename !== 'ixir-hesabim') {
-        return [];
+
+    $template = (string) ($vars['templatefile'] ?? '');
+    $filename = (string) ($vars['filename'] ?? '');
+    $isAuthPage = $template === 'clientregister'
+        || in_array($filename, ['register', 'ixir-hesabim', 'login'], true)
+        || (function_exists('ixir_is_auth_page') && ixir_is_auth_page());
+
+    if (!$isAuthPage) {
+        return [
+            'ixirAuthReturnUrl' => $returnUrl,
+        ];
     }
+
     ixir_log_register_error('ClientAreaPage loggedin register redirect');
     if (!headers_sent()) {
         header('Location: ' . ixir_loggedin_auth_redirect_target(), true, 303);
         exit;
     }
-    return [];
+
+    return [
+        'ixirAuthReturnUrl' => ixir_loggedin_auth_redirect_target(),
+    ];
 });

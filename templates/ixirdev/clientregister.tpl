@@ -1,9 +1,14 @@
 {if $loggedin}
+ {if $ixirAuthReturnUrl}
+  {assign var="ixirLoggedInRedirect" value=$ixirAuthReturnUrl}
+ {else}
+  {assign var="ixirLoggedInRedirect" value="{$WEB_ROOT}/musteri-paneli"}
+ {/if}
  <div class="alert alert-success text-center">
-  Hesabınız oluşturuldu. Müşteri paneline yönlendiriliyorsunuz...
+  Giriş başarılı. Yönlendiriliyorsunuz...
  </div>
  <script>
-  window.location.replace("{$WEB_ROOT}/clientarea.php");
+  window.location.replace({if $ixirLoggedInRedirect}"{$ixirLoggedInRedirect|escape:'javascript'}"{else}"{$WEB_ROOT}/musteri-paneli"{/if});
  </script>
 {else}
  {assign var="ixirAuthMode" value="login"}
