@@ -452,6 +452,28 @@ body:has(.news-bar:not(.is-hidden)) {
  transform-origin: left center;
  transition: transform 0.25s ease;
 }
+.ixir-header .navbar-brand,
+.mobile-header .mobile-logo,
+.ixir-mobile-drawer-logo {
+ -webkit-user-select: none;
+ user-select: none;
+ -webkit-tap-highlight-color: transparent;
+}
+.ixir-header .navbar-brand img,
+.mobile-header .mobile-logo img,
+.ixir-mobile-drawer-logo img {
+ -webkit-user-drag: none;
+}
+.ixir-header .navbar-brand:focus,
+.ixir-header .navbar-brand:focus-visible,
+.mobile-header .mobile-logo:focus,
+.mobile-header .mobile-logo:focus-visible,
+.ixir-mobile-drawer-logo:focus,
+.ixir-mobile-drawer-logo:focus-visible {
+ outline: none !important;
+ box-shadow: none !important;
+}
+.ixir-header .navbar-brand:focus-visible .logo-group,
 .ixir-header .navbar-brand:hover .logo-group {
  transform: scale(1.08);
 }

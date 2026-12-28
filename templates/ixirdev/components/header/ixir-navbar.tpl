@@ -12,7 +12,7 @@
             "title" => "Domain Tescil",
             "icon" => "far fa-search",
             "label" => "Domain Sorgulama",
-            "desc" => "125 TL'den başlayan fiyatlarla mükemmel bir domain kaydedin."
+            "desc" => "{if $ixirDomainFromPrice}`$ixirDomainFromPrice`'den başlayan fiyatlarla mükemmel{else}Mükemmel{/if} bir domain kaydedin."
           ]
         ]
       ],
@@ -57,14 +57,14 @@
             "title" => "Linux Hosting",
             "icon" => "fab fa-linux",
             "label" => "Linux Hosting",
-            "desc" => "70.47 TL 'den başlayan fiyatlarla Nvme, Litespeed, Ücretsiz SSL ve Cpanel Linux Web hosting hizmeti"
+            "desc" => "`$ixirPlans[1].best.monthly` TL'den başlayan fiyatlarla Nvme, Litespeed, Ücretsiz SSL ve Cpanel Linux Web hosting hizmeti"
           ],
           [
             "href" => "/windows-hosting",
             "title" => "Windows Hosting",
             "icon" => "fab fa-windows",
             "label" => "Windows Hosting",
-            "desc" => "70.47 TL 'den başlayan fiyatlarla Nvme, Windows 2022, SQL Server 2022 Asp.net Core 9 Windows Web hosting hizmeti"
+            "desc" => "`$ixirPlans[5].best.monthly` TL'den başlayan fiyatlarla Nvme, Windows 2022, SQL Server 2022 Asp.net Core 9 Windows Web hosting hizmeti"
           ],
           [
             "href" => "/wordpress-hosting",

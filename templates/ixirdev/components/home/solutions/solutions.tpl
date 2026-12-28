@@ -50,7 +50,7 @@
      <span class="ixir-solutions-icon" aria-hidden="true"><i class="fas fa-globe"></i></span>
      <h3>Domain Tescili &amp; Yönetimi</h3>
     </div>
-    <p>125 TL'den başlayan fiyatlarla <strong>.com, .net, .org</strong> ve 500'den fazla uzantıda domain tescili yapın. Belgesiz <strong>.com.tr</strong> ve <strong>.net.tr</strong> anında tescil, ücretsiz <strong>Whois gizleme</strong>, <strong>DNS yönetimi</strong> ve <strong>URL yönlendirme</strong> hizmetleriyle domain
+    <p>{if $ixirDomainFromPrice}{$ixirDomainFromPrice}'den başlayan fiyatlarla {/if}<strong>.com, .net, .org</strong> ve 500'den fazla uzantıda domain tescili yapın. Belgesiz <strong>.com.tr</strong> ve <strong>.net.tr</strong> anında tescil, ücretsiz <strong>Whois gizleme</strong>, <strong>DNS yönetimi</strong> ve <strong>URL yönlendirme</strong> hizmetleriyle domain
      süreçlerinizi kolayca yönetin.</p>
     <div class="ixir-solutions-links">
      <a href="{$WEB_ROOT}/domain-sorgu">Domain Tescil <i class="fas fa-arrow-right" aria-hidden="true"></i></a>

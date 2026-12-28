@@ -109,7 +109,7 @@
        <i class="far fa-search"></i>
        <span>
         Domain Sorgulama
-        <small>125 TL'den başlayan fiyatlarla</small>
+        {if $ixirDomainFromPrice}<small>{$ixirDomainFromPrice}'den başlayan fiyatlarla</small>{/if}
        </span>
       </a>
       <a href="{$WEB_ROOT}/domain-transfer">
