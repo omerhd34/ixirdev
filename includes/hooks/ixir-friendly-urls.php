@@ -432,7 +432,7 @@ function ixir_should_redirect_request()
 function ixir_rewrite_html($html)
 {
     $html = preg_replace_callback(
-        '/\b(href|action|src|data-href|data-url)=(["\'])([^"\']+)\2/i',
+        '/\b(href|src|data-href|data-url)=(["\'])([^"\']+)\2/i',
         function ($match) {
             return $match[1] . '=' . $match[2] . ixir_make_friendly($match[3]) . $match[2];
         },

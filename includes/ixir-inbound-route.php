@@ -14,6 +14,8 @@ function ixir_laravel_routes()
         'password-reset' => '/password/reset',
         'password-reset-validate' => '/password/reset',
         'cart-domain-renew' => '/cart/domain/renew',
+        'announcements' => '/announcements',
+        'knowledgebase' => '/knowledgebase',
     ];
 }
 

@@ -24,7 +24,7 @@ if ($slug === '' || !isset($pages[$slug])) {
 
 $title = $pages[$slug];
 $group = ixir_find_product_group($slug, $title);
-$customLanding = in_array($slug, ['linux-hosting', 'windows-hosting', 'wordpress-hosting', 'cloud-drive', 'developer-hosting', 'kurumsal-mail-hosting', 'kurumsal-mail-server', 'linux-reseller-hosting', 'windows-reseller-hosting', 'cloud-server', 'dedicated-server', 'colocation', 'pci-tarama', 'ek-servisler', 'server-servisleri', 'antispam', 'site-pratik', 'ssl-sertifikalari'], true);
+$customLanding = in_array($slug, ['linux-hosting', 'windows-hosting', 'wordpress-hosting', 'cloud-drive', 'developer-hosting', 'kurumsal-mail-hosting', 'kurumsal-mail-server', 'outbound-mail-gateway', 'linux-reseller-hosting', 'windows-reseller-hosting', 'cloud-server', 'dedicated-server', 'colocation', 'pci-tarama', 'ek-servisler', 'server-servisleri', 'antispam', 'site-pratik', 'ssl-sertifikalari'], true);
 if ($group && !empty($group->id) && !$customLanding) {
     $root = function_exists('ixir_web_root') ? ixir_web_root() : '';
     header('Location: ' . $root . '/sepet?gid=' . (int) $group->id, true, 302);
