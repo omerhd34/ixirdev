@@ -31,6 +31,38 @@ function ixir_cart_tax_rate_fraction($vars)
     }
     return $rate > 0 ? $rate : 0.20;
 }
+function ixir_cart_tax_inclusive()
+{
+    try {
+        if (class_exists('\WHMCS\Config\Setting')) {
+            return strtolower(trim((string) \WHMCS\Config\Setting::getValue('TaxType'))) === 'inclusive';
+        }
+    } catch (\Throwable $e) {
+    }
+    return false;
+}
+
+function ixir_cart_inclusive_price($amount, $pid, $cycle, $qty, $currencyId, $rate)
+{
+    $column = strtolower(str_replace([' ', '-', '_'], '', (string) $cycle));
+    if (!ixir_cart_cycle_months($column) || $pid < 1 || $currencyId < 1 || !class_exists('\WHMCS\Database\Capsule')) {
+        return $amount;
+    }
+    try {
+        $list = (float) \WHMCS\Database\Capsule::table('tblpricing')
+            ->where('type', 'product')
+            ->where('relid', $pid)
+            ->where('currency', $currencyId)
+            ->value($column) * max(1, (int) $qty);
+    } catch (\Throwable $e) {
+        return $amount;
+    }
+    return $list > 0 && abs($amount * (1 + $rate) - $list) <= 0.05 ? round($list, 2) : $amount;
+}
+
+add_hook('ClientAreaPageCart', 79, function () {
+    return ['ixirTaxInclusive' => ixir_cart_tax_inclusive()];
+});
 
 function ixir_cart_money_format($amount, $sample = '')
 {
@@ -265,12 +297,42 @@ add_hook('ClientAreaPageCart', 80, function ($vars) {
         }
     }
 
-    $subtotal = round($whmcsSubtotal + $addonDelta, 2);
     $discount = abs(ixir_cart_parse_money($vars['discount'] ?? 0) ?? 0);
-    $taxable = max(0, $subtotal - $discount);
     $rate = ixir_cart_tax_rate_fraction($vars);
-    $tax = round($taxable * $rate, 2);
-    $total = round($taxable + $tax, 2);
+    $whmcsTotal = ixir_cart_parse_money($vars['total'] ?? '');
+    if (ixir_cart_tax_inclusive() && $whmcsTotal !== null) {
+        $total = max(0, round($whmcsTotal + $addonDelta, 2));
+        $tax = round($total - $total / (1 + $rate), 2);
+        $subtotal = round($total - $tax + $discount, 2);
+        foreach ($products as $num => $product) {
+            if (!is_array($product) || !isset($product['pricing']['totalTodayExcludingTaxSetup'])) {
+                continue;
+            }
+            $info = is_array($product['productinfo'] ?? null) ? $product['productinfo'] : [];
+            $shown = ixir_cart_parse_money($product['pricing']['totalTodayExcludingTaxSetup']);
+            if ($shown === null) {
+                continue;
+            }
+            $gross = ixir_cart_inclusive_price(
+                $shown,
+                (int) ($product['pid'] ?? $info['pid'] ?? 0),
+                (string) ($product['billingcycle'] ?? ''),
+                (int) ($product['qty'] ?? 1),
+                $currencyId,
+                $rate
+            );
+            if (abs($gross - $shown) > 0.009) {
+                $products[$num]['pricing']['totalTodayExcludingTaxSetup'] = ixir_cart_money_format($gross, $sample);
+                $products[$num]['ixirPlainPrice'] = ixir_cart_money_format($gross, $sample);
+                $changedProducts = true;
+            }
+        }
+    } else {
+        $subtotal = round($whmcsSubtotal + $addonDelta, 2);
+        $taxable = max(0, $subtotal - $discount);
+        $tax = round($taxable * $rate, 2);
+        $total = round($taxable + $tax, 2);
+    }
 
     $out = [
         'subtotal' => ixir_cart_money_format($subtotal, $sample),

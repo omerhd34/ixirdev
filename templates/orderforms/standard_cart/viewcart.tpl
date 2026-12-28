@@ -11,7 +11,7 @@
  {include file="orderforms/standard_cart/common.tpl"}
  <script type="text/javascript" src="{$BASE_PATH_JS}/StatesDropdown.js"></script>
 
- <div id="order-standard_cart">
+ <div id="order-standard_cart"{if !empty($ixirTaxInclusive)} data-ixir-tax-inclusive="1"{/if}>
 
   <div class="row">
    <div class="cart-sidebar">
