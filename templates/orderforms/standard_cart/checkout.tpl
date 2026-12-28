@@ -14,15 +14,17 @@
 
 <div id="order-standard_cart" class="ixir-checkout">
 
- {if $errormessage}
+ {if $errormessage|strip_tags|trim}
   <div class="alert alert-danger checkout-error-feedback ixir-checkout-alert" role="alert">
    <p>{$LANG.orderForm.correctErrors}:</p>
    <ul>{$errormessage}</ul>
   </div>
  {/if}
 
- <form method="post" action="{$smarty.server.PHP_SELF}?a=checkout" name="orderfrm" id="frmCheckout" class="ixir-checkout-form">
+ <form method="post" action="{$WEB_ROOT}/cart.php?a=checkout" name="orderfrm" id="frmCheckout" class="ixir-checkout-form">
   <input type="hidden" name="checkout" value="true" />
+  <input type="hidden" name="submit" value="true" />
+  {if $csrfToken}<input type="hidden" name="token" value="{$csrfToken}" />{elseif $token}<input type="hidden" name="token" value="{$token}" />{/if}
   <input type="hidden" name="custtype" id="inputCustType" value="{if $loggedin}existing{else}{$custtype}{/if}" />
 
   <div class="ixir-checkout-layout">
@@ -99,7 +101,7 @@
      {/if}
 
      {if !$inExpressCheckout}
-      {assign var=ixirPayGateways value=$ixirCheckoutGateways|default:$gateways|default:[]}
+      {if $ixirCheckoutGateways}{assign var=ixirPayGateways value=$ixirCheckoutGateways}{elseif $gateways}{assign var=ixirPayGateways value=$gateways}{else}{assign var=ixirPayGateways value=[]}{/if}
       {assign var=ixirPayIsCc value=false}
       {if $selectedgatewaytype eq 'CC'}{assign var=ixirPayIsCc value=true}{/if}
 
@@ -141,9 +143,16 @@
            <span class="ixir-checkout-tab-text">{$ixirTabLabel}</span>
           </label>
          {foreachelse}
-          <div class="ixir-checkout-tab is-active" style="cursor:default;grid-column:1/-1">
-           <span class="ixir-checkout-tab-text">Aktif ödeme yöntemi bulunamadı. Lütfen sayfayı yenileyin.</span>
-          </div>
+          <label class="ixir-checkout-tab is-active is-bank" data-gateway="banktransfer" data-payment-type="Invoicing" data-ixir-kind="bank">
+           <input type="radio" name="paymentmethod" value="banktransfer" data-payment-type="Invoicing" data-ixir-kind="bank" class="payment-methods no-icheck" checked />
+           <span class="ixir-checkout-tab-icon" aria-hidden="true"><i class="fas fa-university"></i></span>
+           <span class="ixir-checkout-tab-text">Banka Havalesi / EFT</span>
+          </label>
+          <label class="ixir-checkout-tab is-cc" data-gateway="garantibank" data-payment-type="CreditCard" data-ixir-kind="cc">
+           <input type="radio" name="paymentmethod" value="garantibank" data-payment-type="CreditCard" data-ixir-kind="cc" class="payment-methods no-icheck is-credit-card" />
+           <span class="ixir-checkout-tab-icon" aria-hidden="true"><i class="fas fa-credit-card"></i></span>
+           <span class="ixir-checkout-tab-text">Kredi Kartı</span>
+          </label>
          {/foreach}
         </div>
        </div>
@@ -493,6 +502,18 @@
     return 'bank';
   }
 
+  function setCcFieldsEnabled(enabled) {
+    var root = document.getElementById('ixirCcPanel');
+    if (!root) return;
+    root.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (enabled) {
+        el.removeAttribute('disabled');
+      } else {
+        el.setAttribute('disabled', 'disabled');
+      }
+    });
+  }
+
   function syncPanels() {
     var gateways = document.getElementById('paymentGatewaysContainer');
     if (gateways) {
@@ -528,14 +549,32 @@
       cc.style.display = showBank ? 'none' : '';
     }
     if (fields) {
-      fields.classList.remove('w-hidden');
+      if (showBank) {
+        fields.classList.add('w-hidden');
+      } else {
+        fields.classList.remove('w-hidden');
+      }
     }
+    setCcFieldsEnabled(!showBank);
     if (pay) {
       pay.classList.toggle('is-bank', showBank);
       pay.classList.toggle('is-cc', !showBank);
       pay.classList.toggle('is-remote-cc', !showBank);
     }
   }
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.id !== 'frmCheckout') return;
+    var input = selectedGateway();
+    if (!input) {
+      input = document.querySelector('#paymentGatewaysContainer input.payment-methods');
+      if (input) input.checked = true;
+    }
+    if (gatewayKind(input) !== 'cc') {
+      setCcFieldsEnabled(false);
+    }
+  }, true);
 
   document.addEventListener('change', function (e) {
     if (e.target && e.target.matches('#paymentGatewaysContainer input.payment-methods')) {
