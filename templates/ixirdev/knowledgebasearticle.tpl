@@ -1,62 +1,67 @@
-<div class="kb-article-title">
-    <a href="#" class="btn btn-link btn-print" onclick="window.print();return false"><i class="fas fa-print"></i></a>
-    <h2>{$kbarticle.title}</h2>
-</div>
+<div class="ixp" id="bilgi-bankasi">
+ {if $loggedin}
+  {include file="$template/components/clientarea/shell.tpl" ixirPanelTab="knowledge"}
+ {else}
+  <div class="ixp-sheet ixp-tk-guest">
+  <div class="ixp-wrap">
+ {/if}
 
-{if $kbarticle.voted}
-    {include file="$template/includes/alert.tpl" type="success alert-bordered-left" msg="{lang key="knowledgebaseArticleRatingThanks"}" textcenter=true}
-{/if}
+ <div class="ixp-main">
+  {include file="$template/components/knowledge/search.tpl"}
 
-<div class="kb-article-content">
-    {$kbarticle.text}
-</div>
+  <div class="ixp-kb-layout">
+   {include file="$template/components/knowledge/sidebar.tpl"}
 
-{if $kbarticle.editLink}
-    <a href="{$kbarticle.editLink}" class="btn btn-default btn-sm pull-right">
-        <i class="fas fa-pencil-alt fa-fw"></i>
-        {$LANG.edit}
-    </a>
-{/if}
+   <div class="ixp-kb-body">
+    {assign var="ixirKbId" value=$kbarticle.id}
+    <article class="ixp-card ixp-ann-view ixp-kb-article">
+     <div class="ixp-kb-article-head">
+      <div>
+       {if $ixirKbCurrent}
+        <a class="ixp-kb-crumb" href="{routePath('knowledgebase-category-view', $ixirKbCurrent.id, $ixirKbCurrent.urlfriendlyname)}"><i class="far fa-folder-open" aria-hidden="true"></i> {$ixirKbCurrent.name|escape:'html':'UTF-8':false}</a>
+       {/if}
+       <h1>{$kbarticle.title}</h1>
+      </div>
+      <button type="button" class="ixp-btn ixp-btn--ghost ixp-kb-print" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Yazdır</button>
+     </div>
+     <div class="ixp-kb-meta">
+      {if isset($ixirKbViews.$ixirKbId)}
+       <span><i class="fas fa-eye" aria-hidden="true"></i> {$ixirKbViews.$ixirKbId} görüntülenme</span>
+      {/if}
+      <span><i class="fas fa-thumbs-up" aria-hidden="true"></i> {$kbarticle.useful} kişi faydalı buldu</span>
+      {if $kbarticle.tags}
+       <span><i class="fas fa-tag" aria-hidden="true"></i> {$kbarticle.tags}</span>
+      {/if}
+      {if $kbarticle.editLink}
+       <a class="ixp-kb-edit" href="{$kbarticle.editLink}"><i class="fas fa-pencil-alt" aria-hidden="true"></i> {$LANG.edit}</a>
+      {/if}
+     </div>
 
-<ul class="kb-article-details">
-    {if $kbarticle.tags }
-        <li><i class="fas fa-tag"></i> {$kbarticle.tags}</li>
+     <div class="ixp-ann-text">{$kbarticle.text}</div>
+
+     <form class="ixp-kb-rate" method="post" action="{routePath('knowledgebase-article-view', $kbarticle.id, $kbarticle.urlfriendlytitle|regex_replace:'/^[.]+/':'')}">
+      <input type="hidden" name="useful" value="vote">
+      {if $kbarticle.voted}
+       <p role="status"><i class="fas fa-check-circle" aria-hidden="true"></i> Oyunuz için teşekkür ederiz.</p>
+      {else}
+       <p>{$LANG.knowledgebasehelpful}</p>
+       <div>
+        <button type="submit" name="vote" value="yes" class="ixp-btn ixp-btn--soft-green"><i class="fas fa-thumbs-up" aria-hidden="true"></i> {$LANG.knowledgebaseyes}</button>
+        <button type="submit" name="vote" value="no" class="ixp-btn ixp-btn--ghost"><i class="fas fa-thumbs-down" aria-hidden="true"></i> {$LANG.knowledgebaseno}</button>
+       </div>
+      {/if}
+     </form>
+    </article>
+
+    {if $kbarticles}
+     <section class="ixp-kb-related">
+      <h2 class="ixp-kb-heading">İlgili Makaleler</h2>
+      {include file="$template/components/knowledge/articles.tpl" ixirKbList=$kbarticles ixirKbExcerpt=false}
+     </section>
     {/if}
-    <li><i class="fas fa-star"></i> {$kbarticle.useful} {$LANG.knowledgebaseratingtext}</li>
-</ul>
-<div class="clearfix"></div>
-
-<div class="kb-rate-article hidden-print">
-    <form action="{routePath('knowledgebase-article-view', {$kbarticle.id}, {$kbarticle.urlfriendlytitle})}" method="post">
-        <input type="hidden" name="useful" value="vote">
-        {if $kbarticle.voted}{$LANG.knowledgebaserating}{else}{$LANG.knowledgebasehelpful}{/if}
-        {if $kbarticle.voted}
-            {$kbarticle.useful} {$LANG.knowledgebaseratingtext} ({$kbarticle.votes} {$LANG.knowledgebasevotes})
-        {else}
-            <button type="submit" name="vote" value="yes" class="btn btn-lg btn-link"><i class="far fa-thumbs-up"></i> {$LANG.knowledgebaseyes}</button>
-            <button type="submit" name="vote" value="no" class="btn btn-lg btn-link"><i class="far fa-thumbs-down"></i> {$LANG.knowledgebaseno}</button>
-        {/if}
-    </form>
+   </div>
+  </div>
+ </div>
+ </div>
+ </div>
 </div>
-
-{if $kbarticles}
-    <div class="kb-also-read">
-        <h3>{$LANG.knowledgebaserelated}</h3>
-        <div class="kbarticles">
-            {foreach key=num item=kbarticle from=$kbarticles}
-                <div>
-                    <a href="{routePath('knowledgebase-article-view', {$kbarticle.id}, {$kbarticle.urlfriendlytitle})}">
-                        <i class="glyphicon glyphicon-file"></i> {$kbarticle.title}
-                    </a>
-                    {if $kbarticle.editLink}
-                        <a href="{$kbarticle.editLink}" class="admin-inline-edit">
-                            <i class="fas fa-pencil-alt fa-fw"></i>
-                            {$LANG.edit}
-                        </a>
-                    {/if}
-                    <p>{$kbarticle.article|truncate:100:"..."}</p>
-                </div>
-            {/foreach}
-        </div>
-    </div>
-{/if}

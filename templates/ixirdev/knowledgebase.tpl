@@ -1,56 +1,29 @@
-<form role="form" method="post" action="{routePath('knowledgebase-search')}">
-    <div class="input-group input-group-lg kb-search">
-        <input type="text" id="inputKnowledgebaseSearch" name="search" class="form-control" placeholder="{$LANG.clientHomeSearchKb}" />
-        <span class="input-group-btn">
-            <input type="submit" id="btnKnowledgebaseSearch" class="btn btn-primary btn-input-padded-responsive" value="{$LANG.search}" />
-        </span>
-    </div>
-</form>
+<div class="ixp" id="bilgi-bankasi">
+ {if $loggedin}
+  {include file="$template/components/clientarea/shell.tpl" ixirPanelTab="knowledge"}
+ {else}
+  <div class="ixp-sheet ixp-tk-guest">
+  <div class="ixp-wrap">
+ {/if}
 
-<h2>{$LANG.knowledgebasecategories}</h2>
+ <div class="ixp-main">
+  {include file="$template/components/knowledge/search.tpl"}
 
-{if $kbcats}
-    <div class="row kbcategories">
-        {foreach from=$kbcats name=kbcats item=kbcat}
-            <div class="col-sm-4">
-                <a href="{routePath('knowledgebase-category-view', {$kbcat.id}, {$kbcat.urlfriendlyname})}">
-                    <i class="far fa-folder-open"></i>
-                    {$kbcat.name} ({$kbcat.numarticles})
-                </a>
-                {if $kbcat.editLink}
-                    <a href="{$kbcat.editLink}" class="admin-inline-edit">
-                        <i class="fas fa-pencil-alt fa-fw"></i>
-                        {$LANG.edit}
-                    </a>
-                {/if}
-                <p>{$kbcat.description}</p>
-            </div>
-            {if $smarty.foreach.kbcats.iteration mod 3 == 0}
-                </div><div class="row kbcategories">
-            {/if}
-        {/foreach}
-    </div>
-{else}
-    {include file="$template/includes/alert.tpl" type="info" msg=$LANG.knowledgebasenoarticles textcenter=true}
-{/if}
+  <div class="ixp-kb-layout">
+   {include file="$template/components/knowledge/sidebar.tpl"}
 
-{if $kbmostviews}
-
-    <h2>{$LANG.knowledgebasepopular}</h2>
-
-    <div class="kbarticles">
-        {foreach from=$kbmostviews item=kbarticle}
-            <a href="{routePath('knowledgebase-article-view', {$kbarticle.id}, {$kbarticle.urlfriendlytitle})}">
-                <span class="glyphicon glyphicon-file"></span>&nbsp;{$kbarticle.title}
-            </a>
-            {if $kbarticle.editLink}
-                <a href="{$kbarticle.editLink}" class="admin-inline-edit">
-                    <i class="fas fa-pencil-alt fa-fw"></i>
-                    {$LANG.edit}
-                </a>
-            {/if}
-            <p>{$kbarticle.article|truncate:100:"..."}</p>
-        {/foreach}
-    </div>
-
-{/if}
+   <div class="ixp-kb-body">
+    <h2 class="ixp-kb-heading">{if $ixirKbAll.active}Tüm Makaleler{else}En Çok Görüntülenen Makaleler{/if}</h2>
+    {if $ixirKbAll.active && $ixirKbAllList}
+     {include file="$template/components/knowledge/articles.tpl" ixirKbList=$ixirKbAllList ixirKbExcerpt=true}
+    {elseif $kbmostviews && !$ixirKbAll.active}
+     {include file="$template/components/knowledge/articles.tpl" ixirKbList=$kbmostviews ixirKbExcerpt=true}
+    {else}
+     <div class="ixp-card"><p class="ixp-empty">{$LANG.knowledgebasenoarticles}</p></div>
+    {/if}
+   </div>
+  </div>
+ </div>
+ </div>
+ </div>
+</div>
