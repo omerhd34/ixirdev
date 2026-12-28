@@ -9,6 +9,8 @@
  --ixir-inv-soft: #f4f7fb;
  --ixir-inv-danger: #dc2626;
  --ixir-inv-success: #16a34a;
+ --ixir-inv-brand: #0a78bd;
+ --ixir-inv-gutter: 14mm;
 }
 
 body.ixir-invoice-page {
@@ -19,15 +21,15 @@ body.ixir-invoice-page {
    900px 320px at 10% -10%,
    rgba(36, 86, 201, 0.08),
    transparent 60%
-  ),
-  var(--ixir-inv-soft);
+  )
+  no-repeat var(--ixir-inv-soft);
  color: var(--ixir-inv-ink);
  font-family: "Roboto", "Segoe UI", sans-serif;
 }
 
 .ixir-invoice-shell {
  width: 100%;
- max-width: 980px;
+ max-width: 210mm;
  margin: 0 auto;
 }
 
@@ -45,33 +47,14 @@ body.ixir-invoice-page {
  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
-.ixir-invoice-topbar-left {
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- gap: 10px 12px;
-}
-
-.ixir-invoice-number-label {
- color: var(--ixir-inv-muted);
- font-size: 13px;
- font-weight: 600;
-}
-
-.ixir-invoice-number {
- font-family: "Space Grotesk", "Roboto", sans-serif;
- font-size: 22px;
- font-weight: 700;
- letter-spacing: -0.02em;
-}
-
 .ixir-invoice-status {
  display: inline-flex;
  align-items: center;
- padding: 5px 10px;
- border-radius: 999px;
- font-size: 11px;
- font-weight: 800;
+ margin-top: 14px;
+ padding: 6px 12px;
+ border-radius: 6px;
+ font-size: 12px;
+ font-weight: 700;
  letter-spacing: 0.06em;
  text-transform: uppercase;
 }
@@ -330,83 +313,105 @@ body.ixir-invoice-page {
 }
 
 .ixir-invoice-doc {
- padding: 22px 22px 18px;
- border: 1px solid var(--ixir-inv-line);
- border-radius: 16px;
+ display: flex;
+ flex-direction: column;
+ width: 100%;
+ min-height: 297mm;
+ padding: 0 0 14mm;
+ border-top: 3mm solid var(--ixir-inv-brand);
  background: #fff;
- box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+ box-shadow: 0 10px 36px rgba(15, 23, 42, 0.12);
+ -webkit-print-color-adjust: exact;
+ print-color-adjust: exact;
 }
 
 .ixir-invoice-doc-head {
- display: flex;
- flex-wrap: wrap;
- gap: 18px;
- justify-content: space-between;
- margin-bottom: 18px;
- padding-bottom: 16px;
- border-bottom: 1px solid var(--ixir-inv-line);
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 54%;
+ align-items: start;
+ margin: 14mm 0 12mm;
+}
+
+.ixir-invoice-brand {
+ padding: 2mm 6mm 0 var(--ixir-inv-gutter);
 }
 
 .ixir-invoice-logo {
  display: block;
- max-height: 42px;
- width: auto;
- margin-bottom: 10px;
-}
-
-.ixir-invoice-brand-name {
- display: block;
- margin-bottom: 8px;
- font-family: "Space Grotesk", "Roboto", sans-serif;
- font-size: 24px;
- font-weight: 700;
+ width: 189px;
+ max-width: 100%;
+ height: auto;
+ margin-bottom: 14px;
 }
 
 .ixir-invoice-seller {
  display: grid;
- gap: 2px;
- color: var(--ixir-inv-muted);
+ gap: 3px;
  font-size: 13px;
+ line-height: 1.4;
 }
 
 .ixir-invoice-seller strong {
- color: var(--ixir-inv-ink);
- font-size: 14px;
-}
-
-.ixir-invoice-doc-meta {
- text-align: right;
+ font-weight: 700;
 }
 
 .ixir-invoice-doc-title {
- margin-bottom: 10px;
- font-family: "Space Grotesk", "Roboto", sans-serif;
- font-size: 20px;
- font-weight: 700;
- letter-spacing: -0.02em;
+ margin: 0;
+ padding: 16px var(--ixir-inv-gutter) 16px 7mm;
+ background: var(--ixir-inv-brand);
+ color: #fff;
+ font-family: inherit;
+ font-size: 27px;
+ font-weight: 400;
+ line-height: 1.2;
+ letter-spacing: 0.04em;
+ overflow-wrap: anywhere;
 }
 
 .ixir-invoice-dates {
  display: grid;
- gap: 6px;
- justify-items: end;
+ gap: 8px;
+ padding: 13px var(--ixir-inv-gutter) 13px 7mm;
+ background: #f3f5f8;
  font-size: 13px;
 }
 
-.ixir-invoice-dates span {
- display: block;
- color: var(--ixir-inv-muted);
- font-size: 11px;
- font-weight: 600;
- text-transform: uppercase;
- letter-spacing: 0.04em;
+.ixir-invoice-dates > div {
+ display: flex;
+ justify-content: space-between;
+ gap: 12px;
 }
 
-.ixir-invoice-grid {
- display: grid;
- grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.8fr);
- gap: 22px;
- align-items: start;
+.ixir-invoice-dates span {
+ font-weight: 700;
+}
+
+.ixir-invoice-dates i {
+ width: 18px;
+ color: var(--ixir-inv-brand);
+}
+
+.ixir-invoice-dates strong {
+ font-weight: 400;
+ font-variant-numeric: tabular-nums;
+}
+
+.ixir-invoice-barcode {
+ display: flex;
+ justify-content: flex-end;
+ padding: 12px var(--ixir-inv-gutter) 0 7mm;
+}
+
+.ixir-invoice-barcode svg {
+ max-width: 100%;
+}
+
+.ixir-invoice-notes {
+ margin: 0 var(--ixir-inv-gutter) 8mm;
+ padding: 12px 14px;
+ background: #f3f5f8;
+ font-size: 13px;
+ line-height: 1.5;
 }
 
 .ixir-invoice-lines table,
@@ -420,52 +425,58 @@ body.ixir-invoice-page {
 .ixir-invoice-lines td,
 .ixir-invoice-transactions th,
 .ixir-invoice-transactions td {
- padding: 11px 8px;
- border-bottom: 1px solid #eef2f7;
+ padding: 12px 10px;
  text-align: left;
  vertical-align: top;
  font-size: 13px;
+ line-height: 1.45;
 }
 
-.ixir-invoice-lines thead th,
-.ixir-invoice-transactions thead th {
- color: var(--ixir-inv-muted);
- font-size: 11px;
+.ixir-invoice-doc :is(th, td):first-child {
+ padding-left: var(--ixir-inv-gutter);
+}
+
+.ixir-invoice-doc :is(th, td):last-child {
+ padding-right: var(--ixir-inv-gutter);
+}
+
+.ixir-invoice-doc thead th,
+.ixir-invoice-billto h2 {
+ color: var(--ixir-inv-ink);
+ font-family: inherit;
+ font-size: 13px;
  font-weight: 700;
- letter-spacing: 0.05em;
+ letter-spacing: 0.07em;
  text-transform: uppercase;
- border-bottom-color: #dbe3ee;
 }
 
-.ixir-invoice-lines .is-amount,
-.ixir-invoice-transactions .is-amount {
+.ixir-invoice-lines tbody tr:nth-child(odd) td {
+ background: #f3f5f8;
+}
+
+.ixir-invoice-doc .is-amount {
  text-align: right;
  white-space: nowrap;
  font-variant-numeric: tabular-nums;
- font-weight: 650;
 }
 
-.ixir-invoice-tax-note {
- margin: 8px 0 0;
- color: var(--ixir-inv-muted);
- font-size: 12px;
+.ixir-invoice-lines td {
+ overflow-wrap: anywhere;
+}
+
+.ixir-invoice-summary {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 42%;
+ align-items: start;
+ margin-top: 12mm;
 }
 
 .ixir-invoice-billto {
- margin-bottom: 16px;
- padding: 14px;
- border-radius: 12px;
- background: #f8fafc;
- border: 1px solid #e8eef7;
+ padding: 10px 8mm 0 var(--ixir-inv-gutter);
 }
 
-.ixir-invoice-billto h3 {
+.ixir-invoice-billto h2 {
  margin: 0 0 8px;
- font-size: 12px;
- font-weight: 700;
- letter-spacing: 0.05em;
- text-transform: uppercase;
- color: var(--ixir-inv-muted);
 }
 
 .ixir-invoice-billto address {
@@ -473,43 +484,53 @@ body.ixir-invoice-page {
  font-style: normal;
  font-size: 13px;
  line-height: 1.5;
+ overflow-wrap: anywhere;
 }
 
 .ixir-invoice-totals {
- display: grid;
- gap: 8px;
- padding: 14px;
- border-radius: 12px;
- background: #fff;
- border: 1px solid var(--ixir-inv-line);
+ background: #f3f5f8;
 }
 
 .ixir-invoice-totals > div {
  display: flex;
  justify-content: space-between;
  gap: 12px;
+ padding: 8px var(--ixir-inv-gutter) 8px 5mm;
  font-size: 13px;
- color: var(--ixir-inv-muted);
+ font-weight: 700;
 }
 
 .ixir-invoice-totals strong {
- color: var(--ixir-inv-ink);
  font-variant-numeric: tabular-nums;
+ white-space: nowrap;
 }
 
 .ixir-invoice-totals .is-grand {
  margin-top: 4px;
- padding-top: 10px;
- border-top: 1px solid var(--ixir-inv-line);
- color: var(--ixir-inv-ink);
- font-size: 15px;
+ padding-top: 13px;
+ padding-bottom: 13px;
+ background: var(--ixir-inv-brand);
+ color: #fff;
+ font-size: 18px;
+ font-weight: 400;
+}
+
+.ixir-invoice-totals .is-grand strong {
  font-weight: 700;
 }
 
+.ixir-invoice-tax-note {
+ margin: 0;
+ padding: 9px var(--ixir-inv-gutter) 9px 5mm;
+ font-size: 12px;
+}
+
 .ixir-invoice-transactions {
- margin-top: 22px;
- padding-top: 8px;
- border-top: 1px solid var(--ixir-inv-line);
+ margin-top: 14mm;
+}
+
+.ixir-invoice-transactions tbody td {
+ border-top: 1px solid #e6eaf0;
 }
 
 .ixir-invoice-transactions .is-empty {
@@ -517,15 +538,21 @@ body.ixir-invoice-page {
  color: var(--ixir-inv-muted);
 }
 
-.ixir-invoice-transactions .is-balance-label {
- text-align: right;
+.ixir-invoice-balance {
+ display: flex;
+ justify-content: space-between;
+ gap: 12px;
+ width: 42%;
+ margin: 10px 0 0 auto;
+ padding: 10px var(--ixir-inv-gutter) 10px 5mm;
+ background: var(--ixir-inv-brand);
+ color: #fff;
+ font-size: 14px;
  font-weight: 700;
 }
 
-.ixir-invoice-transactions .is-balance {
- font-size: 15px;
- font-weight: 800;
- color: var(--ixir-inv-ink);
+.ixir-invoice-balance strong {
+ white-space: nowrap;
 }
 
 .ixir-invoice-back {
@@ -579,17 +606,61 @@ body.ixir-invoice-page {
  text-decoration: none !important;
 }
 
-@media (max-width: 820px) {
- .ixir-invoice-grid {
+@media screen and (max-width: 820px) {
+ .ixir-invoice-doc {
+  min-height: 0;
+  padding-bottom: 24px;
+ }
+}
+
+@media screen and (max-width: 640px) {
+ :root {
+  --ixir-inv-gutter: 18px;
+ }
+
+ body.ixir-invoice-page {
+  padding: 16px 10px 32px;
+ }
+
+ .ixir-invoice-doc-head,
+ .ixir-invoice-summary {
   grid-template-columns: 1fr;
+  gap: 24px;
+  margin: 24px 0;
  }
 
- .ixir-invoice-doc-meta {
-  text-align: left;
+ .ixir-invoice-doc-title,
+ .ixir-invoice-dates,
+ .ixir-invoice-barcode,
+ .ixir-invoice-totals > div,
+ .ixir-invoice-tax-note,
+ .ixir-invoice-balance {
+  padding-left: var(--ixir-inv-gutter);
  }
 
- .ixir-invoice-dates {
-  justify-items: start;
+ .ixir-invoice-doc-title {
+  font-size: 22px;
+ }
+
+ .ixir-invoice-billto {
+  padding-top: 0;
+ }
+
+ .ixir-invoice-transactions {
+  overflow-x: auto;
+  margin-top: 0;
+ }
+
+ .ixir-invoice-transactions th,
+ .ixir-invoice-transactions td {
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 12px;
+  letter-spacing: 0;
+ }
+
+ .ixir-invoice-balance {
+  width: 100%;
  }
 
  .ixir-invoice-iban {
@@ -598,10 +669,20 @@ body.ixir-invoice-page {
  }
 }
 
+@page ixir-invoice {
+ size: A4 portrait;
+ margin: 12mm 0;
+}
+
+@page ixir-invoice:first {
+ margin-top: 0;
+}
+
 @media print {
  body.ixir-invoice-page {
-  background: #fff;
+  page: ixir-invoice;
   padding: 0;
+  background: #fff;
  }
 
  .ixir-invoice-shell {
@@ -609,11 +690,57 @@ body.ixir-invoice-page {
  }
 
  .ixir-invoice-doc {
+  display: block;
+  min-height: 0;
+  padding-bottom: 0;
   box-shadow: none;
-  border: 0;
-  padding: 0;
  }
 
+ .ixir-invoice-doc-title,
+ .ixir-invoice-totals .is-grand,
+ .ixir-invoice-balance {
+  background: var(--ixir-inv-brand) !important;
+ }
+
+ .ixir-invoice-doc-title,
+ .ixir-invoice-totals .is-grand *,
+ .ixir-invoice-balance * {
+  color: #fff !important;
+ }
+
+ .ixir-invoice-dates,
+ .ixir-invoice-notes,
+ .ixir-invoice-totals,
+ .ixir-invoice-lines tbody tr:nth-child(odd) td {
+  background: #f3f5f8 !important;
+ }
+
+ .ixir-invoice-dates i {
+  color: var(--ixir-inv-brand) !important;
+ }
+
+ .ixir-invoice-status {
+  border: 1px solid currentColor;
+ }
+
+ .ixir-invoice-status.is-unpaid,
+ .ixir-invoice-status.is-draft {
+  color: var(--ixir-inv-danger) !important;
+ }
+
+ .ixir-invoice-status.is-paid,
+ .ixir-invoice-status.is-paymentpending {
+  color: var(--ixir-inv-success) !important;
+ }
+
+ .ixir-invoice-doc tr,
+ .ixir-invoice-summary,
+ .ixir-invoice-balance {
+  break-inside: avoid;
+ }
+
+ .ixir-invoice-alert,
+ .ixir-invoice-credit,
  .hidden-print {
   display: none !important;
  }

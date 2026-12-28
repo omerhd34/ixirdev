@@ -5,9 +5,10 @@
  <meta http-equiv="X-UA-Compatible" content="IE=edge">
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <title>{$companyname} - {$pagetitle}</title>
+ <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
  <link href="{assetPath file='all.min.css'}?v={$versionHash}" rel="stylesheet">
  <link href="{$WEB_ROOT}/assets/css/fontawesome-all.min.css" rel="stylesheet">
- <link href="{assetPath file='invoice.css'}?v={$versionHash}-ixir2" rel="stylesheet">
+ <link href="{assetPath file='invoice.css'}?v={$versionHash}-ixir4" rel="stylesheet">
  <script>var whmcsBaseUrl = "{$WEB_ROOT}";</script>
  <script src="{assetPath file='scripts.min.js'}?v={$versionHash}"></script>
 </head>
@@ -21,24 +22,9 @@
 {else}
 
  <div class="ixir-invoice-shell">
-  <header class="ixir-invoice-topbar">
-   <div class="ixir-invoice-topbar-left">
-    <span class="ixir-invoice-number-label">Fatura No</span>
-    <strong class="ixir-invoice-number">{$invoiceid}</strong>
-    <span class="ixir-invoice-status is-{$status|lower|replace:' ':''}">
-     {if $status eq "Draft"}{$LANG.invoicesdraft}
-     {elseif $status eq "Unpaid"}ÖDENMEDİ
-     {elseif $status eq "Paid"}ÖDENDİ
-     {elseif $status eq "Refunded"}{$LANG.invoicesrefunded}
-     {elseif $status eq "Cancelled"}{$LANG.invoicescancelled}
-     {elseif $status eq "Collections"}{$LANG.invoicescollections}
-     {elseif $status eq "Payment Pending"}{$LANG.invoicesPaymentPending}
-     {else}{$status}
-     {/if}
-    </span>
-   </div>
-   <div class="ixir-invoice-topbar-actions hidden-print">
-    <a href="{$WEB_ROOT}/submitticket.php" class="ixir-invoice-link">Yardım?</a>
+  <header class="ixir-invoice-topbar hidden-print">
+   <a href="{$WEB_ROOT}/musteri-paneli/faturalar" class="ixir-invoice-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Faturalarım</a>
+   <div class="ixir-invoice-topbar-actions">
     <a href="dl.php?type=i&amp;id={$invoiceid}" class="ixir-invoice-btn is-ghost"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a>
     <a href="javascript:window.print()" class="ixir-invoice-btn is-ghost"><i class="fas fa-print" aria-hidden="true"></i> Yazdır</a>
    </div>
@@ -130,25 +116,33 @@
    </section>
   {/if}
 
-  <section class="ixir-invoice-doc">
+  {assign var="ixirInvTaxed" value=false}
+  <section class="ixir-invoice-doc" aria-label="Fatura {$invoiceid}">
    <div class="ixir-invoice-doc-head">
     <div class="ixir-invoice-brand">
-     {if $logo}
-      <img src="{$logo}" alt="{$companyname}" class="ixir-invoice-logo">
-     {else}
-      <strong class="ixir-invoice-brand-name">{$companyname}</strong>
-     {/if}
+     <img src="{$WEB_ROOT}/templates/{$template}/img/logo-color.webp" alt="ixirhost" class="ixir-invoice-logo" width="189" height="44">
      <div class="ixir-invoice-seller">
       <strong>Eurota Internet Services Ltd.</strong>
       <span>Salih Kanat Sk. N:12/2 Girne/KKTC</span>
      </div>
+     <span class="ixir-invoice-status is-{$status|lower|replace:' ':''}">
+     {if $status eq "Draft"}{$LANG.invoicesdraft}
+     {elseif $status eq "Unpaid"}ÖDENMEDİ
+     {elseif $status eq "Paid"}ÖDENDİ
+     {elseif $status eq "Refunded"}{$LANG.invoicesrefunded}
+     {elseif $status eq "Cancelled"}{$LANG.invoicescancelled}
+     {elseif $status eq "Collections"}{$LANG.invoicescollections}
+     {elseif $status eq "Payment Pending"}{$LANG.invoicesPaymentPending}
+     {else}{$status}
+     {/if}
+    </span>
     </div>
     <div class="ixir-invoice-doc-meta">
-     <div class="ixir-invoice-doc-title">FATURA NO {$invoiceid}</div>
+     <h1 class="ixir-invoice-doc-title">FATURA NO {$invoiceid}</h1>
      <div class="ixir-invoice-dates">
-      <div><span>Fatura Tarihi</span><strong>{$date}</strong></div>
-      <div><span>Son Ödeme Tarihi</span><strong>{$datedue}</strong></div>
+      <div><span><i class="far fa-calendar-alt" aria-hidden="true"></i> Fatura Tarihi</span><strong>{$date}</strong></div>
      </div>
+     <div class="ixir-invoice-barcode" data-code="{$invoiceid}" aria-hidden="true"></div>
     </div>
    </div>
 
@@ -156,32 +150,29 @@
     <div class="ixir-invoice-notes">{$notes}</div>
    {/if}
 
-   <div class="ixir-invoice-grid">
-    <div class="ixir-invoice-lines">
-     <table>
-      <thead>
+   <div class="ixir-invoice-lines">
+    <table>
+     <thead>
+      <tr>
+       <th>Açıklama</th>
+       <th class="is-amount">Tutar</th>
+      </tr>
+     </thead>
+     <tbody>
+      {foreach from=$invoiceitems item=item}
+       {if $item.taxed eq "true"}{assign var="ixirInvTaxed" value=true}{/if}
        <tr>
-        <th>Açıklama</th>
-        <th class="is-amount">Tutar</th>
+        <td>{$item.description}{if $item.taxed eq "true"} *{/if}</td>
+        <td class="is-amount">{$item.amount}</td>
        </tr>
-      </thead>
-      <tbody>
-       {foreach from=$invoiceitems item=item}
-        <tr>
-         <td>{$item.description}{if $item.taxed eq "true"} *{/if}</td>
-         <td class="is-amount">{$item.amount}</td>
-        </tr>
-       {/foreach}
-      </tbody>
-     </table>
-     {if $taxrate}
-      <p class="ixir-invoice-tax-note">* {$LANG.invoicestaxindicator}</p>
-     {/if}
-    </div>
+      {/foreach}
+     </tbody>
+    </table>
+   </div>
 
-    <aside class="ixir-invoice-aside">
-     <div class="ixir-invoice-billto">
-      <h3>Fatura Sahibi</h3>
+   <div class="ixir-invoice-summary">
+    <div class="ixir-invoice-billto">
+     <h2>Fatura Sahibi</h2>
       <address>
        {if $clientsdetails.companyname}<strong>{$clientsdetails.companyname}</strong><br>{/if}
        {$clientsdetails.firstname} {$clientsdetails.lastname}<br>
@@ -190,20 +181,21 @@
        {$clientsdetails.country}
        {if $clientsdetails.tax_id}<br>{$taxIdLabel}: {$clientsdetails.tax_id}{/if}
       </address>
-     </div>
-
-     <div class="ixir-invoice-totals">
+    </div>
+    <div class="ixir-invoice-totals">
       <div><span>Ara Toplam</span><strong>{$subtotal}</strong></div>
       {if $taxname}
-       <div><span>%{$taxrate} {$taxname}</span><strong>{$tax}</strong></div>
+       <div><span>{$taxrate}% Vergi</span><strong>{$tax}</strong></div>
       {/if}
       {if $taxname2}
-       <div><span>%{$taxrate2} {$taxname2}</span><strong>{$tax2}</strong></div>
+       <div><span>{$taxrate2}% {$taxname2}</span><strong>{$tax2}</strong></div>
       {/if}
       <div><span>Kredi</span><strong>{$credit}</strong></div>
       <div class="is-grand"><span>Toplam</span><strong>{$total}</strong></div>
-     </div>
-    </aside>
+     {if $ixirInvTaxed}
+      <p class="ixir-invoice-tax-note">* {$LANG.invoicestaxindicator}</p>
+     {/if}
+    </div>
    </div>
 
    <div class="ixir-invoice-transactions">
@@ -230,24 +222,34 @@
        </tr>
       {/foreach}
      </tbody>
-     <tfoot>
-      <tr>
-       <td colspan="3" class="is-balance-label">{$LANG.invoicesbalance}</td>
-       <td class="is-amount is-balance">{$balance}</td>
-      </tr>
-     </tfoot>
     </table>
+    <div class="ixir-invoice-balance"><span>{$LANG.invoicesbalance}</span><strong>{$balance}</strong></div>
    </div>
   </section>
-
-  <p class="ixir-invoice-back hidden-print">
-   <a href="{$WEB_ROOT}/musteri-paneli/faturalar">{$LANG.invoicesbacktoclientarea}</a>
-  </p>
  </div>
 
  <script>
  {literal}
  (function () {
+  // Fatura numarasını Code 39 barkoduna çevirir.
+  var box = document.querySelector('.ixir-invoice-barcode');
+  var code = box ? box.getAttribute('data-code') : '';
+  if (/^\d+$/.test(code)) {
+   var bars = {
+    0: '101001101101', 1: '110100101011', 2: '101100101011', 3: '110110010101', 4: '101001101011',
+    5: '110100110101', 6: '101100110101', 7: '101001011011', 8: '110100101101', 9: '101100101101',
+    '*': '100101101101'
+   };
+   var bits = ('*' + code + '*').split('').map(function (c) { return bars[c]; }).join('0');
+   var path = '';
+   bits.replace(/1+/g, function (run, at) {
+    path += 'M' + at + ' 0h' + run.length + 'v24h-' + run.length + 'z';
+    return run;
+   });
+   box.innerHTML = '<svg viewBox="0 0 ' + bits.length + ' 24" width="' + bits.length * 2 +
+    '" height="24" preserveAspectRatio="none" shape-rendering="crispEdges"><path d="' + path + '"/></svg>';
+  }
+
   document.addEventListener('click', function (e) {
    var btn = e.target.closest('.ixir-invoice-copy');
    if (!btn) return;
