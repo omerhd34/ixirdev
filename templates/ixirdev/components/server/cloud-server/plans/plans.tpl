@@ -22,16 +22,16 @@
   <div class="ixir-cs-grid ixir-wh-grid">
    <article class="ixir-cs-plan ixir-wh-plan">
     <header class="ixir-cs-plan-head ixir-wh-plan-head">
-     <h3>Starter</h3>
+     <h3>Budget</h3>
      <p>Küçük projeler ve test ortamları için</p>
     </header>
     <div class="ixir-cs-price ixir-wh-price">
-     <s>287 TL</s>
-     <div class="ixir-cs-amount ixir-wh-amount"><b>218</b><small>TL<small>/ay</small></small></div>
-     <span class="ixir-cs-save ixir-wh-save">%24 tasarruf</span>
+     {if $ixirPlans[35].best.save}<s>{$ixirPlans[35].best.was} TL</s>{/if}
+     <div class="ixir-cs-amount ixir-wh-amount"><b>{$ixirPlans[35].best.whole|default:'—'}</b>{if $ixirPlans[35].best && $ixirPlans[35].best.fraction != '00'}<span>,{$ixirPlans[35].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[35].best.save}<span class="ixir-cs-save ixir-wh-save">%{$ixirPlans[35].best.save} tasarruf</span>{/if}
     </div>
-    <a class="ixir-cs-buy ixir-wh-buy" data-pid="244" data-name="Starter" data-product="Cloud Server"
-     data-billingcycle="monthly" href="#">Satın Al</a>
+    <a class="ixir-cs-buy ixir-wh-buy" data-pid="35" data-name="Starter" data-product="Cloud Server"
+     data-billingcycle="{$ixirPlans[35].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-cs-specs ixir-wh-specs">
      <li><span>İşlemci</span><b>1 Core CPU</b></li>
      <li><span>RAM boyutu</span><b>1 GB</b></li>
@@ -41,16 +41,16 @@
    </article>
    <article class="ixir-cs-plan ixir-wh-plan">
     <header class="ixir-cs-plan-head ixir-wh-plan-head">
-     <h3>Essential</h3>
+     <h3>Economy</h3>
      <p>Büyüyen web siteleri ve uygulamalar için</p>
     </header>
     <div class="ixir-cs-price ixir-wh-price">
-     <s>517 TL</s>
-     <div class="ixir-cs-amount ixir-wh-amount"><b>392</b><small>TL<small>/ay</small></small></div>
-     <span class="ixir-cs-save ixir-wh-save">%24 tasarruf</span>
+     {if $ixirPlans[36].best.save}<s>{$ixirPlans[36].best.was} TL</s>{/if}
+     <div class="ixir-cs-amount ixir-wh-amount"><b>{$ixirPlans[36].best.whole|default:'—'}</b>{if $ixirPlans[36].best && $ixirPlans[36].best.fraction != '00'}<span>,{$ixirPlans[36].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[36].best.save}<span class="ixir-cs-save ixir-wh-save">%{$ixirPlans[36].best.save} tasarruf</span>{/if}
     </div>
-    <a class="ixir-cs-buy ixir-wh-buy" data-pid="250" data-name="Essential" data-product="Cloud Server"
-     data-billingcycle="monthly" href="#">Satın Al</a>
+    <a class="ixir-cs-buy ixir-wh-buy" data-pid="36" data-name="Essential" data-product="Cloud Server"
+     data-billingcycle="{$ixirPlans[36].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-cs-specs ixir-wh-specs">
      <li><span>İşlemci</span><b>1 Core CPU</b></li>
      <li><span>RAM boyutu</span><b>2 GB</b></li>
@@ -61,16 +61,16 @@
    <article class="ixir-cs-plan ixir-wh-plan ixir-cs-plan--best ixir-wh-plan--best">
     <span class="ixir-cs-badge ixir-wh-badge">En Popüler</span>
     <header class="ixir-cs-plan-head ixir-wh-plan-head">
-     <h3>Advanced</h3>
+     <h3>Professional</h3>
      <p>Yüksek trafikli siteler ve e-ticaret için</p>
     </header>
     <div class="ixir-cs-price ixir-wh-price">
-     <s>978 TL</s>
-     <div class="ixir-cs-amount ixir-wh-amount"><b>671</b><small>TL<small>/ay</small></small></div>
-     <span class="ixir-cs-save ixir-wh-save">%31 tasarruf</span>
+     {if $ixirPlans[37].best.save}<s>{$ixirPlans[37].best.was} TL</s>{/if}
+     <div class="ixir-cs-amount ixir-wh-amount"><b>{$ixirPlans[37].best.whole|default:'—'}</b>{if $ixirPlans[37].best && $ixirPlans[37].best.fraction != '00'}<span>,{$ixirPlans[37].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[37].best.save}<span class="ixir-cs-save ixir-wh-save">%{$ixirPlans[37].best.save} tasarruf</span>{/if}
     </div>
-    <a class="ixir-cs-buy ixir-wh-buy" data-pid="254" data-name="Advanced" data-product="Cloud Server"
-     data-billingcycle="monthly" href="#">Satın Al</a>
+    <a class="ixir-cs-buy ixir-wh-buy" data-pid="37" data-name="Advanced" data-product="Cloud Server"
+     data-billingcycle="{$ixirPlans[37].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-cs-specs ixir-wh-specs">
      <li><span>İşlemci</span><b>2 Core CPU</b></li>
      <li><span>RAM boyutu</span><b>4 GB</b></li>
@@ -80,16 +80,16 @@
    </article>
    <article class="ixir-cs-plan ixir-wh-plan">
     <header class="ixir-cs-plan-head ixir-wh-plan-head">
-     <h3>Premium</h3>
+     <h3>Extreme</h3>
      <p>Kurumsal uygulamalar ve yoğun iş yükleri için</p>
     </header>
     <div class="ixir-cs-price ixir-wh-price">
-     <s>1707 TL</s>
-     <div class="ixir-cs-amount ixir-wh-amount"><b>1299</b><small>TL<small>/ay</small></small></div>
-     <span class="ixir-cs-save ixir-wh-save">%24 tasarruf</span>
+     {if $ixirPlans[39].best.save}<s>{$ixirPlans[39].best.was} TL</s>{/if}
+     <div class="ixir-cs-amount ixir-wh-amount"><b>{$ixirPlans[39].best.whole|default:'—'}</b>{if $ixirPlans[39].best && $ixirPlans[39].best.fraction != '00'}<span>,{$ixirPlans[39].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
+     {if $ixirPlans[39].best.save}<span class="ixir-cs-save ixir-wh-save">%{$ixirPlans[39].best.save} tasarruf</span>{/if}
     </div>
-    <a class="ixir-cs-buy ixir-wh-buy" data-pid="255" data-name="Premium" data-product="Cloud Server"
-     data-billingcycle="monthly" href="#">Satın Al</a>
+    <a class="ixir-cs-buy ixir-wh-buy" data-pid="39" data-name="Premium" data-product="Cloud Server"
+     data-billingcycle="{$ixirPlans[39].best.cycle|default:'annually'}" href="#">Satın Al</a>
     <ul class="ixir-cs-specs ixir-wh-specs">
      <li><span>İşlemci</span><b>4 Core CPU</b></li>
      <li><span>RAM boyutu</span><b>4 GB</b></li>

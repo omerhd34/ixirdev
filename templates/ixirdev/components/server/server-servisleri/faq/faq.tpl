@@ -19,7 +19,7 @@
      <button type="button" class="ixir-ss-faq-q ixir-wh-faq-q" aria-expanded="false"><i class="fas fa-chevron-down"
        aria-hidden="true"></i>Self Managed / Kendim Yöneteceğim ile Paketlerin Farkı Nedir?</button>
      <div class="ixir-ss-faq-a ixir-wh-faq-a">
-      <p>Self managed / kendim yöneteceğim seçenekli bir sunucu kiraladıysanız, sunucuya internet / enerji ve donanım arızaları haricinde müdahale edilmemektedir, yönetimi, konfigrasyonu tamamen size ait olacaktır, self managed servislerde sizi bilgi bankası ve çözüm makalaleriyle destekleyeceğiz.</p>
+      <p>Self managed / kendim yöneteceğim seçenekli bir sunucu kiraladıysanız, sunucuya internet / enerji ve donanım arızaları haricinde müdahale edilmemektedir, yönetimi, konfigrasyonu tamamen size ait olacaktır, self managed servislerde sizi bilgi merkezi ve çözüm makalaleriyle destekleyeceğiz.</p>
      </div>
     </div>
      <div class="ixir-ss-faq-item ixir-wh-faq-item">

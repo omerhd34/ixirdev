@@ -22,14 +22,14 @@
    <div class="ixir-wh-grid ixir-ss-grid ixir-wh-grid--3 ixir-ss-grid--3">
     <article class="ixir-wh-plan ixir-ss-plan">
      <header class="ixir-ss-plan-head ixir-wh-plan-head">
-      <h3>Starter</h3>
+      <h3>Budget</h3>
      </header>
      <div class="ixir-ss-price ixir-wh-price">
-      <s>1628 TL</s>
-      <div class="ixir-ss-amount ixir-wh-amount"><b>1356</b><span>,83</span><small>TL<small>/ay</small></small></div>
+      {if $ixirPlans[55].best.save}<s>{$ixirPlans[55].best.was} TL</s>{/if}
+      <div class="ixir-ss-amount ixir-wh-amount"><b>{$ixirPlans[55].best.whole|default:'—'}</b>{if $ixirPlans[55]}<span>,{$ixirPlans[55].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
      </div>
-     <a class="ixir-ss-buy ixir-wh-buy" data-pid="326" data-name="Starter" data-product="Server Servisleri"
-      data-billingcycle="monthly" href="#">Satın Al</a>
+     <a class="ixir-ss-buy ixir-wh-buy" data-pid="55" data-name="Starter" data-product="Server Servisleri"
+      data-billingcycle="{$ixirPlans[55].best.cycle|default:'annually'}" href="#">Satın Al</a>
      <ul class="ixir-ss-specs ixir-wh-specs">
       <li><span>Genel Performans Optimizasyonu</span><b><i class="fas fa-times" aria-label="Yok"></i></b></li>
       <li><span>Zararlı Yazılım Taraması</span><b><i class="fas fa-times" aria-label="Yok"></i></b></li>
@@ -50,11 +50,11 @@
       <h3>Growth</h3>
      </header>
      <div class="ixir-ss-price ixir-wh-price">
-      <s>2721 TL</s>
-      <div class="ixir-ss-amount ixir-wh-amount"><b>2267</b><span>,51</span><small>TL<small>/ay</small></small></div>
+      {if $ixirPlans[56].best.save}<s>{$ixirPlans[56].best.was} TL</s>{/if}
+      <div class="ixir-ss-amount ixir-wh-amount"><b>{$ixirPlans[56].best.whole|default:'—'}</b>{if $ixirPlans[56]}<span>,{$ixirPlans[56].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
      </div>
-     <a class="ixir-ss-buy ixir-wh-buy" data-pid="327" data-name="Growth" data-product="Server Servisleri"
-      data-billingcycle="monthly" href="#">Satın Al</a>
+     <a class="ixir-ss-buy ixir-wh-buy" data-pid="56" data-name="Growth" data-product="Server Servisleri"
+      data-billingcycle="{$ixirPlans[56].best.cycle|default:'annually'}" href="#">Satın Al</a>
      <ul class="ixir-ss-specs ixir-wh-specs">
       <li><span>Genel Performans Optimizasyonu</span><b><i class="fas fa-check" aria-label="Var"></i></b></li>
       <li><span>Zararlı Yazılım Taraması</span><b><i class="fas fa-check" aria-label="Var"></i></b></li>
@@ -71,14 +71,14 @@
 
     <article class="ixir-wh-plan ixir-ss-plan">
      <header class="ixir-ss-plan-head ixir-wh-plan-head">
-      <h3>Advanced</h3>
+      <h3>Professional</h3>
      </header>
      <div class="ixir-ss-price ixir-wh-price">
-      <s>3811 TL</s>
-      <div class="ixir-ss-amount ixir-wh-amount"><b>3178</b><span>,17</span><small>TL<small>/ay</small></small></div>
+      {if $ixirPlans[57].best.save}<s>{$ixirPlans[57].best.was} TL</s>{/if}
+      <div class="ixir-ss-amount ixir-wh-amount"><b>{$ixirPlans[57].best.whole|default:'—'}</b>{if $ixirPlans[57]}<span>,{$ixirPlans[57].best.fraction}</span>{/if}<small>TL<small>/ay</small></small></div>
      </div>
-     <a class="ixir-ss-buy ixir-wh-buy" data-pid="328" data-name="Advanced" data-product="Server Servisleri"
-      data-billingcycle="monthly" href="#">Satın Al</a>
+     <a class="ixir-ss-buy ixir-wh-buy" data-pid="57" data-name="Advanced" data-product="Server Servisleri"
+      data-billingcycle="{$ixirPlans[57].best.cycle|default:'annually'}" href="#">Satın Al</a>
      <ul class="ixir-ss-specs ixir-wh-specs">
       <li><span>Genel Performans Optimizasyonu</span><b><i class="fas fa-check" aria-label="Var"></i></b></li>
       <li><span>Zararlı Yazılım Taraması</span><b><i class="fas fa-check" aria-label="Var"></i></b></li>
