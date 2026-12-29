@@ -449,6 +449,21 @@
   {foreach from=$addons_html item=addon_html}
    <div class="ixp-card ixp-addon">{$addon_html}</div>
   {/foreach}
+
+  {if $ixirDashDebt && $ixirDashDebt.count > 0}
+   <dialog class="ixp-due" id="ixp-due" tabindex="-1" aria-labelledby="ixp-due-title" aria-describedby="ixp-due-text"
+    data-key="ixirDue:{$clientsdetails.id|escape}:{$ixirDashDebt.count}">
+    <div class="ixp-due-head">
+     <h2 id="ixp-due-title"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Ödenmemiş Faturalar</h2>
+     <button type="button" class="ixp-due-close" data-due-close aria-label="Kapat"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <p class="ixp-due-text" id="ixp-due-text">Değerli müşterimiz, hesabınızda <strong>{$ixirDashDebt.count}</strong> adet <strong>ödenmemiş fatura</strong> bulunmaktadır. Hizmetlerinizin kesintiye uğramaması için faturalarınızı ödemeniz gerektiğini bildirmek isteriz.</p>
+    <div class="ixp-due-actions">
+     <button type="button" class="ixp-btn ixp-btn--ghost" data-due-close><i class="fas fa-clock" aria-hidden="true"></i> Daha Sonra</button>
+     <a class="ixp-btn ixp-btn--blue" href="{$WEB_ROOT}/clientarea.php?action=invoices"><i class="fas fa-file-invoice" aria-hidden="true"></i> Faturaları Görüntüle</a>
+    </div>
+   </dialog>
+  {/if}
  </div>
 </div>
 </div>
@@ -460,6 +475,31 @@
   var nav = tab && tab.closest(".ixp-tabs");
   if (!tab || !nav || nav.scrollWidth <= nav.clientWidth) return;
   nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+ })();
+ (function() {
+  var dialog = document.getElementById("ixp-due");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  var key = dialog.getAttribute("data-key");
+
+  function remember() {
+   try {
+    sessionStorage.setItem(key, "1");
+   } catch (e) {}
+  }
+
+  try {
+   if (sessionStorage.getItem(key)) return;
+  } catch (e) {}
+
+  dialog.querySelectorAll("[data-due-close]").forEach(function(button) {
+   button.addEventListener("click", function() {
+    dialog.close();
+   });
+  });
+  dialog.querySelector("a").addEventListener("click", remember);
+  dialog.addEventListener("close", remember);
+  dialog.showModal();
+  dialog.focus();
  })();
  document.querySelectorAll(".ixp-table[data-sortable]").forEach(function(table) {
   var step = 3;
