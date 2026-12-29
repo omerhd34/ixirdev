@@ -143,6 +143,11 @@ function ixir_dashboard_overdue_invoices($clientId, $limit = 50)
 
 function ixir_dashboard_debt($clientId)
 {
+    static $cache = [];
+    if (isset($cache[$clientId])) {
+        return $cache[$clientId];
+    }
+
     $currencyId = (int) \WHMCS\Database\Capsule::table('tblclients')
         ->where('id', $clientId)
         ->value('currency');
@@ -180,7 +185,7 @@ function ixir_dashboard_debt($clientId)
         ->where('setting', 'EnableMassPay')
         ->value('value');
 
-    return [
+    return $cache[$clientId] = [
         'count' => $count,
         'total' => ixir_dashboard_money($total, $currencyId),
         'overdue' => $overdue > 0 ? ixir_dashboard_money($overdue, $currencyId) : '',
@@ -203,6 +208,17 @@ function ixir_dashboard_unpaid_items($clientId, $type, array $ids)
         ->orderBy('tblinvoices.id', 'desc')
         ->pluck('tblinvoices.id', 'tblinvoiceitems.relid')
         ->all();
+}
+
+function ixir_dashboard_expiring_domains($clientId, $days = 30)
+{
+    return \WHMCS\Database\Capsule::table('tbldomains')
+        ->where('userid', $clientId)
+        ->where('status', 'Active')
+        ->whereRaw("IF(expirydate > '1000-01-01', expirydate, nextduedate)" . ' BETWEEN ? AND ?', [
+            date('Y-m-d'),
+            date('Y-m-d', strtotime('+' . (int) $days . ' days')),
+        ]);
 }
 
 function ixir_dashboard_renewals($clientId, $withServices, $withDomains, $withInvoices, $days = 30, $limit = 50)
@@ -254,10 +270,7 @@ function ixir_dashboard_renewals($clientId, $withServices, $withDomains, $withIn
     if ($withDomains) {
         // Bitiş tarihi girilmemiş kayıtlarda sonraki ödeme tarihi esas alınır.
         $due = "IF(expirydate > '1000-01-01', expirydate, nextduedate)";
-        $query = \WHMCS\Database\Capsule::table('tbldomains')
-            ->where('userid', $clientId)
-            ->where('status', 'Active')
-            ->whereRaw($due . ' BETWEEN ? AND ?', [$today, $until]);
+        $query = ixir_dashboard_expiring_domains($clientId, $days);
         $total += (clone $query)->count();
         $rows = $query->orderByRaw($due)->limit($limit)->get([
             'id',
@@ -297,6 +310,53 @@ function ixir_dashboard_renewals($clientId, $withServices, $withDomains, $withIn
     unset($item);
 
     return ['total' => $total, 'items' => $items];
+}
+
+function ixir_dashboard_domain($clientId, $domainId)
+{
+    $row = \WHMCS\Database\Capsule::table('tbldomains')
+        ->where('userid', $clientId)
+        ->where('id', $domainId)
+        ->first(['id', 'domain', 'status', 'expirydate']);
+    if (!$row) {
+        return [];
+    }
+
+    $labels = [
+        'Active' => 'Aktif',
+        'Pending' => 'Beklemede',
+        'Pending Registration' => 'Kayıt Bekliyor',
+        'Pending Transfer' => 'Transfer Bekliyor',
+        'Grace' => 'Ek Süre',
+        'Redemption' => 'Kurtarma Süreci',
+        'Expired' => 'Süresi Dolmuş',
+        'Transferred Away' => 'Transfer Edildi',
+        'Cancelled' => 'İptal Edildi',
+        'Fraud' => 'Şüpheli',
+    ];
+    $status = (string) $row->status;
+    $expiry = substr((string) $row->expirydate, 0, 10);
+    $left = '';
+    $urgent = false;
+    if ($status === 'Active' && $expiry > '1000-01-01') {
+        $days = (int) (new \DateTime(date('Y-m-d')))->diff(new \DateTime($expiry))->format('%r%a');
+        $urgent = $days <= 30;
+        if ($days < 0) {
+            $left = 'Süresi doldu';
+        } else {
+            $left = $days === 0 ? 'Bugün bitiyor' : $days . ' gün kaldı';
+        }
+    }
+
+    return [
+        'id' => (int) $row->id,
+        'name' => ixir_dashboard_text($row->domain),
+        'status' => $labels[$status] ?? $status,
+        'statusKey' => preg_replace('/[^a-z]/', '', strtolower($status)),
+        'expiry' => $expiry > '1000-01-01' ? ixir_dashboard_date($expiry) : '',
+        'left' => $left,
+        'urgent' => $urgent,
+    ];
 }
 
 add_hook('ClientAreaPageHome', 1, function ($vars) {
@@ -353,6 +413,47 @@ add_hook('ClientAreaPageHome', 1, function ($vars) {
 });
 
 add_hook('ClientAreaPage', 1, function ($vars) {
+    $clientId = (int) ($_SESSION['uid'] ?? 0);
+    if ($clientId <= 0) {
+        return [];
+    }
+    try {
+        return ixir_dashboard_can('invoices') ? ['ixirUnpaidCount' => ixir_dashboard_debt($clientId)['count']] : [];
+    } catch (\Throwable $e) {
+        return [];
+    }
+});
+
+add_hook('ClientAreaPage', 1, function ($vars) {
+    $clientId = (int) ($_SESSION['uid'] ?? 0);
+    if ($clientId <= 0) {
+        return [];
+    }
+    try {
+        return ixir_dashboard_can('domains') ? ['ixirExpiringDomains' => ixir_dashboard_expiring_domains($clientId)->count()] : [];
+    } catch (\Throwable $e) {
+        return [];
+    }
+});
+
+add_hook('ClientAreaPage', 1, function ($vars) {
+    $template = (string) ($vars['templatefile'] ?? '');
+    if (strpos($template, 'clientareadomain') !== 0 || $template === 'clientareadomains') {
+        return [];
+    }
+    $clientId = (int) ($_SESSION['uid'] ?? 0);
+    $domainId = (int) (($vars['domainid'] ?? 0) ?: ($_REQUEST['domainid'] ?? 0) ?: ($_REQUEST['id'] ?? 0));
+    if ($clientId <= 0 || $domainId <= 0) {
+        return [];
+    }
+    try {
+        return ixir_dashboard_can('domains') ? ['ixirDomainInfo' => ixir_dashboard_domain($clientId, $domainId)] : [];
+    } catch (\Throwable $e) {
+        return [];
+    }
+});
+
+add_hook('ClientAreaPage', 1, function ($vars) {
     if (($vars['templatefile'] ?? '') !== 'clientareainvoices') {
         return [];
     }
@@ -362,6 +463,25 @@ add_hook('ClientAreaPage', 1, function ($vars) {
     }
     try {
         return ixir_dashboard_can('invoices') ? ['ixirInvoicesDebt' => ixir_dashboard_debt($clientId)] : [];
+    } catch (\Throwable $e) {
+        return [];
+    }
+});
+
+add_hook('ClientAreaPage', 1, function ($vars) {
+    if (($vars['templatefile'] ?? '') !== 'clientareaaddfunds') {
+        return [];
+    }
+    $clientId = (int) ($_SESSION['uid'] ?? 0);
+    if ($clientId <= 0) {
+        return [];
+    }
+    try {
+        if (!ixir_dashboard_can('invoices')) {
+            return [];
+        }
+        $credit = \WHMCS\Database\Capsule::table('tblclients')->where('id', $clientId)->value('credit');
+        return $credit === null ? [] : ['ixirFundsCredit' => number_format((float) $credit, 2, '.', '')];
     } catch (\Throwable $e) {
         return [];
     }
