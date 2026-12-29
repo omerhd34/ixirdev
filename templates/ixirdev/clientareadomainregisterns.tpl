@@ -1,91 +1,77 @@
-<h3>{$LANG.domainregisterns}</h3>
-
-{include file="$template/includes/alert.tpl" type="info" msg=$LANG.domainregisternsexplanation}
+{include file="$template/components/clientarea/domain-open.tpl" ixirDomTab="action=domainregisterns"}
 
 {if $result}
-    {include file="$template/includes/alert.tpl" type="warning" msg=$result textcenter=true}
+ {include file="$template/includes/alert.tpl" type="warning" msg=$result}
 {/if}
+<div class="alert alert-info">{$LANG.domainregisternsexplanation}</div>
 
-<form class="form-horizontal" role="form" method="post" action="{$smarty.server.PHP_SELF}?action=domainregisterns">
-    <input type="hidden" name="sub" value="register" />
-    <input type="hidden" name="domainid" value="{$domainid}" />
+<section class="ixp-card" aria-labelledby="ixpDdNsReg">
+ <header class="ixp-card-head">
+  <h2 id="ixpDdNsReg"><i class="fas fa-plus-circle" aria-hidden="true"></i> Nameserver Oluştur</h2>
+ </header>
+ <form class="ixp-dd-body" method="post" action="{$smarty.server.PHP_SELF}?action=domainregisterns">
+  <input type="hidden" name="sub" value="register">
+  <input type="hidden" name="domainid" value="{$domainid}">
+  <div class="ixp-dd-fields">
+   <div class="ixp-field">
+    <label for="inputNs1">{$LANG.domainregisternsns}</label>
+    <div class="ixp-dd-suffix"><input type="text" class="ixp-input" id="inputNs1" name="ns" placeholder="ns1" autocomplete="off"><span>.{$domain}</span></div>
+   </div>
+   <div class="ixp-field">
+    <label for="inputIp1">{$LANG.domainregisternsip}</label>
+    <input type="text" class="ixp-input" id="inputIp1" name="ipaddress" autocomplete="off">
+   </div>
+  </div>
+  <div class="ixp-sec-actions">
+   <button type="submit" class="ixp-btn ixp-btn--blue"><i class="fas fa-plus" aria-hidden="true"></i> Oluştur</button>
+  </div>
+ </form>
+</section>
 
-    <h4>{$LANG.domainregisternsreg}</h4>
+<section class="ixp-card" aria-labelledby="ixpDdNsMod">
+ <header class="ixp-card-head">
+  <h2 id="ixpDdNsMod"><i class="fas fa-pencil-alt" aria-hidden="true"></i> Nameserver IP Adresini Değiştir</h2>
+ </header>
+ <form class="ixp-dd-body" method="post" action="{$smarty.server.PHP_SELF}?action=domainregisterns">
+  <input type="hidden" name="sub" value="modify">
+  <input type="hidden" name="domainid" value="{$domainid}">
+  <div class="ixp-dd-fields">
+   <div class="ixp-field is-wide">
+    <label for="inputNs2">{$LANG.domainregisternsns}</label>
+    <div class="ixp-dd-suffix"><input type="text" class="ixp-input" id="inputNs2" name="ns" placeholder="ns1" autocomplete="off"><span>.{$domain}</span></div>
+   </div>
+   <div class="ixp-field">
+    <label for="inputIp2">{$LANG.domainregisternscurrentip}</label>
+    <input type="text" class="ixp-input" id="inputIp2" name="currentipaddress" autocomplete="off">
+   </div>
+   <div class="ixp-field">
+    <label for="inputIp3">{$LANG.domainregisternsnewip}</label>
+    <input type="text" class="ixp-input" id="inputIp3" name="newipaddress" autocomplete="off">
+   </div>
+  </div>
+  <div class="ixp-sec-actions">
+   <button type="submit" class="ixp-btn ixp-btn--blue"><i class="fas fa-save" aria-hidden="true"></i> {$LANG.clientareasavechanges}</button>
+  </div>
+ </form>
+</section>
 
-    <div class="form-group">
-        <label for="inputNs1" class="col-xs-4 control-label">{$LANG.domainregisternsns}</label>
-        <div class="col-xs-3">
-            <input type="text" class="form-control" id="inputNs1" name="ns" />
-        </div>
-        <div class="col-xs-5">
-            . {$domain}
-        </div>
-    </div>
-    <div class="form-group">
-        <label for="inputIp1" class="col-xs-4 control-label">{$LANG.domainregisternsip}</label>
-        <div class="col-xs-6 col-sm-5">
-            <input type="text" class="form-control" id="inputIp1" name="ipaddress" />
-        </div>
-    </div>
+<section class="ixp-card" aria-labelledby="ixpDdNsDel">
+ <header class="ixp-card-head">
+  <h2 id="ixpDdNsDel"><i class="fas fa-trash-alt" aria-hidden="true"></i> Nameserver Sil</h2>
+ </header>
+ <form class="ixp-dd-body" method="post" action="{$smarty.server.PHP_SELF}?action=domainregisterns">
+  <input type="hidden" name="sub" value="delete">
+  <input type="hidden" name="domainid" value="{$domainid}">
+  <div class="ixp-dd-fields">
+   <div class="ixp-field is-wide">
+    <label for="inputNs3">{$LANG.domainregisternsns}</label>
+    <div class="ixp-dd-suffix"><input type="text" class="ixp-input" id="inputNs3" name="ns" placeholder="ns1" autocomplete="off"><span>.{$domain}</span></div>
+   </div>
+  </div>
+  <div class="ixp-sec-actions">
+   <button type="submit" class="ixp-btn ixp-btn--pink"><i class="fas fa-trash-alt" aria-hidden="true"></i> Sil</button>
+  </div>
+ </form>
+</section>
 
-    <p class="text-center">
-        <input type="submit" value="{$LANG.clientareasavechanges}" class="btn btn-primary" />
-    </p>
-
-</form>
-
-<form class="form-horizontal" role="form" method="post" action="{$smarty.server.PHP_SELF}?action=domainregisterns">
-    <input type="hidden" name="sub" value="modify" />
-    <input type="hidden" name="domainid" value="{$domainid}" />
-
-    <h4>{$LANG.domainregisternsmod}</h4>
-
-    <div class="form-group">
-        <label for="inputNs2" class="col-xs-4 control-label">{$LANG.domainregisternsns}</label>
-        <div class="col-xs-3">
-            <input type="text" class="form-control" id="inputNs2" name="ns" />
-        </div>
-        <div class="col-xs-5">
-            . {$domain}
-        </div>
-    </div>
-    <div class="form-group">
-        <label for="inputIp2" class="col-xs-4 control-label">{$LANG.domainregisternscurrentip}</label>
-        <div class="col-xs-6 col-sm-5">
-            <input type="text" class="form-control" id="inputIp2" name="currentipaddress" />
-        </div>
-    </div>
-    <div class="form-group">
-        <label for="inputIp3" class="col-xs-4 control-label">{$LANG.domainregisternsnewip}</label>
-        <div class="col-xs-6 col-sm-5">
-            <input type="text" class="form-control" id="inputIp3" name="newipaddress" />
-        </div>
-    </div>
-
-    <p class="text-center">
-        <input type="submit" value="{$LANG.clientareasavechanges}" class="btn btn-primary" />
-    </p>
-
-</form>
-
-<form class="form-horizontal" role="form" method="post" action="{$smarty.server.PHP_SELF}?action=domainregisterns">
-    <input type="hidden" name="sub" value="delete" />
-    <input type="hidden" name="domainid" value="{$domainid}" />
-
-    <h4>{$LANG.domainregisternsdel}</h4>
-
-    <div class="form-group">
-        <label for="inputNs3" class="col-xs-4 control-label">{$LANG.domainregisternsns}</label>
-        <div class="col-xs-3">
-            <input type="text" class="form-control" id="inputNs3" name="ns" />
-        </div>
-        <div class="col-xs-5">
-            . {$domain}
-        </div>
-    </div>
-
-    <p class="text-center">
-        <input type="submit" value="{$LANG.clientareasavechanges}" class="btn btn-primary" />
-    </p>
-
-</form>
+{include file="$template/components/clientarea/domain-close.tpl"}

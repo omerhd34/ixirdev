@@ -19,6 +19,9 @@
   {assign var="ixirRowSoon" value=0}
   {if $ixirDueKey >= 19700101 && $ixirDueKey >= $ixirTodayKey && $ixirDueKey <= $ixirSoonKey}{assign var="ixirRowSoon" value=1}{/if}
   {if !$ixirRowSoon && $domain.expiringSoon}{assign var="ixirRowSoon" value=1}{/if}
+  {assign var="ixirStatusKey" value=$domain.statusClass|lower}
+  {if !$ixirStatusKey && $domain.status == 'Active'}{assign var="ixirStatusKey" value="active"}{/if}
+  {if $ixirStatusKey != 'active'}{assign var="ixirRowSoon" value=0}{/if}
   {if $ixirRowSoon}{math equation="x + 1" x=$ixirDomSoon assign="ixirDomSoon"}{/if}
  {/foreach}
 {/if}
@@ -80,32 +83,44 @@
     <span class="ixp-dom-tip-icon" aria-hidden="true"><i class="fas fa-lightbulb"></i></span>
     <span>
      <strong>Alan Adı İpucu</strong>
-     <p>Hesabınıza bakiye ekleyip otomatik yenilemeyi aktif ederseniz süresi geldiğinde alan adınız otomatik yenilenir.
-     </p>
+     <p id="ixpDomTipText" aria-live="polite">com/net/org domainlerde dns yönetimini panelinizden ücretsiz yapabilirsiniz.</p>
     </span>
-    <button type="button" class="ixp-dom-tip-close" id="ixpDomTipClose" aria-label="İpucunu kapat">
+    <button type="button" class="ixp-dom-tip-close" id="ixpDomTipNext" aria-label="Sonraki ipucunu göster" title="Sonraki ipucu">
      <i class="fas fa-sync-alt" aria-hidden="true"></i>
     </button>
    </aside>
 
-   <div class="ixp-dom-filters">
-    <div>
-     <label class="ixp-dom-check">
-      <input type="checkbox" id="ixpDomActive" checked>
-      <span>Sadece Aktif Alan Adları Gösterilsin</span>
-     </label>
-     <div class="ixp-dom-chips" role="toolbar" aria-label="Alan adı filtreleri">
-      <button type="button" class="ixp-dom-chip" data-filter="active">Aktif</button>
-      <button type="button" class="ixp-dom-chip" data-filter="expired">Süresi Dolmuş</button>
-      <button type="button" class="ixp-dom-chip" data-filter="renew">Oto-Yenileme Açık</button>
-      <button type="button" class="ixp-dom-chip" data-filter="soon">30 Gün İçinde Bitecek</button>
-      <button type="button" class="ixp-dom-chip" data-filter="clear">Temizle</button>
+   <div class="ixp-dom-filters" role="group" aria-label="Alan adı filtreleri">
+    <div class="ixp-dom-filters-row">
+     <div class="ixp-dom-filters-group">
+      <div class="ixp-dom-tabs" role="group" aria-label="Duruma göre filtrele">
+       <button type="button" class="ixp-dom-tab" data-status="" aria-pressed="true">Tümü <span>{$ixirDomTotal}</span></button>
+       <button type="button" class="ixp-dom-tab is-active" data-status="active" aria-pressed="false">Aktif <span>0</span></button>
+       <button type="button" class="ixp-dom-tab is-pending" data-status="pending" aria-pressed="false">Beklemede <span>0</span></button>
+       <button type="button" class="ixp-dom-tab is-expired" data-status="expired" aria-pressed="false">Süresi Dolmuş <span>0</span></button>
+      </div>
+      <div class="ixp-dom-chips" role="group" aria-label="Ek filtreler">
+       <button type="button" class="ixp-dom-chip" data-flag="renew" aria-pressed="false">
+        <i class="fas fa-sync-alt" aria-hidden="true"></i> Oto-Yenileme Açık <span>0</span>
+       </button>
+       <button type="button" class="ixp-dom-chip" data-flag="soon" aria-pressed="false">
+        <i class="far fa-clock" aria-hidden="true"></i> 30 Gün İçinde Bitecek <span>0</span>
+       </button>
+      </div>
+     </div>
+     <div class="ixp-dom-filters-end">
+      <div class="ixp-dom-result" id="ixpDomResultRow" hidden>
+       <span id="ixpDomResult" aria-live="polite"></span>
+       <button type="button" class="ixp-dom-clear" id="ixpDomClear">
+        <i class="fas fa-times" aria-hidden="true"></i> Filtreleri Temizle
+       </button>
+      </div>
+      <label class="ixp-dom-search">
+       <i class="fas fa-search" aria-hidden="true"></i>
+       <input type="search" id="ixpDomSearch" placeholder="Alan adı, durum veya tarih ara" aria-label="Alan adı ara" autocomplete="off">
+      </label>
      </div>
     </div>
-    <label class="ixp-dom-search">
-     <i class="fas fa-search" aria-hidden="true"></i>
-     <input type="search" id="ixpDomSearch" placeholder="Alan adı, durum veya tarih ara" aria-label="Alan adı ara">
-    </label>
    </div>
 
    <form id="domainForm" method="post" action="{$WEB_ROOT}/clientarea.php?action=bulkdomain">
@@ -119,15 +134,15 @@
      {if $allowrenew}<a href="#" id="renewDomains" class="setBulkAction">Yenile</a>{/if}
     </div>
     <div class="ixp-dom-table-wrap">
-     <table class="ixp-dom-table is-active-only" id="tableDomainsList">
+     <table class="ixp-dom-table" id="tableDomainsList">
       <thead>
        <tr>
         <th class="ixp-dom-checkcol"><input type="checkbox" id="ixpDomAll" aria-label="Görünen alan adlarını seç"></th>
-        <th>Alan Adı</th>
-        <th>Kayıt Tarihi</th>
-        <th>Sonraki Ödeme Tarihi</th>
-        <th>Otomatik Yenileme</th>
-        <th>Durum</th>
+        <th data-sort="text">Alan Adı</th>
+        <th data-sort="date">Kayıt Tarihi</th>
+        <th data-sort="date">Sonraki Ödeme Tarihi</th>
+        <th data-sort="text">Otomatik Yenileme</th>
+        <th data-sort="text">Durum</th>
         <th>İşlemler</th>
        </tr>
       </thead>
@@ -146,7 +161,9 @@
        {if !$ixirRowSoon && $domain.expiringSoon}{assign var="ixirRowSoon" value=1}{/if}
        {assign var="ixirStatusKey" value=$domain.statusClass|lower}
        {if !$ixirStatusKey && $domain.status == 'Active'}{assign var="ixirStatusKey" value="active"}{/if}
+       {if $ixirStatusKey != 'active'}{assign var="ixirRowSoon" value=0}{/if}
        <tr data-active="{if $ixirStatusKey == 'active'}1{else}0{/if}"
+        data-pending="{if $ixirStatusKey|regex_replace:'#^pending.*$#':'pending' == 'pending'}1{else}0{/if}"
         data-expired="{if $ixirStatusKey == 'expired' || $ixirStatusKey == 'grace' || $ixirStatusKey == 'redemption' || $ixirStatusKey == 'cancelled'}1{else}0{/if}"
         data-renew="{if $domain.autorenew}1{else}0{/if}" data-soon="{if $ixirRowSoon}1{else}0{/if}"
         data-search="{$domain.domain|escape} {$domain.statustext|escape} {$domain.registrationdate|escape} {$domain.nextduedate|escape} {if $domain.autorenew}etkin{else}kapalı{/if}">
@@ -159,8 +176,8 @@
           {$domain.domain|escape}
          </a>
         </td>
-        <td>{$domain.registrationdate|escape}</td>
-        <td>{$domain.nextduedate|escape}</td>
+        <td data-value="{$domain.normalisedRegistrationDate|default:$domain.registrationdate|escape}">{$domain.registrationdate|escape}</td>
+        <td data-value="{$ixirDueKey|default:$domain.nextduedate|escape}">{$domain.nextduedate|escape}</td>
         <td>
          {if $domain.autorenew}
          <span class="ixp-dom-renew is-on"><i class="far fa-check-circle" aria-hidden="true"></i> Etkin</span>
@@ -255,56 +272,106 @@
 <script>
  {literal}
  (function() {
-  var tip = document.getElementById('ixpDomTip');
-  var tipClose = document.getElementById('ixpDomTipClose');
-  try {
-   if (tip && localStorage.getItem('ixpDomTip') === '0') tip.hidden = true;
-  } catch (e) {}
-  if (tipClose && tip) {
-   tipClose.addEventListener('click', function() {
-    tip.hidden = true;
-    try { localStorage.setItem('ixpDomTip', '0'); } catch (e) {}
+  var tipText = document.getElementById('ixpDomTipText');
+  var tipNext = document.getElementById('ixpDomTipNext');
+  if (tipText && tipNext) {
+   var tips = [
+    tipText.textContent.trim(),
+    'Alan adınızı korumak için transfer kilitli durumda tutunuz.',
+    'IDN (Internationalized Domain Name) desteği ile Türkçe karakterli alan adlarını da tescil edebilirsiniz.',
+    'Cezalı ve kurtarma yenilemeleriyle karşılaşmamak için zamanında alan adlarınızı yenilemenizi öneririz.',
+    'Uluslararası alan adı uzantılarında whois bilgileri artık kapalı gizliliğinizi koruyoruz.',
+    'Hesabınıza bakiye ekleyip otomatik yenilemeyi aktif ederseniz süresi geldiğinde alan adınız otomatik yenilenir.'
+   ];
+   var tipIndex = 0;
+   tipNext.addEventListener('click', function() {
+    tipIndex = (tipIndex + 1) % tips.length;
+    tipText.textContent = tips[tipIndex];
    });
   }
 
   var table = document.getElementById('tableDomainsList');
   if (!table) return;
   var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
-  var onlyActive = document.getElementById('ixpDomActive');
   var search = document.getElementById('ixpDomSearch');
   var empty = document.getElementById('ixpDomEmpty');
   var selectAll = document.getElementById('ixpDomAll');
   var bulk = document.getElementById('ixpDomBulk');
   var bulkCount = document.getElementById('ixpDomBulkCount');
-  var mode = '';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ixp-dom-tab'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.ixp-dom-chip'));
+  var result = document.getElementById('ixpDomResult');
+  var resultRow = document.getElementById('ixpDomResultRow');
+  var clear = document.getElementById('ixpDomClear');
+  var emptyText = empty ? empty.textContent : '';
+  var status = '';
+  var flags = { renew: false, soon: false };
+
+  function has(row, name) {
+   return row.getAttribute('data-' + name) === '1';
+  }
+
+  try {
+   if (localStorage.getItem('ixpDomOnlyActive') === '1' && rows.some(function(row) { return has(row, 'active'); })) status = 'active';
+  } catch (e) {}
 
   function visibleRows() {
    return rows.filter(function(row) { return row.style.display !== 'none'; });
   }
 
+  function matches(row, query, wantedStatus, wantedFlags) {
+   if (wantedStatus && !has(row, wantedStatus)) return false;
+   if (wantedFlags.renew && !has(row, 'renew')) return false;
+   if (wantedFlags.soon && !has(row, 'soon')) return false;
+   return !query || (row.getAttribute('data-search') || '').toLocaleLowerCase('tr').indexOf(query) !== -1;
+  }
+
+  function setButton(button, pressed, count) {
+   button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+   button.classList.toggle('is-zero', count === 0);
+   button.querySelector('span').textContent = count;
+  }
+
   function apply() {
    var query = search ? search.value.trim().toLocaleLowerCase('tr') : '';
+   var filtered = Boolean(status || flags.renew || flags.soon || query);
    var shown = 0;
    rows.forEach(function(row) {
-    var ok = true;
-    if (mode === 'active') ok = row.getAttribute('data-active') === '1';
-    else if (mode === 'expired') ok = row.getAttribute('data-expired') === '1';
-    else if (mode === 'renew') ok = row.getAttribute('data-renew') === '1';
-    else if (mode === 'soon') ok = row.getAttribute('data-soon') === '1';
-    else if (onlyActive && onlyActive.checked) ok = row.getAttribute('data-active') === '1';
-    if (ok && query) {
-     ok = (row.getAttribute('data-search') || '').toLocaleLowerCase('tr').indexOf(query) !== -1;
-    }
+    var ok = matches(row, query, status, flags);
     row.style.display = ok ? '' : 'none';
-    if (ok) shown += 1;
-    if (!ok) {
+    if (ok) {
+     shown += 1;
+    } else {
      var box = row.querySelector('.domids');
      if (box) box.checked = false;
     }
    });
-   table.classList.toggle('is-active-only', !mode && onlyActive && onlyActive.checked);
-   if (empty) empty.hidden = shown !== 0;
+   tabs.forEach(function(tab) {
+    var value = tab.getAttribute('data-status');
+    setButton(tab, value === status, rows.filter(function(row) {
+     return matches(row, query, value, flags);
+    }).length);
+   });
+   chips.forEach(function(chip) {
+    var flag = chip.getAttribute('data-flag');
+    var wanted = { renew: flags.renew, soon: flags.soon };
+    wanted[flag] = true;
+    setButton(chip, flags[flag], rows.filter(function(row) {
+     return matches(row, query, status, wanted);
+    }).length);
+   });
+   if (resultRow) resultRow.hidden = !filtered;
+   if (result) result.textContent = shown + ' / ' + rows.length + ' alan adı';
+   if (empty) {
+    empty.hidden = shown !== 0;
+    empty.textContent = rows.length ? 'Bu filtrelere uygun alan adı bulunamadı.' : emptyText;
+   }
    updateBulk();
+  }
+
+  function setStatus(value) {
+   status = value;
+   try { localStorage.setItem('ixpDomOnlyActive', status === 'active' ? '1' : '0'); } catch (e) {}
   }
 
   function updateBulk() {
@@ -322,26 +389,26 @@
    }
   }
 
-  document.querySelectorAll('.ixp-dom-chip').forEach(function(chip) {
-   chip.addEventListener('click', function() {
-    var filter = chip.getAttribute('data-filter');
-    document.querySelectorAll('.ixp-dom-chip').forEach(function(item) { item.classList.remove('is-on'); });
-    if (filter === 'clear') {
-     mode = '';
-    } else {
-     mode = filter;
-     chip.classList.add('is-on');
-    }
+  tabs.forEach(function(tab) {
+   tab.addEventListener('click', function() {
+    setStatus(tab.getAttribute('data-status'));
     apply();
    });
   });
-
-  if (onlyActive) onlyActive.addEventListener('change', function() {
-   if (onlyActive.checked) {
-    mode = '';
-    document.querySelectorAll('.ixp-dom-chip').forEach(function(item) { item.classList.remove('is-on'); });
-   }
+  chips.forEach(function(chip) {
+   chip.addEventListener('click', function() {
+    var flag = chip.getAttribute('data-flag');
+    flags[flag] = !flags[flag];
+    apply();
+   });
+  });
+  if (clear) clear.addEventListener('click', function() {
+   setStatus('');
+   flags.renew = false;
+   flags.soon = false;
+   if (search) search.value = '';
    apply();
+   if (tabs[0]) tabs[0].focus();
   });
   if (search) search.addEventListener('input', apply);
   if (selectAll) selectAll.addEventListener('change', function() {
@@ -353,6 +420,54 @@
   });
   table.addEventListener('change', function(e) {
    if (e.target && e.target.classList.contains('domids')) updateBulk();
+  });
+
+  function dateKey(cell) {
+   var value = (cell.getAttribute('data-value') || cell.textContent).trim();
+   var match = value.match(/^(\d{4})\D?(\d{2})\D?(\d{2})/);
+   if (match) return Number(match[1] + match[2] + match[3]);
+   match = value.match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})/);
+   return match ? Number(match[3]) * 10000 + Number(match[2]) * 100 + Number(match[1]) : 0;
+  }
+
+  function setSortIcon(head) {
+   var state = head.getAttribute('aria-sort');
+   var name = state === 'ascending' ? 'fa-sort-up' : (state === 'descending' ? 'fa-sort-down' : 'fa-sort');
+   head.querySelector('i').className = 'fas ' + name;
+  }
+
+  var heads = Array.prototype.slice.call(table.querySelectorAll('th[data-sort]'));
+  if (rows.length > 1) heads.forEach(function(head) {
+   var column = head.cellIndex;
+   var isDate = head.getAttribute('data-sort') === 'date';
+   var sorter = document.createElement('button');
+   var icon = document.createElement('i');
+   sorter.type = 'button';
+   sorter.className = 'ixp-sort';
+   sorter.textContent = head.textContent;
+   icon.setAttribute('aria-hidden', 'true');
+   sorter.appendChild(icon);
+   head.textContent = '';
+   head.appendChild(sorter);
+   setSortIcon(head);
+
+   sorter.addEventListener('click', function() {
+    var direction = head.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+    rows.sort(function(a, b) {
+     var x = a.cells[column];
+     var y = b.cells[column];
+     var result = isDate ?
+      dateKey(x) - dateKey(y) :
+      x.textContent.trim().localeCompare(y.textContent.trim(), 'tr', { numeric: true });
+     return result * direction;
+    });
+    rows.forEach(function(row) { row.parentNode.appendChild(row); });
+    heads.forEach(function(other) {
+     other.removeAttribute('aria-sort');
+     if (other === head) other.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+     setSortIcon(other);
+    });
+   });
   });
   apply();
  })();

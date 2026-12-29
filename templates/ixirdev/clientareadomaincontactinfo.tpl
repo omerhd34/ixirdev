@@ -1,94 +1,76 @@
-<h3>{$LANG.domaincontactinfo}</h3>
-
-{include file="$template/includes/alert.tpl" type="info" msg=$LANG.whoisContactWarning}
+{include file="$template/components/clientarea/domain-open.tpl" ixirDomTab="action=domaincontacts"}
+{assign var="ixirContactLabels" value=['Registrant' => 'Alan Adı Sahibi', 'Admin' => 'İdari İletişim', 'Tech' => 'Teknik İletişim', 'Technical' => 'Teknik İletişim', 'Billing' => 'Fatura İletişimi']}
 
 {if $successful}
-    {include file="$template/includes/alert.tpl" type="success" msg=$LANG.changessavedsuccessfully textcenter=true}
+    {include file="$template/includes/alert.tpl" type="success" msg=$LANG.changessavedsuccessfully}
 {/if}
 
 {if $pending}
-    {include file="$template/includes/alert.tpl" type="info" msg=$pendingMessage textcenter=true}
+    {include file="$template/includes/alert.tpl" type="info" msg=$pendingMessage}
 {/if}
 
 {if $domainInformation && !$pending && $domainInformation->getIsIrtpEnabled() && $domainInformation->isContactChangePending()}
     {if $domainInformation->getPendingSuspension()}
-        {include file="$template/includes/alert.tpl" type="warning" msg="<strong>{$LANG.domains.verificationRequired}</strong><br>{$LANG.domains.newRegistration}" textcenter=true}
+        {include file="$template/includes/alert.tpl" type="warning" msg="<strong>{$LANG.domains.verificationRequired}</strong><br>{$LANG.domains.newRegistration}"}
     {else}
-        {include file="$template/includes/alert.tpl" type="info" msg="<strong>{$LANG.domains.contactChangePending}</strong><br>{$LANG.domains.contactsChanged}" textcenter=true}
+        {include file="$template/includes/alert.tpl" type="info" msg="<strong>{$LANG.domains.contactChangePending}</strong><br>{$LANG.domains.contactsChanged}"}
     {/if}
 {/if}
 
 {if $error}
-    {include file="$template/includes/alert.tpl" type="error" msg=$error textcenter=true}
+    {include file="$template/includes/alert.tpl" type="error" msg=$error}
 {/if}
 
-<form method="post" action="{$smarty.server.PHP_SELF}?action=domaincontacts" id="frmDomainContactModification">
+<div class="alert alert-info">{$LANG.whoisContactWarning}</div>
 
-    <input type="hidden" name="sub" value="save" />
-    <input type="hidden" name="domainid" value="{$domainid}" />
+<form method="post" action="{$smarty.server.PHP_SELF}?action=domaincontacts" id="frmDomainContactModification" class="ixp-dd-stack">
+ <input type="hidden" name="sub" value="save">
+ <input type="hidden" name="domainid" value="{$domainid}">
 
-    <div class="row">
-
-        {foreach from=$contactdetails name=contactdetails key=contactdetail item=values}
-
-            <div class="col-md-6">
-
-                <h4>{$contactdetail} {$LANG.supportticketscontact}</h4>
-
-                <div class="radio">
-                    <label>
-                        <input type="radio" name="wc[{$contactdetail}]" id="{$contactdetail}1" value="contact" onclick="useDefaultWhois(this.id)" />
-                        {$LANG.domaincontactusexisting}
-                    </label>
-                </div>
-
-                <div class="row">
-                    <div class="col-xs-offset-1 col-xs-10">
-                        <div class="form-group">
-                            <label for="{$contactdetail}3">{$LANG.domaincontactchoose}</label>
-                            <input type="hidden" name="sel[{$contactdetail}]" value="">
-                            <select id="{$contactdetail}3" class="form-control {$contactdetail}defaultwhois" name="sel[{$contactdetail}]" disabled>
-                                <option value="u{$clientsdetails.userid}">{$LANG.domaincontactprimary}</option>
-                                {foreach key=num item=contact from=$contacts}
-                                    <option value="c{$contact.id}">{$contact.name}</option>
-                                {/foreach}
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="radio">
-                    <label>
-                        <input type="radio" name="wc[{$contactdetail}]" id="{$contactdetail}2" value="custom" onclick="useCustomWhois(this.id)" checked />
-                        {$LANG.domaincontactusecustom}
-                    </label>
-                </div>
-
-                {foreach key=name item=value from=$values}
-                    <div class="form-group">
-                        <label>{$contactdetailstranslations[$name]}</label>
-                        <input type="text" name="contactdetails[{$contactdetail}][{$name}]" value="{$value}" data-original-value="{$value}" class="form-control {$contactdetail}customwhois{if array_key_exists($contactdetail, $irtpFields) && in_array($name, $irtpFields[$contactdetail])} irtp-field{/if}" />
-                    </div>
-                {/foreach}
-
-            </div>
-
-        {/foreach}
-
+ {foreach from=$contactdetails name=contactdetails key=contactdetail item=values}
+  <section class="ixp-card" aria-label="{$ixirContactLabels[$contactdetail]|default:$contactdetail}">
+   <header class="ixp-card-head">
+    <h2><i class="fas fa-address-card" aria-hidden="true"></i> {$ixirContactLabels[$contactdetail]|default:$contactdetail}</h2>
+   </header>
+   <div class="ixp-dd-body">
+    <div class="ixp-dd-choices">
+     <label class="ixp-sec-choice"><input type="radio" name="wc[{$contactdetail}]" id="{$contactdetail}1" value="contact" onclick="useDefaultWhois(this.id)"> <span>{$LANG.domaincontactusexisting}</span></label>
+     <label class="ixp-sec-choice"><input type="radio" name="wc[{$contactdetail}]" id="{$contactdetail}2" value="custom" onclick="useCustomWhois(this.id)" checked> <span>{$LANG.domaincontactusecustom}</span></label>
     </div>
+    <div class="ixp-dd-fields">
+     <div class="ixp-field is-wide">
+      <label for="{$contactdetail}3">{$LANG.domaincontactchoose}</label>
+      <input type="hidden" name="sel[{$contactdetail}]" value="">
+      <select id="{$contactdetail}3" class="ixp-input {$contactdetail}defaultwhois" name="sel[{$contactdetail}]" disabled>
+       <option value="u{$clientsdetails.userid}">{$LANG.domaincontactprimary}</option>
+       {foreach key=num item=contact from=$contacts}
+        <option value="c{$contact.id}">{$contact.name}</option>
+       {/foreach}
+      </select>
+     </div>
+     {foreach key=name item=value from=$values name=contactfields}
+      <div class="ixp-field">
+       <label for="ixpWhois{$smarty.foreach.contactdetails.index}x{$smarty.foreach.contactfields.index}">{$contactdetailstranslations[$name]|default:$name}</label>
+       <input type="text" id="ixpWhois{$smarty.foreach.contactdetails.index}x{$smarty.foreach.contactfields.index}" name="contactdetails[{$contactdetail}][{$name}]" value="{$value|escape:'html':'UTF-8':false}" data-original-value="{$value|escape:'html':'UTF-8':false}" class="ixp-input {$contactdetail}customwhois{if array_key_exists($contactdetail, $irtpFields) && in_array($name, $irtpFields[$contactdetail])} irtp-field{/if}">
+      </div>
+     {/foreach}
+    </div>
+   </div>
+  </section>
+ {/foreach}
 
-    <br />
-
-    <p class="text-center">
-        {if $domainInformation && $irtpFields}
-            <input id="irtpOptOut" type="hidden" name="irtpOptOut" value="0">
-            <input id="irtpOptOutReason" type="hidden" name="irtpOptOutReason" value="">
-        {/if}
-        <input type="submit" value="{$LANG.clientareasavechanges}" class="btn btn-primary" />
-        <input type="reset" value="{$LANG.clientareacancel}" class="btn btn-default" />
-    </p>
-
+ {if $domainInformation && $irtpFields}
+  <input id="irtpOptOut" type="hidden" name="irtpOptOut" value="0">
+  <input id="irtpOptOutReason" type="hidden" name="irtpOptOutReason" value="">
+ {/if}
+ <div class="ixp-sec-actions">
+  <button type="submit" class="ixp-btn ixp-btn--blue"><i class="fas fa-save" aria-hidden="true"></i> {$LANG.clientareasavechanges}</button>
+  <button type="reset" class="ixp-btn ixp-btn--ghost">{$LANG.clientareacancel}</button>
+ </div>
 </form>
+
+{include file="$template/components/clientarea/domain-close.tpl"}
+
 {if $domainInformation && $irtpFields}
     <script type="text/javascript">
         var allowSubmit = 0;

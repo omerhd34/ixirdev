@@ -1,68 +1,46 @@
-<form method="post" action="{$smarty.server.PHP_SELF}?action=domainaddons" class="form-horizontal">
-    <input type="hidden" name="{$action}" value="{$addon}">
-    <input type="hidden" name="id" value="{$domainid}">
-    <input type="hidden" name="confirm" value="1">
-    <input type="hidden" name="token" value="{$token}">
+{include file="$template/components/clientarea/domain-open.tpl" ixirDomTab="tabAddons"}
+{assign var="ixirAddonTitle" value=$LANG.domainaddons}
+{assign var="ixirAddonText" value=""}
+{assign var="ixirAddonPrice" value=""}
+{if $addon eq "dnsmanagement"}
+ {assign var="ixirAddonTitle" value=$LANG.domainaddonsdnsmanagement}
+ {assign var="ixirAddonText" value=$LANG.domainaddonsdnsmanagementinfo}
+ {assign var="ixirAddonPrice" value=$addonspricing.dnsmanagement}
+{elseif $addon eq "emailfwd"}
+ {assign var="ixirAddonTitle" value=$LANG.domainemailforwarding}
+ {assign var="ixirAddonText" value=$LANG.domainaddonsemailforwardinginfo}
+ {assign var="ixirAddonPrice" value=$addonspricing.emailforwarding}
+{elseif $addon eq "idprotect"}
+ {assign var="ixirAddonTitle" value=$LANG.domainidprotection}
+ {assign var="ixirAddonText" value=$LANG.domainaddonsidprotectioninfo}
+ {assign var="ixirAddonPrice" value=$addonspricing.idprotection}
+{/if}
 
-    {if $action eq "buy"}
-        <input type="hidden" name="buy" value="{$addon}">
-        {if $addon eq "dnsmanagement"}
-            {include file="$template/includes/pageheader.tpl" title=$LANG.domainaddonsdnsmanagement}
-            {include file="$template/includes/alert.tpl" type="info" msg="Domain: <strong>{$domain}</strong>" textcenter=true}
+<section class="ixp-card" aria-labelledby="ixpDdAddon">
+ <header class="ixp-card-head">
+  <h2 id="ixpDdAddon"><i class="fas fa-puzzle-piece" aria-hidden="true"></i> {$ixirAddonTitle}</h2>
+ </header>
+ <form method="post" action="{$smarty.server.PHP_SELF}?action=domainaddons" class="ixp-dd-body">
+  <input type="hidden" name="{$action}" value="{$addon}">
+  <input type="hidden" name="id" value="{$domainid}">
+  <input type="hidden" name="confirm" value="1">
+  <input type="hidden" name="token" value="{$token}">
+  {if $action eq "disable" && $success}
+   {include file="$template/includes/alert.tpl" type="success" msg=$LANG.domainaddonscancelsuccess}
+  {elseif $action eq "disable" && $error}
+   {include file="$template/includes/alert.tpl" type="error" msg=$LANG.domainaddonscancelfailed}
+  {else}
+   <p class="ixp-dd-lead">{if $action eq "disable"}{$LANG.domainaddonscancelareyousure}{else}{$ixirAddonText}{/if}</p>
+  {/if}
+  <div class="ixp-sec-actions">
+   {if $action eq "buy"}
+    <button type="submit" name="enable" value="1" class="ixp-btn ixp-btn--green"><i class="fas fa-check" aria-hidden="true"></i> Etkinleştir{if $ixirAddonPrice} · {$ixirAddonPrice}{$LANG.domainaddonsperyear}{/if}</button>
+   {elseif $action eq "disable" && !$success && !$error}
+    <button type="submit" name="enable" value="1" class="ixp-btn ixp-btn--red"><i class="fas fa-times" aria-hidden="true"></i> {$LANG.domainaddonsconfirm}</button>
+   {/if}
+   <a href="{$WEB_ROOT}/clientarea.php?action=domaindetails&amp;id={$domainid}#tabAddons" class="ixp-btn ixp-btn--ghost"><i class="fas fa-chevron-left" aria-hidden="true"></i> Geri Dön</a>
+  </div>
+ </form>
+</section>
 
-            <p>{$LANG.domainaddonsdnsmanagementinfo}</p>
-
-            <p align="center">
-                <input type="submit" name="enable" value="{$LANG.domainaddonsbuynow} {$addonspricing.dnsmanagement}{$LANG.domainaddonsperyear}" class="btn btn-success btn-lg" />
-            </p>
-        {elseif $addon eq "emailfwd"}
-
-            {include file="$template/includes/pageheader.tpl" title=$LANG.domainemailforwarding}
-            {include file="$template/includes/alert.tpl" type="info" msg="Domain: <strong>{$domain}</strong>" textcenter=true}
-
-            <p>{$LANG.domainaddonsemailforwardinginfo}</p>
-
-            <p align="center">
-                <input type="submit" name="enable" value="{$LANG.domainaddonsbuynow} {$addonspricing.emailforwarding}{$LANG.domainaddonsperyear}" class="btn btn-success btn-lg" />
-            </p>
-        {elseif $addon eq "idprotect"}
-
-            {include file="$template/includes/pageheader.tpl" title=$LANG.domainidprotection}
-            {include file="$template/includes/alert.tpl" type="info" msg="Domain: <strong>{$domain}</strong>" textcenter=true}
-
-            <p>{$LANG.domainaddonsidprotectioninfo}</p>
-
-            <p align="center">
-                <input type="submit" name="enable" value="{$LANG.domainaddonsbuynow} {$addonspricing.idprotection}{$LANG.domainaddonsperyear}" class="btn btn-success btn-lg" />
-            </p>
-        {/if}
-    {elseif $action eq "disable"}
-        <input type="hidden" name="disable" value="{$addon}">
-        {if $addon eq "dnsmanagement"}
-            {include file="$template/includes/pageheader.tpl" title=$LANG.domainaddonsdnsmanagement}
-        {elseif $addon eq "emailfwd"}
-            {include file="$template/includes/pageheader.tpl" title=$LANG.domainemailforwarding}
-        {elseif $addon eq "idprotect"}
-            {include file="$template/includes/pageheader.tpl" title=$LANG.domainidprotection}
-        {/if}
-
-        {include file="$template/includes/alert.tpl" type="info" msg="Domain: <strong>{$domain}</strong>" textcenter=true}
-
-        {if $success}
-            {include file="$template/includes/alert.tpl" type="success" msg=$LANG.domainaddonscancelsuccess textcenter=true}
-        {elseif $error}
-            {include file="$template/includes/alert.tpl" type="error" msg=$LANG.domainaddonscancelfailed textcenter=true}
-        {else}
-            <p class="text-center">
-                {$LANG.domainaddonscancelareyousure}
-            </p>
-
-            <p class="text-center">
-                <input type="submit" name="enable" value="{$LANG.domainaddonsconfirm}" class="btn btn-danger btn-lg" />
-            </p>
-        {/if}
-    {/if}
-
-    <p><a href="clientarea.php?action=domaindetails&id={$domainid}" class="btn btn-default">{$LANG.clientareabacklink}</a></p>
-
-</form>
+{include file="$template/components/clientarea/domain-close.tpl"}
