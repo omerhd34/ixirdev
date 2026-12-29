@@ -98,7 +98,7 @@
     </a>
     <div class="ixp-tab-menu" role="menu">
      <a href="{$ixpDomains}" {if $ixirPanelTab == 'domains'} class="is-current" {/if}><i class="fas fa-list" aria-hidden="true"></i>Alan Adlarım</a>
-     <a href="{$WEB_ROOT}/sepet/domain/renew"><i class="fas fa-sync-alt" aria-hidden="true"></i>Alan Adı Yenileme</a>
+     <a href="{$WEB_ROOT}/sepet/domain/renew"><i class="fas fa-sync-alt" aria-hidden="true"></i>Alan Adı Yenileme{if $ixirExpiringDomains > 0}<span class="ixp-tab-count is-warning" aria-label="30 gün içinde süresi dolacak {$ixirExpiringDomains} alan adı" title="30 gün içinde süresi dolacak {$ixirExpiringDomains} alan adı">{if $ixirExpiringDomains > 99}99+{else}{$ixirExpiringDomains}{/if}</span>{/if}</a>
      <a href="{$WEB_ROOT}/domain-sorgu"><i class="fas fa-plus-circle" aria-hidden="true"></i>Yeni Alan Adı Kayıt</a>
      <a href="{$WEB_ROOT}/domain-transfer"><i class="fas fa-exchange-alt" aria-hidden="true"></i>Alan Adı Transfer</a>
      <a href="{$WEB_ROOT}/whois-sorgulama"><i class="fas fa-search" aria-hidden="true"></i>Whois Sorgulama</a>
@@ -109,9 +109,12 @@
      {if $ixirPanelTab == 'billing'} aria-current="page" {/if} aria-haspopup="true">
      <i class="fas fa-file-invoice" aria-hidden="true"></i>
      <span>Muhasebe</span>
+     {if $ixirUnpaidCount > 0}
+      <span class="ixp-tab-count" aria-label="{$ixirUnpaidCount} ödenmemiş fatura" title="{$ixirUnpaidCount} ödenmemiş fatura">{if $ixirUnpaidCount > 99}99+{else}{$ixirUnpaidCount}{/if}</span>
+     {/if}
     </a>
     <div class="ixp-tab-menu" role="menu">
-     <a href="{$ixpInvoices}" {if $templatefile == 'clientareainvoices'} class="is-current" {/if}><i class="fas fa-file-invoice" aria-hidden="true"></i>Faturalarım</a>
+     <a href="{$ixpInvoices}" {if $templatefile == 'clientareainvoices'} class="is-current" {/if}><i class="fas fa-file-invoice" aria-hidden="true"></i>Faturalarım{if $ixirUnpaidCount > 0}<span class="ixp-tab-count" aria-label="{$ixirUnpaidCount} ödenmemiş fatura" title="{$ixirUnpaidCount} ödenmemiş fatura">{if $ixirUnpaidCount > 99}99+{else}{$ixirUnpaidCount}{/if}</span>{/if}</a>
      <a href="{$WEB_ROOT}/clientarea.php?action=addfunds" {if $templatefile == 'clientareaaddfunds'} class="is-current" {/if}><i class="fas fa-wallet" aria-hidden="true"></i>Kredi Ekle</a>
      <a href="{$WEB_ROOT}/clientarea.php?action=masspay&amp;all=true" {if $templatefile == 'masspay'} class="is-current" {/if}><i class="fas fa-credit-card" aria-hidden="true"></i>Toplu Ödeme</a>
     </div>
