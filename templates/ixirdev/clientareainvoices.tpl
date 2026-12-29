@@ -161,7 +161,7 @@
     </a>
     <a class="ixp-inv-method" href="{$WEB_ROOT}/clientarea.php?action=addfunds">
      <span class="ixp-inv-method-icon is-green"><i class="fas fa-wallet" aria-hidden="true"></i></span>
-     <span><strong>Bakiye Ekle</strong><small>Hesabınıza bakiye ekleyerek otomatik ödeme yapın.</small></span>
+     <span><strong>Kredi Ekle</strong><small>Hesabınıza kredi ekleyerek otomatik ödeme yapın.</small></span>
     </a>
     <a class="ixp-inv-method" href="{$WEB_ROOT}/bankahesaplari">
      <span class="ixp-inv-method-icon is-teal"><i class="fas fa-university" aria-hidden="true"></i></span>
