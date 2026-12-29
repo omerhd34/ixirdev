@@ -153,6 +153,14 @@ function ixir_friendly_domain_cart($path, $query, $fragment)
     return null;
 }
 
+function ixir_short_suffix($from, $suffix)
+{
+    if ($from === '/announcements' && preg_match('#^/\d+(?=/|$)#', $suffix, $match)) {
+        return $match[0];
+    }
+    return $suffix;
+}
+
 function ixir_make_friendly($url)
 {
     if ($url === '' || $url === '#' || strpos($url, 'javascript:') === 0 || strpos($url, 'mailto:') === 0 || strpos($url, 'tel:') === 0) {
@@ -266,7 +274,7 @@ function ixir_make_friendly($url)
         }
         foreach ($maps['rp'] as $from => $to) {
             if (strpos($rp, $from . '/') === 0) {
-                $suffix = substr($rp, strlen($from));
+                $suffix = ixir_short_suffix($from, substr($rp, strlen($from)));
                 return ixir_build_url($to . $suffix, $rest, $fragment);
             }
         }
@@ -299,7 +307,7 @@ function ixir_make_friendly($url)
         if ($action === 'domaindetails' && !empty($params['id'])) {
             $id = (int) $params['id'];
             $rest = ixir_query_without($query, ['action', 'id']);
-            return ixir_build_url('musteri-paneli/alan-adi/' . $id, $rest, $fragment);
+            return ixir_build_url('musteri-paneli/alan-adlari/' . $id, $rest, $fragment);
         }
         if ($action !== '' && isset($maps['clientarea_actions'][$action])) {
             $rest = ixir_query_without($query, ['action']);
@@ -368,7 +376,7 @@ function ixir_make_friendly($url)
     }
     foreach ($maps['rp'] as $from => $to) {
         if ($from !== '/' && strpos($relative, $from . '/') === 0) {
-            return ixir_build_url($to . substr($relative, strlen($from)), $query, $fragment);
+            return ixir_build_url($to . ixir_short_suffix($from, substr($relative, strlen($from))), $query, $fragment);
         }
     }
 

@@ -38,6 +38,9 @@ RewriteRule ^hesap/guvenlik/?$ ixir-route.php?ixir_rp=user-security [L,QSA]
 
 # Müşteri paneli
 RewriteRule ^musteri-paneli/hizmet/([0-9]+)/?$ clientarea.php?action=productdetails&id=$1 [L,QSA]
+RewriteRule ^musteri-paneli/alan-adlari/([0-9]+)/?$ clientarea.php?action=domaindetails&id=$1 [L,QSA]
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteRule ^musteri-paneli/alan-adi/([0-9]+)/?$ /musteri-paneli/alan-adlari/$1 [R=301,L,QSA]
 RewriteRule ^musteri-paneli/alan-adi/([0-9]+)/?$ clientarea.php?action=domaindetails&id=$1 [L,QSA]
 RewriteRule ^musteri-paneli/hizmetler/?$ clientarea.php?action=services [L,QSA]
 RewriteRule ^musteri-paneli/alan-adlari/?$ clientarea.php?action=domains [L,QSA]
@@ -80,6 +83,8 @@ RewriteRule ^destek/talep/?$ viewticket.php [L,QSA]
 RewriteRule ^destek/?$ supporttickets.php [L,QSA]
 RewriteRule ^bilgi-bankasi/(.+)$ ixir-route.php?ixir_rp=knowledgebase&ixir_suffix=$1 [L,QSA]
 RewriteRule ^bilgi-bankasi/?$ ixir-route.php?ixir_rp=knowledgebase [L,QSA]
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteRule ^duyurular/([0-9]+)/.+$ duyurular/$1 [R=301,L,QSA]
 RewriteRule ^duyurular/(.+)$ ixir-route.php?ixir_rp=announcements&ixir_suffix=$1 [L,QSA]
 RewriteRule ^duyurular/?$ ixir-route.php?ixir_rp=announcements [L,QSA]
 RewriteRule ^dosyalar/([0-9]+)/([^/]*)$ downloads.php?action=displaycat&catid=$1 [L,NC]

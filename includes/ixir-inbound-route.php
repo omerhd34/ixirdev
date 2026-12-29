@@ -156,6 +156,10 @@ function ixir_apply_inbound_route()
         return false;
     }
 
+    if ($key === 'announcements' && ctype_digit($suffix)) {
+        $suffix .= '/duyuru.html';
+    }
+
     $whmcsPath = $routes[$key];
     if ($suffix !== '' && $key !== 'store-plan') {
         $whmcsPath = ($key === 'password-reset')
