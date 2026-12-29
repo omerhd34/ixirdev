@@ -22,7 +22,7 @@
    <span class="ixir-renew-empty-icon" aria-hidden="true"><i class="fas fa-globe"></i></span>
    <h2>Yenilenecek alan adı yok</h2>
    <p>Hesabınızda yenilemeye açık bir alan adı bulunmuyor.</p>
-   <a href="{$WEB_ROOT}/musteri-paneli/alan-adlari">Alan Adlarıma Dön</a>
+   <a href="{$WEB_ROOT}/musteri-paneli/alan-adlari"><i class="fas fa-arrow-left" aria-hidden="true"></i> Alan Adlarıma Dön</a>
   </div>
  {else}
   {if $totalResults < $totalDomainCount}

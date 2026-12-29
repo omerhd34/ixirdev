@@ -516,6 +516,7 @@ body:has(#order-standard_cart.ixir-renew) .main-content {
 #order-standard_cart.ixir-renew .ixir-renew-empty a {
  display: inline-flex;
  align-items: center;
+ gap: 8px;
  height: 44px;
  padding: 0 16px;
  border-radius: 12px;
