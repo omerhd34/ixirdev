@@ -30,7 +30,31 @@
   })();
  {/literal}
 </script>
-<link href="{$WEB_ROOT}/templates/{$template}/css/common.css?v={$versionHash}-r5" rel="stylesheet">
+<link href="{$WEB_ROOT}/templates/{$template}/css/common.css?v={$versionHash}-r6" rel="stylesheet">
+<script>
+ {literal}
+  (function() {
+   var usedPointer = false;
+
+   function releaseFocus() {
+    var el = document.activeElement;
+    if (usedPointer && el && el.matches('a, button, [role="button"], input[type="submit"], input[type="button"]')) {
+     el.blur();
+    }
+   }
+   document.addEventListener('pointerdown', function() {
+    usedPointer = true;
+   }, true);
+   document.addEventListener('keydown', function(e) {
+    if (e.key === 'Tab') usedPointer = false;
+   }, true);
+   window.addEventListener('pagehide', releaseFocus);
+   document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') releaseFocus();
+   });
+  })();
+ {/literal}
+</script>
 <link href="{$WEB_ROOT}/templates/{$template}/components/header/header.css?v={$versionHash}-r49" rel="stylesheet">
 {if $templatefile == 'homepage'}
  <link href="{$WEB_ROOT}/templates/{$template}/components/home/news-bar/news-bar.css?v={$versionHash}-r12"
