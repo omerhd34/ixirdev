@@ -167,7 +167,7 @@
 
             <div class="pull-right btn-group btn-group-sm hidden-print">
                 <a href="javascript:window.print()" class="btn btn-default"><i class="fas fa-print"></i> {$LANG.print}</a>
-                <a href="dl.php?type=q&amp;id={$quoteid}" class="btn btn-default"><i class="fas fa-download"></i> {$LANG.invoicesdownload}</a>
+                <a href="{$WEB_ROOT}/dl.php?type=q&amp;id={$quoteid}" class="btn btn-default"><i class="fas fa-download"></i> {$LANG.invoicesdownload}</a>
             </div>
 
         {/if}

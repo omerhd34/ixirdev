@@ -165,7 +165,7 @@
                             {else}
                                 <li>
                                     <i class="far fa-file"></i>
-                                    <a href="dl.php?type={if $reply.id}ar&id={$reply.id}{else}a&id={$id}{/if}&i={$num}">
+                                    <a href="{$WEB_ROOT}/dl.php?type={if $reply.id}ar&id={$reply.id}{else}a&id={$id}{/if}&i={$num}">
                                         {$attachment}
                                     </a>
                                 </li>

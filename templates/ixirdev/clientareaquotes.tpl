@@ -38,7 +38,7 @@
                     <td><span class="hidden">{$quote.normalisedValidUntil}</span>{$quote.validuntil}</td>
                     <td><span class="label status status-{$quote.stageClass}">{$quote.stage}</span></td>
                     <td class="text-center">
-                        <form method="submit" action="dl.php">
+                        <form method="submit" action="{$WEB_ROOT}/dl.php">
                             <input type="hidden" name="type" value="q" />
                             <input type="hidden" name="id" value="{$quote.id}" />
                             <button type="submit" class="btn btn-default btn-sm"><i class="fas fa-download"></i> {$LANG.quotedownload}</button>
