@@ -487,6 +487,101 @@ function ixir_checkout_client_id()
     return $clientId;
 }
 
+function ixir_checkout_has_value($value)
+{
+    if (!is_array($value)) {
+        return !empty($value);
+    }
+    foreach ($value as $item) {
+        if (ixir_checkout_has_value($item)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function ixir_checkout_log_native($reason)
+{
+    if (!function_exists('logActivity')) {
+        return;
+    }
+    $cart = (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) ? $_SESSION['cart'] : [];
+    $shape = [];
+    foreach ($cart as $key => $value) {
+        if (!ixir_checkout_has_value($value)) {
+            continue;
+        }
+        if (!is_array($value) || stripos((string) $key, 'renewals') === false) {
+            $shape[$key] = is_array($value) ? count($value) : gettype($value);
+            continue;
+        }
+        foreach ($value as $id => $item) {
+            $shape[$key][$id] = is_array($item) ? array_keys($item) : (is_scalar($item) ? $item : gettype($item));
+        }
+    }
+    logActivity('İxir ödeme: havale siparişi WHMCS adımına bırakıldı (' . $reason . ') ' . json_encode($shape, JSON_UNESCAPED_UNICODE));
+}
+
+function ixir_checkout_domain_renewals($clientId)
+{
+    $cart = (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) ? $_SESSION['cart'] : [];
+    $lists = [];
+    foreach ($cart as $key => $value) {
+        $name = strtolower((string) $key);
+        if (strpos($name, 'renewals') === false || !ixir_checkout_has_value($value)) {
+            continue;
+        }
+        if (!is_array($value)) {
+            return null;
+        }
+        if (array_intersect_key($value, ['domains' => 1, 'services' => 1, 'addons' => 1])) {
+            $rest = $value;
+            unset($rest['domains']);
+            if (ixir_checkout_has_value($rest)) {
+                return null;
+            }
+            $value = (array) ($value['domains'] ?? []);
+        } elseif ($name !== 'renewals' && $name !== 'domainrenewals') {
+            return null;
+        }
+        $lists[] = $value;
+    }
+    $years = [];
+    foreach ($lists as $list) {
+        foreach ($list as $domainId => $period) {
+            if (is_array($period)) {
+                $period = $period['period'] ?? $period['regperiod'] ?? null;
+            }
+            if ((int) $domainId <= 0 || !is_numeric($period) || (int) $period <= 0) {
+                return null;
+            }
+            $years[(int) $domainId] = (int) $period;
+        }
+    }
+    if (!$years) {
+        return [];
+    }
+
+    try {
+        $names = \WHMCS\Database\Capsule::table('tbldomains')
+            ->where('userid', (int) $clientId)
+            ->whereIn('id', array_keys($years))
+            ->pluck('domain', 'id');
+    } catch (\Throwable $e) {
+        return null;
+    }
+
+    $renewals = [];
+    foreach ($years as $domainId => $period) {
+        $name = strtolower(trim((string) ($names[$domainId] ?? '')));
+        if ($name === '' || isset($renewals[$name])) {
+            return null;
+        }
+        $renewals[$name] = $period;
+    }
+    return $renewals;
+}
+
 function ixir_checkout_build_addorder_payload($paymentMethod)
 {
     $clientId = ixir_checkout_client_id();
@@ -497,7 +592,8 @@ function ixir_checkout_build_addorder_payload($paymentMethod)
     $cart = (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) ? $_SESSION['cart'] : [];
     $products = (isset($cart['products']) && is_array($cart['products'])) ? $cart['products'] : [];
     $domains = (isset($cart['domains']) && is_array($cart['domains'])) ? $cart['domains'] : [];
-    if (!$products && !$domains) {
+    $renewals = ixir_checkout_domain_renewals($clientId);
+    if ($renewals === null || (!$products && !$domains && !$renewals)) {
         return null;
     }
 
@@ -585,7 +681,12 @@ function ixir_checkout_build_addorder_payload($paymentMethod)
             }
         }
     }
-    $payload['domain'] = $domainNames;
+    if ($domainNames) {
+        $payload['domain'] = $domainNames;
+    }
+    if ($renewals) {
+        $payload['domainrenewals'] = $renewals;
+    }
     for ($i = 1; $i <= 5; $i++) {
         if (!empty($cart['ns' . $i])) {
             $payload['nameserver' . $i] = (string) $cart['ns' . $i];
@@ -602,12 +703,10 @@ function ixir_checkout_build_addorder_payload($paymentMethod)
 function ixir_checkout_cart_needs_native()
 {
     $cart = (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) ? $_SESSION['cart'] : [];
-    foreach (array_diff_key($cart, array_flip(['products', 'domains'])) as $key => $value) {
-        if (($key === 'addons' || stripos((string) $key, 'renewals') !== false) && !empty($value)) {
-            return true;
-        }
+    if (ixir_checkout_has_value($cart['addons'] ?? [])) {
+        return true;
     }
-    return false;
+    return ixir_checkout_domain_renewals(ixir_checkout_client_id()) === null;
 }
 
 function ixir_checkout_terms_missing()
@@ -781,7 +880,12 @@ add_hook('ShoppingCartValidateCheckout', 999, function ($vars) {
         return 'Oturum bulunamadi. Lutfen tekrar giris yapin.';
     }
 
-    if (ixir_checkout_cart_needs_native() || ixir_checkout_terms_missing()) {
+    if (ixir_checkout_cart_needs_native()) {
+        ixir_checkout_log_native('sepet içeriği');
+        return [];
+    }
+    if (ixir_checkout_terms_missing()) {
+        ixir_checkout_log_native('sözleşme onayı yok');
         return [];
     }
 
