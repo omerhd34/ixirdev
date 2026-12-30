@@ -1,10 +1,8 @@
 <?php
 
-# Logo
-if (file_exists(ROOTDIR.'/assets/img/logo.png')) $pdf->Image(ROOTDIR.'/assets/img/logo.png', 20, 25, 75);
-elseif (file_exists(ROOTDIR.'/assets/img/logo.jpg')) $pdf->Image(ROOTDIR.'/assets/img/logo.jpg', 20, 25, 75);
-elseif (file_exists(ROOTDIR.'/assets/img/logo.jpeg')) $pdf->Image(ROOTDIR.'/assets/img/logo.jpeg', 20, 25, 75);
-else $pdf->Image(ROOTDIR.'/assets/img/placeholder.png', 20, 25, 75);
+$pdfFont = 'dejavusans';
+
+$pdf->Image(ROOTDIR . '/templates/ixirdev/img/logo-pdf.png', 15, 25, 60);
 
 # Company Details
 $pdf->SetFont($pdfFont,'',13);
@@ -50,13 +48,13 @@ if ($clientsdetails["address2"]) {
     $pdf->Cell(0,4,$clientsdetails["address2"],0,1,'L');
 }
 $pdf->Cell(0,4,$clientsdetails["city"].', '.$clientsdetails["state"].', '.$clientsdetails["postcode"],0,1,'L');
-$pdf->Cell(0,4,$clientsdetails["country"],0,1,'L');
+$pdf->Cell(0,4,in_array($clientsdetails["country"], ['Turkey', 'TR'], true) ? 'Türkiye' : $clientsdetails["country"],0,1,'L');
 
 $pdf->Ln(10);
 
 if ($proposal) {
     $pdf->SetFont($pdfFont,'',9);
-    $pdf->MultiCell(170,5,$proposal);
+    $pdf->MultiCell(170,5,$proposal,0,'L');
     $pdf->Ln(10);
 }
 
@@ -90,12 +88,12 @@ $tblhtml .= '
     </tr>';
 if ($taxlevel1['rate']>0) $tblhtml .= '
     <tr height="30" bgcolor="#efefef" style="font-weight:bold;">
-        <td align="right" colspan="4">'.$taxlevel1['name'].' @ '.$taxlevel1['rate'].'%</td>
+        <td align="right" colspan="4">'.$taxlevel1['name'].' (%'.($taxlevel1['rate'] + 0).')</td>
         <td align="center">'.$tax1.'</td>
     </tr>';
 if ($taxlevel2['rate']>0) $tblhtml .= '
     <tr height="30" bgcolor="#efefef" style="font-weight:bold;">
-        <td align="right" colspan="4">'.$taxlevel2['name'].' @ '.$taxlevel2['rate'].'%</td>
+        <td align="right" colspan="4">'.$taxlevel2['name'].' (%'.($taxlevel2['rate'] + 0).')</td>
         <td align="center">'.$tax2.'</td>
     </tr>';
 $tblhtml .= '
@@ -110,5 +108,5 @@ $pdf->writeHTML($tblhtml, true, false, false, false, '');
 if ($notes) {
     $pdf->Ln(6);
     $pdf->SetFont($pdfFont,'',8);
-    $pdf->MultiCell(170,5,$_LANG['invoicesnotes'].": $notes");
+    $pdf->MultiCell(170,5,$_LANG['invoicesnotes'].": $notes",0,'L');
 }

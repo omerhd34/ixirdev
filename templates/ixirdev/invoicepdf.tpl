@@ -1,15 +1,9 @@
 <?php
 
-# Logo
-$logoFilename = 'placeholder.png';
-if (file_exists(ROOTDIR . '/assets/img/logo.png')) {
-    $logoFilename = 'logo.png';
-} elseif (file_exists(ROOTDIR . '/assets/img/logo.jpg')) {
-    $logoFilename = 'logo.jpg';
-} elseif (file_exists(ROOTDIR . '/assets/img/logo.jpeg')) {
-    $logoFilename = 'logo.jpeg';
-}
-$pdf->Image(ROOTDIR . '/assets/img/' . $logoFilename, 15, 25, 75);
+$pdfFont = 'dejavusans';
+$isTurkish = Lang::trans('invoicespaid') === 'Ödendi';
+
+$pdf->Image(ROOTDIR . '/templates/ixirdev/img/logo-pdf.png', 15, 25, 60);
 
 # Invoice Status
 $pdf->SetXY(0, 0);
@@ -37,11 +31,14 @@ if ($status == 'Draft') {
     $pdf->SetFillColor(223, 85, 74);
     $pdf->SetDrawColor(171, 49, 43);
 }
-if ($status == 'Payment Pending'){
-$pdf->Cell(100, 18, strtoupper(Lang::trans('invoices' . str_replace(' ', '', $status))), 'TB', 0, 'C', '1');
-} else {
-$pdf->Cell(100, 18, strtoupper(Lang::trans('invoices' . strtolower($status))), 'TB', 0, 'C', '1');
+$statusKey = $status == 'Payment Pending' ? str_replace(' ', '', $status) : strtolower($status);
+$statusText = Lang::trans('invoices' . $statusKey);
+if ($isTurkish) {
+    $statusText = strtr($statusText, ['i' => 'İ', 'ı' => 'I']);
 }
+$statusText = mb_strtoupper($statusText, 'UTF-8');
+$pdf->SetFontSize(28 * min(1, 52 / $pdf->GetStringWidth($statusText)));
+$pdf->Cell(100, 18, $statusText, 'TB', 0, 'C', '1');
 $pdf->StopTransform();
 $pdf->SetTextColor(0);
 
@@ -68,7 +65,8 @@ $pdf->Ln(5);
 
 $pdf->SetFont($pdfFont, 'B', 15);
 $pdf->SetFillColor(239);
-$pdf->Cell(0, 8, $pagetitle, 0, 1, 'L', '1');
+$invoiceLabel = Lang::trans('invoicenumber');
+$pdf->Cell(0, 8, $isTurkish ? str_replace($invoiceLabel, $invoiceLabel . ': ', $pagetitle) : $pagetitle, 0, 1, 'L', '1');
 $pdf->SetFont($pdfFont, '', 10);
 $pdf->Cell(0, 6, Lang::trans('invoicesdatecreated') . ': ' . $datecreated, 0, 1, 'L', '1');
 $pdf->Cell(0, 6, Lang::trans('invoicesdatedue') . ': ' . $duedate, 0, 1, 'L', '1');
@@ -92,7 +90,7 @@ if ($clientsdetails["address2"]) {
     $pdf->Cell(0, 4, $clientsdetails["address2"], 0, 1, 'L');
 }
 $pdf->Cell(0, 4, $clientsdetails["city"] . ", " . $clientsdetails["state"] . ", " . $clientsdetails["postcode"], 0, 1, 'L');
-$pdf->Cell(0, 4, $clientsdetails["country"], 0, 1, 'L');
+$pdf->Cell(0, 4, $isTurkish && in_array($clientsdetails["country"], ['Turkey', 'TR'], true) ? 'Türkiye' : $clientsdetails["country"], 0, 1, 'L');
 if (array_key_exists('tax_id', $clientsdetails) && $clientsdetails['tax_id']) {
     $pdf->Cell(0, 4, $taxIdLabel . ': ' . $clientsdetails['tax_id'], 0, 1, 'L');
 }
@@ -125,14 +123,14 @@ $tblhtml .= '
 if ($taxname) {
     $tblhtml .= '
     <tr height="30" bgcolor="#efefef" style="font-weight:bold;">
-        <td align="right">' . $taxrate . '% ' . $taxname . '</td>
+        <td align="right">' . ($isTurkish ? $taxname . ' (%' . ($taxrate + 0) . ')' : $taxrate . '% ' . $taxname) . '</td>
         <td align="center">' . $tax . '</td>
     </tr>';
 }
 if ($taxname2) {
     $tblhtml .= '
     <tr height="30" bgcolor="#efefef" style="font-weight:bold;">
-        <td align="right">' . $taxrate2 . '% ' . $taxname2 . '</td>
+        <td align="right">' . ($isTurkish ? $taxname2 . ' (%' . ($taxrate2 + 0) . ')' : $taxrate2 . '% ' . $taxname2) . '</td>
         <td align="center">' . $tax2 . '</td>
     </tr>';
 }
@@ -196,7 +194,7 @@ $pdf->writeHTML($tblhtml, true, false, false, false, '');
 if ($notes) {
     $pdf->Ln(5);
     $pdf->SetFont($pdfFont, '', 8);
-    $pdf->MultiCell(170, 5, Lang::trans('invoicesnotes') . ': ' . $notes);
+    $pdf->MultiCell(170, 5, Lang::trans('invoicesnotes') . ': ' . $notes, 0, 'L');
 }
 
 # Generation Date
