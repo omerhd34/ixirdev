@@ -8,7 +8,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
  <link href="{assetPath file='all.min.css'}?v={$versionHash}" rel="stylesheet">
  <link href="{$WEB_ROOT}/assets/css/fontawesome-all.min.css" rel="stylesheet">
- <link href="{assetPath file='invoice.css'}?v={$versionHash}-ixir4" rel="stylesheet">
+ <link href="{assetPath file='invoice.css'}?v={$versionHash}-ixir6" rel="stylesheet">
  <script>var whmcsBaseUrl = "{$WEB_ROOT}";</script>
  <script src="{assetPath file='scripts.min.js'}?v={$versionHash}"></script>
 </head>
@@ -25,7 +25,6 @@
   <header class="ixir-invoice-topbar hidden-print">
    <a href="{$WEB_ROOT}/musteri-paneli/faturalar" class="ixir-invoice-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Faturalarım</a>
    <div class="ixir-invoice-topbar-actions">
-    <a href="dl.php?type=i&amp;id={$invoiceid}" class="ixir-invoice-btn is-ghost"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a>
     <a href="javascript:window.print()" class="ixir-invoice-btn is-ghost"><i class="fas fa-print" aria-hidden="true"></i> Yazdır</a>
    </div>
   </header>
@@ -62,11 +61,9 @@
      <div class="ixir-invoice-bank">
       <p class="ixir-invoice-bank-note">
        Havale yaptıysanız <a href="{$WEB_ROOT}/musteri-paneli">Ödeme Bildirimi</a> yapın.
-       Online öderseniz fatura otomatik ödenir.
-       <a href="{$WEB_ROOT}/kurumsal/banka-hesaplarimiz">Banka Hesaplarımız</a>
+       Online öderseniz fatura otomatik ödenir. Referans Numarası: <strong>{$invoiceid}</strong>
       </p>
-      <div class="ixir-invoice-ref">Referans Numarası: <strong>{$invoiceid}</strong></div>
-
+      
       <article class="ixir-invoice-bank-card">
        <div class="ixir-invoice-bank-card-top">
         <img src="{$WEB_ROOT}/templates/{$template}/img/garanti.png" alt="Garanti BBVA" width="110" height="28">
@@ -178,17 +175,17 @@
        {$clientsdetails.firstname} {$clientsdetails.lastname}<br>
        {if $clientsdetails.address1}{$clientsdetails.address1}{if $clientsdetails.address2}, {$clientsdetails.address2}{/if}<br>{/if}
        {if $clientsdetails.city}{$clientsdetails.city}{if $clientsdetails.state}, {$clientsdetails.state}{/if}{if $clientsdetails.postcode} {$clientsdetails.postcode}{/if}<br>{/if}
-       {$clientsdetails.country}
+       {if $clientsdetails.country eq 'Turkey' or $clientsdetails.country eq 'TR'}Türkiye{else}{$clientsdetails.country}{/if}
        {if $clientsdetails.tax_id}<br>{$taxIdLabel}: {$clientsdetails.tax_id}{/if}
       </address>
     </div>
     <div class="ixir-invoice-totals">
       <div><span>Ara Toplam</span><strong>{$subtotal}</strong></div>
       {if $taxname}
-       <div><span>{$taxrate}% Vergi</span><strong>{$tax}</strong></div>
+       <div><span>{$taxname} (%{$taxrate+0})</span><strong>{$tax}</strong></div>
       {/if}
       {if $taxname2}
-       <div><span>{$taxrate2}% {$taxname2}</span><strong>{$tax2}</strong></div>
+       <div><span>{$taxname2} (%{$taxrate2+0})</span><strong>{$tax2}</strong></div>
       {/if}
       <div><span>Kredi</span><strong>{$credit}</strong></div>
       <div class="is-grand"><span>Toplam</span><strong>{$total}</strong></div>

@@ -159,13 +159,139 @@ body.ixir-invoice-page {
  letter-spacing: -0.02em;
 }
 
+.ixir-invoice-gateway-select {
+ margin: 0 0 14px;
+}
+
 .ixir-invoice-gateway-select select,
-.ixir-invoice-gateway-select .form-control {
+.ixir-invoice-gateway-select select.form-control {
+ display: block;
  width: 100%;
- max-width: 420px;
- height: 44px;
- border-radius: 10px;
- border-color: #c7d7f5;
+ max-width: 425px;
+ height: 50px;
+ margin: 0;
+ padding: 0 42px 0 16px;
+ border: 1px solid #d7e0ec;
+ border-radius: 12px;
+ background: #fff
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237d8b9c' d='M1.2 1.4 6 6.2l4.8-4.8 1.2 1.2L6 8.6 0 2.6z'/%3E%3C/svg%3E")
+  no-repeat right 16px center;
+ box-shadow: none;
+ color: #1d2a3a;
+ font-size: 15px;
+ font-weight: 600;
+ appearance: none;
+ cursor: pointer;
+ transition:
+  border-color 0.15s ease,
+  box-shadow 0.15s ease;
+}
+
+.ixir-invoice-gateway-select select:hover {
+ border-color: #a9bfe8;
+}
+
+.ixir-invoice-gateway-select select:focus {
+ border-color: #d7e0ec;
+ outline: none;
+ box-shadow: none;
+}
+
+.ixir-invoice-gateway-select select:focus-visible {
+ border-color: #3a6fe0;
+ box-shadow: 0 0 0 4px rgba(58, 111, 224, 0.12);
+}
+
+@supports (appearance: base-select) {
+ .ixir-invoice-gateway-select select,
+ .ixir-invoice-gateway-select select.form-control,
+ .ixir-invoice-gateway-select select::picker(select) {
+  appearance: base-select;
+ }
+
+ .ixir-invoice-gateway-select select,
+ .ixir-invoice-gateway-select select.form-control {
+  display: flex;
+  align-items: center;
+ }
+
+ .ixir-invoice-gateway-select select::picker-icon {
+  display: none;
+ }
+
+ .ixir-invoice-gateway-select select:open {
+  border-color: #3a6fe0;
+  box-shadow: 0 0 0 4px rgba(58, 111, 224, 0.12);
+ }
+
+ .ixir-invoice-gateway-select select::picker(select) {
+  margin-block: 6px;
+  padding: 6px;
+  border: 1px solid #e3ebf4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(20, 40, 80, 0.16);
+ }
+
+ .ixir-invoice-gateway-select option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 10px;
+  background: transparent;
+  color: #314155;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+ }
+
+ .ixir-invoice-gateway-select option + option {
+  margin-top: 2px;
+ }
+
+ .ixir-invoice-gateway-select option::before {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #e8efff;
+  color: #3a6fe0;
+  content: "\f09d";
+  font-family: "Font Awesome 5 Pro";
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 34px;
+  text-align: center;
+ }
+
+ .ixir-invoice-gateway-select option[value="banktransfer"]::before {
+  content: "\f19c";
+ }
+
+ .ixir-invoice-gateway-select option:hover,
+ .ixir-invoice-gateway-select option:focus-visible {
+  outline: 0;
+  background: #f3f7ff;
+  color: #2f62d6;
+ }
+
+ .ixir-invoice-gateway-select option:checked {
+  background: #e8f0ff;
+  color: #234fb8;
+  font-weight: 700;
+ }
+
+ .ixir-invoice-gateway-select option:checked::before {
+  background: #3a6fe0;
+  color: #fff;
+ }
+
+ .ixir-invoice-gateway-select option::checkmark {
+  order: 1;
+  margin-left: auto;
+  color: #3a6fe0;
+ }
 }
 
 .ixir-invoice-method-name {
@@ -185,12 +311,6 @@ body.ixir-invoice-page {
 .ixir-invoice-bank-note a {
  color: var(--ixir-inv-blue);
  font-weight: 650;
-}
-
-.ixir-invoice-ref {
- margin: 0 0 14px;
- font-size: 14px;
- color: var(--ixir-inv-ink);
 }
 
 .ixir-invoice-bank-card {
