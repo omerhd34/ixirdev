@@ -238,6 +238,26 @@ function ixir_cart_addon_cycle_price($addonId, $productCycle, $currencyId = 0, $
     ];
 }
 
+function ixir_cart_has_renewals($vars)
+{
+    $types = (isset($vars['renewalsByType']) && is_array($vars['renewalsByType'])) ? $vars['renewalsByType'] : [];
+    foreach (['services', 'addons', 'domains'] as $type) {
+        if (!empty($types[$type])) {
+            return true;
+        }
+    }
+    return !empty($vars['renewals']);
+}
+
+function ixir_cart_money_total($amount, $sample = '')
+{
+    $plain = ixir_cart_money_format($amount, $sample);
+    if (!preg_match('/^([^\d\-]*)-?[\d.,]*\d(.*)$/us', trim((string) $sample), $match)) {
+        return $plain;
+    }
+    return $match[1] . $plain . $match[2];
+}
+
 add_hook('ClientAreaPageCart', 80, function ($vars) {
     $file = strtolower((string) ($vars['templatefile'] ?? ''));
     if ($file !== '' && $file !== 'viewcart' && strpos($file, 'viewcart') === false) {
@@ -245,7 +265,7 @@ add_hook('ClientAreaPageCart', 80, function ($vars) {
     }
 
     $products = (isset($vars['products']) && is_array($vars['products'])) ? $vars['products'] : [];
-    if (!$products && empty($vars['domains']) && empty($vars['addons'])) {
+    if (!$products && empty($vars['domains']) && empty($vars['addons']) && !ixir_cart_has_renewals($vars)) {
         return [];
     }
 
@@ -335,9 +355,9 @@ add_hook('ClientAreaPageCart', 80, function ($vars) {
     }
 
     $out = [
-        'subtotal' => ixir_cart_money_format($subtotal, $sample),
-        'taxtotal' => ixir_cart_money_format($tax, $sample),
-        'total' => ixir_cart_money_format($total, $sample),
+        'subtotal' => ixir_cart_money_total($subtotal, $sample),
+        'taxtotal' => ixir_cart_money_total($tax, $sample),
+        'total' => ixir_cart_money_total($total, $sample),
     ];
     if ($tax > 0 && (empty($vars['taxrate']) || !is_numeric($vars['taxrate']) || (float) $vars['taxrate'] <= 0)) {
         $out['taxrate'] = round($rate * 100, 2);
