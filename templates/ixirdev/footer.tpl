@@ -203,8 +203,9 @@
 
     function formatMoney(sample, value) {
      var commaDecimal = String(sample).lastIndexOf(',') > String(sample).lastIndexOf('.');
-     var fixed = value.toFixed(2).split('.');
-     return commaDecimal ? fixed[0] + ',' + fixed[1] : fixed[0] + '.' + fixed[1];
+     var fixed = Math.abs(value).toFixed(2).split('.');
+     var whole = fixed[0].replace(/\B(?=(\d{3})+(?!\d))/g, commaDecimal ? '.' : ',');
+     return (value < 0 ? '-' : '') + '₺' + whole + (commaDecimal ? ',' : '.') + fixed[1];
     }
 
     function taxRate() {
@@ -320,6 +321,7 @@
       var unit = parseMoney(priceEl.textContent);
       if (isNaN(unit)) continue;
       var sample = priceEl.textContent;
+      priceEl.textContent = formatMoney(sample, unit);
       if (kind === 'register' || kind === 'transfer' || kind === 'renew') {
        totalEl.textContent = formatMoney(sample, unit);
        continue;
@@ -333,6 +335,7 @@
        var addonCycleEl = addonRows[a].querySelector('.ixir-cart-cycle');
        var addonUnit = parseMoney(addonUnitEl ? addonUnitEl.textContent : '');
        if (isNaN(addonUnit)) continue;
+       addonUnitEl.textContent = formatMoney(addonUnitEl.textContent, addonUnit);
        if (addonRows[a].classList.contains('is-domain')) {
         if (addonTotalEl) addonTotalEl.textContent = formatMoney(addonUnitEl.textContent, addonUnit);
         group += addonUnit;
@@ -836,7 +839,7 @@
      var rate = taxRate();
      if (header) {
       header.innerHTML =
-       '<div class="ixir-cart-head"><span>Ürün/Seçenek</span><span>Açıklama</span><span>Kayıt Periyodu</span><span>Birim Fiyat (₺)</span><span>Toplam Fiyat (₺)</span><span></span></div>';
+       '<div class="ixir-cart-head"><span>Ürün/Seçenek</span><span>Açıklama</span><span>Kayıt Periyodu</span><span>Birim Fiyat</span><span>Toplam Fiyat</span><span></span></div>';
       var headEl = header.firstElementChild;
       if (headEl) list.insertBefore(headEl, list.firstChild);
       header.style.display = 'none';
@@ -1237,7 +1240,8 @@
      if (checkout) checkout.style.display = hasItems ? '' : 'none';
      if (emptyButton) emptyButton.style.display = hasItems ? '' : 'none';
      var title = document.querySelector('#order-standard_cart .header-lined h1');
-     if (title && !hasItems) title.setAttribute('data-count', '');
+     var rowCount = document.querySelectorAll('#order-standard_cart .ixir-cart-row').length;
+     if (title) title.setAttribute('data-count', rowCount ? rowCount + ' ürün' : '');
      syncMiniCart(doc);
      return true;
     }

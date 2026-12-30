@@ -61,6 +61,8 @@
        </div>
       {/if}
 
+      <div class="ixir-cart-layout">
+      <div class="ixir-cart-list">
       <form method="post" action="{$smarty.server.PHP_SELF}?a=view">
 
        {include file="orderforms/standard_cart/ixir-viewcart-items.tpl"}
@@ -207,37 +209,38 @@
       {/if}
      </div>
 
+     </div>
      {if $cartitems > 0}
       <div class="ixir-cart-checkout">
        <div class="ixir-cart-totals">
         <div class="ixir-cart-total-row">
-         <span>Ara Toplam (₺)</span>
+         <span>Ara Toplam</span>
          <span class="ixir-cart-total-sep">:</span>
          <span id="ixirSubtotal">{$subtotal}</span>
         </div>
         {if $promotioncode}
          <div class="ixir-cart-total-row">
-          <span>İndirim (₺)</span>
+          <span>İndirim</span>
           <span class="ixir-cart-total-sep">:</span>
           <span id="ixirDiscount">{$discount}</span>
          </div>
         {/if}
         {if $taxrate}
          <div class="ixir-cart-total-row">
-          <span>Vergi (₺)</span>
+          <span>{$taxname} (%{$taxrate+0})</span>
           <span class="ixir-cart-total-sep">:</span>
           <span id="ixirTax">{$taxtotal}</span>
          </div>
         {/if}
         {if $taxrate2}
          <div class="ixir-cart-total-row">
-          <span>Vergi (₺)</span>
+          <span>{$taxname2} (%{$taxrate2+0})</span>
           <span class="ixir-cart-total-sep">:</span>
           <span id="ixirTax2">{$taxtotal2}</span>
          </div>
         {/if}
         <div class="ixir-cart-total-row is-grand">
-         <span>Toplam Tutar (₺)</span>
+         <span>Toplam Tutar</span>
          <span class="ixir-cart-total-sep">:</span>
          <span id="ixirGrand">{$total}</span>
         </div>
@@ -245,6 +248,7 @@
        <a class="ixir-cart-pay ixir-cart-pay-all" href="{$WEB_ROOT}/sepet/odeme" title="Sepetteki tüm ürünleri öde"><span>Ödeme Yap</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
       </div>
      {/if}
+     </div>
 
     </div>
     <div class="secondary-cart-sidebar" id="scrollingPanelContainer">
@@ -270,13 +274,13 @@
          {/if}
          {if $taxrate}
           <div class="clearfix">
-           <span class="pull-left float-left">{$taxname} @ {$taxrate}%</span>
+           <span class="pull-left float-left">{$taxname} (%{$taxrate+0})</span>
            <span id="taxTotal1" class="pull-right float-right">{$taxtotal}</span>
           </div>
          {/if}
          {if $taxrate2}
           <div class="clearfix">
-           <span class="pull-left float-left">{$taxname2} @ {$taxrate2}%</span>
+           <span class="pull-left float-left">{$taxname2} (%{$taxrate2+0})</span>
            <span id="taxTotal2" class="pull-right float-right">{$taxtotal2}</span>
           </div>
          {/if}

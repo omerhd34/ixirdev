@@ -130,7 +130,7 @@
 {/if}
 <link href="{$WEB_ROOT}/templates/{$template}/components/footer/footer.css?v={$versionHash}-r48" rel="stylesheet">
 {if $templatefile == 'viewcart' && !$checkout}
- <link href="{$WEB_ROOT}/templates/{$template}/css/cart.css?v={$versionHash}-r62" rel="stylesheet">
+ <link href="{$WEB_ROOT}/templates/{$template}/css/cart.css?v={$versionHash}-r65" rel="stylesheet">
 {/if}
 {if $templatefile == 'viewcart' && $checkout}
  <link href="{$WEB_ROOT}/templates/{$template}/css/checkout.css?v={$versionHash}-r17" rel="stylesheet">

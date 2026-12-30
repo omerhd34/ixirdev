@@ -15,8 +15,8 @@
    <span>Ürün/Seçenek</span>
    <span>Açıklama</span>
    <span>Kayıt Periyodu</span>
-   <span>Birim Fiyat (₺)</span>
-   <span>Toplam Fiyat (₺)</span>
+   <span>Birim Fiyat</span>
+   <span>Toplam Fiyat</span>
    <span></span>
   </div>
 
