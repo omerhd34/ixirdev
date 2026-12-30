@@ -20,7 +20,7 @@
  </div>
 {/if}
 
-<div class="ixp-dd-pane" id="tabOverview">
+<div class="ixp-dd-pane" id="genel-bakis">
  {if $alerts}
   {foreach $alerts as $alert}
    {include file="$template/includes/alert.tpl" type=$alert.type msg="<strong>{$alert.title}</strong><br>{$alert.description}"}
@@ -34,32 +34,32 @@
  <section class="ixp-card" aria-labelledby="ixpDdInfo">
   <header class="ixp-card-head">
    <h2 id="ixpDdInfo"><i class="fas fa-info-circle" aria-hidden="true"></i> Alan Adı Bilgileri</h2>
+   {if $canDomainBeManaged && $renew}
+    <a class="ixp-btn ixp-btn--green" href="{routePath('domain-renewal', $domain)}"><i class="fas fa-sync-alt" aria-hidden="true"></i> Alan Adını Yenile</a>
+   {/if}
   </header>
   <dl class="ixp-dd-facts is-columns{if $lockstatus == "locked" || $lockstatus == "unlocked"} has-lock{/if}">
    <div><dt>{$LANG.clientareahostingdomain}</dt><dd>{$domain}</dd></div>
    <div><dt>{$LANG.clientareastatus}</dt><dd>{$status}</dd></div>
    <div><dt>Otomatik Yenileme</dt><dd><span class="ixp-dd-state is-{if $autorenew}on{else}off{/if}"><i class="fas {if $autorenew}fa-check-circle{else}fa-times-circle{/if}" aria-hidden="true"></i> {if $autorenew}{$LANG.domainsautorenewenabled}{else}{$LANG.domainsautorenewdisabled}{/if}</span></dd></div>
    {if $lockstatus == "locked" || $lockstatus == "unlocked"}
-    <div><dt>Transfer Kilidi</dt><dd><span class="ixp-dd-state is-{if $lockstatus == "locked"}on{else}off{/if}"><i class="fas {if $lockstatus == "locked"}fa-lock{else}fa-lock-open{/if}" aria-hidden="true"></i> {if $lockstatus == "locked"}{$LANG.domainsautorenewenabled}{else}{$LANG.domainsautorenewdisabled}{/if}</span></dd></div>
+    <div><dt>Registrar Kilidi</dt><dd><span class="ixp-dd-state is-{if $lockstatus == "locked"}on{else}off{/if}"><i class="fas {if $lockstatus == "locked"}fa-lock{else}fa-lock-open{/if}" aria-hidden="true"></i> {if $lockstatus == "locked"}{$LANG.domainsautorenewenabled}{else}{$LANG.domainsautorenewdisabled}{/if}</span></dd></div>
    {/if}
    <div><dt>{$LANG.clientareahostingregdate}</dt><dd>{$registrationdate}</dd></div>
    <div><dt>{$LANG.clientareahostingnextduedate}</dt><dd>{$nextduedate}</dd></div>
    <div><dt>Alan Adı Süresi Bitiş Tarihi</dt><dd>{if $ixirDomainInfo.expiry}{$ixirDomainInfo.expiry}{elseif $ixirDomainInfo.id}Henüz belirlenmedi{else}—{/if}</dd></div>
   </dl>
 
-  {if $canDomainBeManaged && ($renew || ($systemStatus == 'Active' && ($managementoptions.nameservers || $managementoptions.contacts || $managementoptions.locking)))}
+  {if $canDomainBeManaged && $systemStatus == 'Active' && ($managementoptions.nameservers || $managementoptions.contacts || $managementoptions.locking)}
    <div class="ixp-dd-actions">
-    {if $renew}
-     <a class="ixp-btn ixp-btn--green" href="{routePath('domain-renewal', $domain)}"><i class="fas fa-sync-alt" aria-hidden="true"></i> Alan Adını Yenile</a>
+    {if $managementoptions.nameservers}
+     <a class="ixp-btn ixp-btn--blue" href="#isim-sunuculari"><i class="fas fa-server" aria-hidden="true"></i> Nameserver Değiştir</a>
     {/if}
-    {if $systemStatus == 'Active' && $managementoptions.nameservers}
-     <a class="ixp-btn ixp-btn--blue" href="#tabNameservers"><i class="fas fa-server" aria-hidden="true"></i> Nameserver Değiştir</a>
-    {/if}
-    {if $systemStatus == 'Active' && $managementoptions.contacts}
+    {if $managementoptions.contacts}
      <a class="ixp-btn ixp-btn--ghost" href="{$WEB_ROOT}/clientarea.php?action=domaincontacts&amp;domainid={$domainid}"><i class="fas fa-address-card" aria-hidden="true"></i> İletişim Bilgilerini Güncelle</a>
     {/if}
-    {if $systemStatus == 'Active' && $managementoptions.locking}
-     <a class="ixp-btn ixp-btn--ghost" href="#tabReglock"><i class="fas fa-lock" aria-hidden="true"></i> Transfer Kilidi</a>
+    {if $managementoptions.locking}
+     <a class="ixp-btn ixp-btn--ghost" href="#transfer-kilidi"><i class="fas fa-lock" aria-hidden="true"></i> Registrar Kilidi</a>
     {/if}
    </div>
   {/if}
@@ -82,17 +82,32 @@
    <header class="ixp-card-head">
     <h2 id="ixpDdSsl"><i class="fas fa-shield-alt" aria-hidden="true"></i> {$LANG.sslState.sslStatus}</h2>
    </header>
-   <dl class="ixp-dd-facts">
-    <div{if $sslStatus->isInactive()} class="ssl-inactive"{/if}>
-     <dt>{$LANG.clientareastatus}</dt>
-     <dd class="ixp-dd-ssl"><img src="{$sslStatus->getImagePath()}" width="16" alt="" data-type="domain" data-domain="{$domain}" data-showlabel="1" class="{$sslStatus->getClass()}"> <span id="statusDisplayLabel" data-loading="{if $sslStatus->needsResync()}1{else}0{/if}" data-unknown="{$LANG.sslState.sslUnknown|escape}">{if !$sslStatus->needsResync()}{$sslStatus->getStatusDisplayLabel()}{else}{$LANG.loading}{/if}</span></dd>
-    </div>
-    {if $sslStatus->isActive() || $sslStatus->needsResync()}
-     <div><dt>SSL Sağlayıcı</dt><dd id="ssl-issuer">{if $sslStatus->issuerName}{$sslStatus->issuerName}{elseif $sslStatus->needsResync()}{$LANG.loading}{else}—{/if}</dd></div>
-     <div><dt>{$LANG.sslState.startDate}</dt><dd id="ssl-startdate">{if $sslStatus->startDate}{$sslStatus->startDate->toClientDateFormat()}{elseif $sslStatus->needsResync()}{$LANG.loading}{else}—{/if}</dd></div>
-     <div><dt>SSL Bitiş Tarihi</dt><dd id="ssl-expirydate">{if $sslStatus->expiryDate}{$sslStatus->expiryDate->toClientDateFormat()}{elseif $sslStatus->needsResync()}{$LANG.loading}{else}—{/if}</dd></div>
-    {/if}
-   </dl>
+   <div class="ixp-dd-table-wrap ixp-dd-ssl">
+    <table class="ixp-dd-table is-ssl">
+     <thead>
+      <tr>
+       <th scope="col">{$LANG.sslState.sslStatus}</th>
+       <th scope="col">SSL Sağlayıcı</th>
+       <th scope="col">{$LANG.sslState.startDate}</th>
+       <th scope="col">SSL Bitiş Tarihi</th>
+      </tr>
+     </thead>
+     <tbody>
+      <tr>
+       <td>
+        <span class="ixp-dd-ssl-badge{if !$sslStatus->needsResync()}{if $sslStatus->isActive()} is-on{elseif $sslStatus->isInactive()} is-off{/if}{/if}" id="ixpDdSslBadge">
+         {if $sslStatus->needsResync()}<img src="{$sslStatus->getImagePath()}" alt="" data-type="domain" data-domain="{$domain}" data-showlabel="1" class="{$sslStatus->getClass()}">{/if}
+         <i class="fas {if !$sslStatus->needsResync() && $sslStatus->isInactive()}fa-lock-open{else}fa-lock{/if}" aria-hidden="true"></i>
+         <span id="statusDisplayLabel" data-loading="{if $sslStatus->needsResync()}1{else}0{/if}" data-valid="Geçerli SSL Mevcut" data-unknown="{$LANG.sslState.sslUnknown|escape}">{if $sslStatus->needsResync()}{$LANG.loading}{elseif $sslStatus->isActive()}Geçerli SSL Mevcut{else}{$sslStatus->getStatusDisplayLabel()}{/if}</span>
+        </span>
+       </td>
+       <td id="ssl-issuer">{if $sslStatus->needsResync()}{$LANG.loading}{elseif $sslStatus->isActive() && $sslStatus->issuerName}{$sslStatus->issuerName}{else}—{/if}</td>
+       <td id="ssl-startdate">{if $sslStatus->needsResync()}{$LANG.loading}{elseif $sslStatus->isActive() && $sslStatus->startDate}{$sslStatus->startDate->toClientDateFormat()}{else}—{/if}</td>
+       <td id="ssl-expirydate">{if $sslStatus->needsResync()}{$LANG.loading}{elseif $sslStatus->isActive() && $sslStatus->expiryDate}{$sslStatus->expiryDate->toClientDateFormat()}{else}—{/if}</td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
   </section>
  {/if}
 
@@ -107,7 +122,8 @@
  {/foreach}
 </div>
 
-<div class="ixp-dd-pane" id="tabAutorenew" hidden>
+{if $ixirNavMap.tabAutorenew}
+<div class="ixp-dd-pane" id="otomatik-yenileme" hidden>
  {if $changeAutoRenewStatusSuccessful}
   {include file="$template/includes/alert.tpl" type="success" msg=$LANG.changessavedsuccessfully}
  {/if}
@@ -121,7 +137,7 @@
     <i class="fas fa-info-circle" aria-hidden="true"></i>
     <span>{if $autorenew}Alan adınız süresi dolmadan önce otomatik olarak yenilenecek ve faturalandırılacaktır. Hesabınızda kredi bakiyesi varsa ücret bakiyenizden düşülür.{else}Alan adınızı süresi dolmadan önce kendiniz yenilemeniz gerekir. Otomatik yenilemeyi açarsanız ve hesabınızda kredi bakiyesi varsa ücret bakiyenizden düşülür.{/if}</span>
    </div>
-   <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#tabAutorenew">
+   <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#otomatik-yenileme">
     <input type="hidden" name="id" value="{$domainid}">
     <input type="hidden" name="sub" value="autorenew">
     {if $autorenew}
@@ -135,8 +151,10 @@
   </div>
  </section>
 </div>
+{/if}
 
-<div class="ixp-dd-pane" id="tabNameservers" hidden>
+{if $ixirNavMap.tabNameservers}
+<div class="ixp-dd-pane" id="isim-sunuculari" hidden>
  {if $nameservererror}
   {include file="$template/includes/alert.tpl" type="error" msg=$nameservererror}
  {/if}
@@ -149,8 +167,10 @@
  {/if}
  {include file="$template/components/clientarea/domain-nameservers.tpl" ixirNsLocked=false}
 </div>
+{/if}
 
-<div class="ixp-dd-pane" id="tabReglock" hidden>
+{if $ixirNavMap.tabReglock}
+<div class="ixp-dd-pane" id="transfer-kilidi" hidden>
  {if $subaction eq "savereglock"}
   {if $updatesuccess}
    {include file="$template/includes/alert.tpl" type="success" msg=$LANG.changessavedsuccessfully}
@@ -158,30 +178,12 @@
    {include file="$template/includes/alert.tpl" type="error" msg=$error}
   {/if}
  {/if}
- <section class="ixp-card" aria-labelledby="ixpDdLock">
-  <div class="ixp-sec-block">
-   <span class="ixp-sec-icon is-{if $lockstatus == "locked"}green{else}amber{/if}"><i class="fas {if $lockstatus == "locked"}fa-lock{else}fa-lock-open{/if}" aria-hidden="true"></i></span>
-   <div class="ixp-sec-body">
-    <div class="ixp-sec-title">
-     <h3 id="ixpDdLock">Transfer Kilidi</h3>
-     <span class="ixp-sec-badge is-{if $lockstatus == "locked"}on{else}off{/if}"><i class="fas {if $lockstatus == "locked"}fa-check-circle{else}fa-times-circle{/if}" aria-hidden="true"></i> {if $lockstatus == "locked"}{$LANG.domainsautorenewenabled}{else}{$LANG.domainsautorenewdisabled}{/if}</span>
-    </div>
-    <p class="ixp-sec-text">{$LANG.domainlockingexp}</p>
-    <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#tabReglock" class="ixp-sec-actions">
-     <input type="hidden" name="id" value="{$domainid}">
-     <input type="hidden" name="sub" value="savereglock">
-     {if $lockstatus == "locked"}
-      <button type="submit" class="ixp-btn ixp-btn--pink"><i class="fas fa-lock-open" aria-hidden="true"></i> Kilidi Kaldır</button>
-     {else}
-      <button type="submit" class="ixp-btn ixp-btn--green" name="reglock" value="1"><i class="fas fa-lock" aria-hidden="true"></i> Kilidi Etkinleştir</button>
-     {/if}
-    </form>
-   </div>
-  </div>
- </section>
+ {include file="$template/components/clientarea/domain-reglock.tpl" ixirRegLocked=false}
 </div>
+{/if}
 
-<div class="ixp-dd-pane" id="tabRelease" hidden>
+{if $ixirNavMap.tabRelease}
+<div class="ixp-dd-pane" id="alan-adi-tasima" hidden>
  {if $releaseDomainSuccessful}
   {include file="$template/includes/alert.tpl" type="success" msg=$LANG.changessavedsuccessfully}
  {elseif !empty($error)}
@@ -193,7 +195,7 @@
   </header>
   <div class="ixp-dd-body">
    <p class="ixp-dd-lead">{$LANG.domainreleasedescription}</p>
-   <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#tabRelease">
+   <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#alan-adi-tasima">
     <input type="hidden" name="sub" value="releasedomain">
     <input type="hidden" name="id" value="{$domainid}">
     <div class="ixp-dd-fields">
@@ -209,31 +211,28 @@
   </div>
  </section>
 </div>
+{/if}
 
-<div class="ixp-dd-pane" id="tabAddons" hidden>
- <section class="ixp-card" aria-labelledby="ixpDdAddons">
-  <header class="ixp-card-head">
-   <h2 id="ixpDdAddons"><i class="fas fa-puzzle-piece" aria-hidden="true"></i> {$LANG.domainaddons}</h2>
-  </header>
-  {if !$addons.idprotection && !$addons.dnsmanagement && !$addons.emailforwarding}
-   <p class="ixp-empty">Bu alan adı için kullanılabilir eklenti bulunmuyor.</p>
-  {/if}
-  {if $addons.idprotection}
-   {include file="$template/components/clientarea/domain-addon.tpl" ixirAddonKey="idprotect" ixirAddonIcon="fa-user-shield" ixirAddonColor="green" ixirAddonTitle=$LANG.domainidprotection ixirAddonText=$LANG.domainaddonsidprotectioninfo ixirAddonOn=$addonstatus.idprotection ixirAddonPrice=$addonspricing.idprotection ixirAddonManage=""}
-  {/if}
-  {if $addons.dnsmanagement}
-   {include file="$template/components/clientarea/domain-addon.tpl" ixirAddonKey="dnsmanagement" ixirAddonIcon="fa-sitemap" ixirAddonColor="blue" ixirAddonTitle=$LANG.domainaddonsdnsmanagement ixirAddonText=$LANG.domainaddonsdnsmanagementinfo ixirAddonOn=$addonstatus.dnsmanagement ixirAddonPrice=$addonspricing.dnsmanagement ixirAddonManage="domaindns"}
-  {/if}
-  {if $addons.emailforwarding}
-   {include file="$template/components/clientarea/domain-addon.tpl" ixirAddonKey="emailfwd" ixirAddonIcon="fa-envelope" ixirAddonColor="amber" ixirAddonTitle=$LANG.domainemailforwarding ixirAddonText=$LANG.domainaddonsemailforwardinginfo ixirAddonOn=$addonstatus.emailforwarding ixirAddonPrice=$addonspricing.emailforwarding ixirAddonManage="domainemailforwarding"}
-  {/if}
- </section>
+{if $ixirNavMap.tabAddons}
+<div class="ixp-dd-pane" id="eklentiler" hidden>
+ {include file="$template/components/clientarea/domain-addon.tpl" ixirAddonLocked=false}
 </div>
+{/if}
 
 {foreach $ixirNavLocked as $ixirLock}
  <div class="ixp-dd-pane" id="{$ixirLock.id}" hidden>
   {if $ixirLock.key == 'tabNameservers'}
    {include file="$template/components/clientarea/domain-nameservers.tpl" ixirNsLocked=true}
+  {elseif $ixirLock.key == 'tabReglock'}
+   {include file="$template/components/clientarea/domain-reglock.tpl" ixirRegLocked=true}
+  {elseif $ixirLock.key == 'tabAddons'}
+   {include file="$template/components/clientarea/domain-addon.tpl" ixirAddonLocked=true}
+  {elseif $ixirLock.key == 'action=domaincontacts'}
+   {include file="$template/components/clientarea/domain-contacts.tpl" ixirContactLocked=true}
+  {elseif $ixirLock.key == 'action=domainregisterns'}
+   {include file="$template/components/clientarea/domain-hosts.tpl" ixirHostLocked=true}
+  {elseif $ixirLock.key == 'action=domaingetepp'}
+   {include file="$template/components/clientarea/domain-epp.tpl" ixirEppLocked=true}
   {else}
   <section class="ixp-card">
    <header class="ixp-card-head">
@@ -260,7 +259,17 @@
   if (!root) return;
   var panes = Array.prototype.slice.call(root.querySelectorAll('.ixp-dd-pane'));
 
+  var renamed = {
+   '#tabOverview': '#genel-bakis',
+   '#tabAutorenew': '#otomatik-yenileme',
+   '#tabNameservers': '#isim-sunuculari',
+   '#tabReglock': '#transfer-kilidi',
+   '#tabAddons': '#eklentiler',
+   '#tabRelease': '#alan-adi-tasima'
+  };
+
   function find(hash) {
+   hash = renamed[hash] || hash;
    return panes.filter(function(pane) { return '#' + pane.id === hash; })[0];
   }
 
@@ -300,17 +309,27 @@
   if (ssl && ssl.getAttribute('data-loading') === '1' && window.jQuery) {
    var loading = ssl.textContent;
    jQuery(document).ajaxComplete(function(event, xhr, settings) {
-    if (settings.url.indexOf('ssl-check') === -1 || ssl.textContent !== loading) return;
-    ssl.textContent = ssl.getAttribute('data-unknown');
+    if (settings.url.indexOf('ssl-check') === -1) return;
+    var badge = document.getElementById('ixpDdSslBadge');
+    var data = xhr.responseJSON;
+    var known = data && !data.invalid && data.ssl && ssl.textContent !== loading;
+    var active = known && data.ssl.status === 'active';
+    var inactive = known && /\bssl-inactive\b/.test(data.class);
+    badge.classList.toggle('is-on', !!active);
+    badge.classList.toggle('is-off', !!inactive);
+    badge.querySelector('i').className = 'fas ' + (inactive ? 'fa-lock-open' : 'fa-lock');
+    if (active) ssl.textContent = ssl.getAttribute('data-valid');
+    else if (!known) ssl.textContent = ssl.getAttribute('data-unknown');
     ['ssl-issuer', 'ssl-startdate', 'ssl-expirydate'].forEach(function(id) {
      var cell = document.getElementById(id);
-     if (cell) cell.parentNode.hidden = true;
+     if (!active || !cell.textContent.trim()) cell.textContent = '—';
     });
    });
   }
 
   var first = find(location.hash);
   if (first) {
+   if (renamed[location.hash]) history.replaceState(null, '', location.pathname + location.search + '#' + first.id);
    show(first);
    window.addEventListener('load', function() { setTimeout(reveal, 50); });
   }

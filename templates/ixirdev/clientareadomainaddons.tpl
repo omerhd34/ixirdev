@@ -38,7 +38,7 @@
    {elseif $action eq "disable" && !$success && !$error}
     <button type="submit" name="enable" value="1" class="ixp-btn ixp-btn--red"><i class="fas fa-times" aria-hidden="true"></i> {$LANG.domainaddonsconfirm}</button>
    {/if}
-   <a href="{$WEB_ROOT}/clientarea.php?action=domaindetails&amp;id={$domainid}#tabAddons" class="ixp-btn ixp-btn--ghost"><i class="fas fa-chevron-left" aria-hidden="true"></i> Geri Dön</a>
+   <a href="{$WEB_ROOT}/clientarea.php?action=domaindetails&amp;id={$domainid}#eklentiler" class="ixp-btn ixp-btn--ghost"><i class="fas fa-chevron-left" aria-hidden="true"></i> Geri Dön</a>
   </div>
  </form>
 </section>

@@ -1,29 +1,10 @@
 {include file="$template/components/clientarea/domain-open.tpl" ixirDomTab="action=domaingetepp"}
 
-<section class="ixp-card" aria-labelledby="ixpDdEpp">
- <header class="ixp-card-head">
-  <h2 id="ixpDdEpp"><i class="fas fa-key" aria-hidden="true"></i> {$LANG.domaingeteppcode}</h2>
- </header>
- <div class="ixp-dd-body">
-  <p class="ixp-dd-lead">{$LANG.domaingeteppcodeexplanation}</p>
-  {if $error}
-   {include file="$template/includes/alert.tpl" type="error" msg=$LANG.domaingeteppcodefailure|cat:" $error"}
-  {elseif $eppcode}
-   <div class="ixp-dd-epp">
-    <span>{$LANG.domaingeteppcodeis}</span>
-    <code id="ixpEppCode">{$eppcode}</code>
-    <button type="button" class="ixp-btn ixp-btn--blue" id="ixpEppCopy"><i class="fas fa-copy" aria-hidden="true"></i> <span aria-live="polite">Kopyala</span></button>
-   </div>
-   <p class="ixp-sec-hint">Bu kod alan adınızın taşınmasını sağlar, güvenmediğiniz kişilerle paylaşmayın.</p>
-  {else}
-   {include file="$template/includes/alert.tpl" type="success" msg=$LANG.domaingeteppcodeemailconfirmation}
-  {/if}
- </div>
-</section>
+{include file="$template/components/clientarea/domain-epp.tpl" ixirEppLocked=false}
 
 {include file="$template/components/clientarea/domain-close.tpl"}
 
-{if $eppcode}
+{if $eppcode && !$error}
 <script>
  {literal}
  (function() {

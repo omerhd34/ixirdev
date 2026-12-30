@@ -3,20 +3,20 @@
 {assign var="ixirNsRetry" value=(!$ixirNsLocked && $subaction == 'savens' && $error)}
 <section class="ixp-card" aria-labelledby="ixpDdNs{$ixirNsId}">
  <header class="ixp-card-head">
-  <h2 id="ixpDdNs{$ixirNsId}"><i class="fas fa-server" aria-hidden="true"></i> {$LANG.domainnameservers}</h2>
+  <h2 id="ixpDdNs{$ixirNsId}"><i class="fas fa-server" aria-hidden="true"></i> İsim Sunucuları</h2>
  </header>
  <div class="ixp-dd-body ixp-dd-ns">
-  <div class="alert alert-info ixp-dd-renew-info">
-   <i class="fas fa-info-circle" aria-hidden="true"></i>
-   <span>{$LANG.domainnsexp}</span>
-  </div>
   {if $ixirNsLocked}
    <div class="alert alert-warning ixp-dd-renew-info">
     <i class="fas fa-lock" aria-hidden="true"></i>
     <span>{if $systemStatus != 'Active'}Bu bölüm alan adınız aktif olunca açılacak. Alan adınızın şu anki durumu: {$status}.{else}Bu alan adının nameserver adresleri şu anda buradan değiştirilemiyor.{/if}</span>
    </div>
   {/if}
-  <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#tabNameservers">
+  <div class="alert alert-info ixp-dd-renew-info">
+   <i class="fas fa-info-circle" aria-hidden="true"></i>
+   <span>{$LANG.domainnsexp}</span>
+  </div>
+  <form method="post" action="{$smarty.server.PHP_SELF}?action=domaindetails#isim-sunuculari">
    <fieldset class="ixp-dd-ns-set"{if $ixirNsLocked} disabled{/if}>
     <legend class="sr-only">Nameserver seçimi</legend>
     <input type="hidden" name="id" value="{$domainid}">

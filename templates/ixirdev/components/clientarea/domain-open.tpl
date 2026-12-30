@@ -25,27 +25,30 @@
   </section>
 
   <div class="ixp-dd" id="ixpDomainPanel">
+   <div class="ixp-dd-side">
    <nav class="ixp-card ixp-dd-nav" aria-label="Alan adı yönetimi">
     {assign var="ixirNavMap" value=[]}
+    {assign var="ixirNavIds" value=[]}
     {assign var="ixirNavExtra" value=[]}
     {assign var="ixirNavLocked" value=[]}
     {assign var="ixirNavItems" value=[
-     ['key' => 'tabOverview', 'icon' => 'fa-th-large', 'label' => 'Genel Bakış', 'text' => ''],
-     ['key' => 'tabAutorenew', 'icon' => 'fa-sync-alt', 'label' => 'Otomatik Yenileme', 'text' => 'Alan adınızın süresi dolmadan otomatik olarak yenilenmesini buradan açıp kapatabilirsiniz.'],
-     ['key' => 'tabNameservers', 'icon' => 'fa-server', 'label' => 'İsim Sunucuları / Nameserver Adresleri', 'text' => 'Alan adınızın hangi sunucuya yönleneceğini buradan belirleyebilirsiniz.'],
-     ['key' => 'tabReglock', 'icon' => 'fa-lock', 'label' => 'Registrar Kilidi', 'text' => 'Alan adınızın izniniz olmadan başka bir firmaya taşınmasını buradan engelleyebilirsiniz.'],
-     ['key' => 'tabAddons', 'icon' => 'fa-puzzle-piece', 'label' => 'Eklentiler', 'text' => 'Whois gizliliği gibi ek hizmetleri buradan yönetebilirsiniz.'],
-     ['key' => 'action=domaincontacts', 'icon' => 'fa-address-card', 'label' => 'İletişim Bilgileri', 'text' => 'Alan adınızın WHOIS bilgilerini buradan güncelleyebilirsiniz.'],
-     ['key' => 'action=domainregisterns', 'icon' => 'fa-network-wired', 'label' => 'Özel Nameserver\'lar', 'text' => 'Alan adınıza özel nameserver adreslerini buradan oluşturabilirsiniz.'],
-     ['key' => 'action=domaindns', 'icon' => 'fa-sitemap', 'label' => 'DNS Yönetimi', 'text' => 'Alan adınızın DNS kayıtlarını buradan düzenleyebilirsiniz.', 'optional' => true],
-     ['key' => 'action=domainemailforwarding', 'icon' => 'fa-envelope', 'label' => 'E-posta Yönlendirme', 'text' => '', 'optional' => true],
-     ['key' => 'tabRelease', 'icon' => 'fa-share-square', 'label' => 'Alan Adını Taşı', 'text' => '', 'optional' => true],
-     ['key' => 'action=domaingetepp', 'icon' => 'fa-key', 'label' => 'EPP Kodu (Transfer Kodu) Al', 'text' => 'Alan adınızı taşımak için gereken transfer kodunu buradan alabilirsiniz.']
+     ['key' => 'tabOverview', 'id' => 'genel-bakis', 'icon' => 'fa-th-large', 'label' => 'Genel Bakış', 'text' => ''],
+     ['key' => 'tabAutorenew', 'id' => 'otomatik-yenileme', 'icon' => 'fa-sync-alt', 'label' => 'Otomatik Yenileme', 'text' => 'Alan adınızın süresi dolmadan otomatik olarak yenilenmesini buradan açıp kapatabilirsiniz.'],
+     ['key' => 'tabNameservers', 'id' => 'isim-sunuculari', 'icon' => 'fa-server', 'label' => 'İsim Sunucuları', 'text' => 'Alan adınızın hangi sunucuya yönleneceğini buradan belirleyebilirsiniz.'],
+     ['key' => 'tabReglock', 'id' => 'transfer-kilidi', 'icon' => 'fa-lock', 'label' => 'Registrar Kilidi', 'text' => 'Alan adınızın izniniz olmadan başka bir firmaya taşınmasını buradan engelleyebilirsiniz.'],
+     ['key' => 'tabAddons', 'id' => 'eklentiler', 'icon' => 'fa-puzzle-piece', 'label' => 'Eklentiler', 'text' => 'Whois gizliliği gibi ek hizmetleri buradan yönetebilirsiniz.'],
+     ['key' => 'action=domaincontacts', 'id' => 'iletisim-bilgileri', 'icon' => 'fa-address-card', 'label' => 'İletişim Bilgileri', 'text' => 'Alan adınızın WHOIS bilgilerini buradan güncelleyebilirsiniz.'],
+     ['key' => 'action=domainregisterns', 'id' => 'ozel-nameserver', 'icon' => 'fa-network-wired', 'label' => 'Özel Nameserver', 'text' => 'Alan adınıza özel nameserver adreslerini buradan oluşturabilirsiniz.'],
+     ['key' => 'action=domaindns', 'id' => 'dns-yonetimi', 'icon' => 'fa-sitemap', 'label' => 'DNS Yönetimi', 'text' => 'Alan adınızın DNS kayıtlarını buradan düzenleyebilirsiniz.', 'optional' => true],
+     ['key' => 'action=domainemailforwarding', 'id' => 'e-posta-yonlendirme', 'icon' => 'fa-envelope', 'label' => 'E-posta Yönlendirme', 'text' => '', 'optional' => true],
+     ['key' => 'tabRelease', 'id' => 'alan-adi-tasima', 'icon' => 'fa-share-square', 'label' => 'Alan Adını Taşı', 'text' => '', 'optional' => true],
+     ['key' => 'action=domaingetepp', 'id' => 'transfer-kodu', 'icon' => 'fa-key', 'label' => 'Transfer Kodu (EPP)', 'text' => 'Alan adınızı taşımak için gereken transfer kodunu buradan alabilirsiniz.']
     ]}
     {foreach $ixirNavItems as $ixirNavRow}
      {$ixirNavMap[$ixirNavRow.key] = ''}
+     {$ixirNavIds[$ixirNavRow.key] = $ixirNavRow.id}
     {/foreach}
-    {$ixirNavMap['tabOverview'] = "`$ixirDomBase`#tabOverview"}
+    {$ixirNavMap['tabOverview'] = "`$ixirDomBase`#genel-bakis"}
     {if $primarySidebar}
      {foreach $primarySidebar as $ixirNavPanel}
       {if $ixirNavPanel->hasChildren()}
@@ -54,7 +57,8 @@
          {assign var="ixirNavUri" value=$ixirNavItem->getUri()|regex_replace:'#^clientarea\.php#':"`$WEB_ROOT`/clientarea.php"}
          {assign var="ixirNavKey" value=$ixirNavUri|regex_replace:'#^.*(tab[A-Z][A-Za-z]+|action=domain[a-z]+).*$#':'$1'}
          {if isset($ixirNavMap[$ixirNavKey])}
-          {$ixirNavMap[$ixirNavKey] = $ixirNavUri}
+          {assign var="ixirNavHash" value="#`$ixirNavIds[$ixirNavKey]`"}
+          {$ixirNavMap[$ixirNavKey] = $ixirNavUri|regex_replace:'/#tab[A-Za-z]+$/':$ixirNavHash}
          {elseif $ixirNavKey != 'action=domaindetails' || $ixirNavUri|regex_replace:'#^.*modop=.*$#':'custom' == 'custom'}
           {$ixirNavExtra[] = ['uri' => $ixirNavUri, 'label' => $ixirNavItem->getLabel()]}
          {/if}
@@ -68,17 +72,23 @@
      {if $ixirNavUri}
       <a href="{$ixirNavUri}"{if $ixirNavRow.key == $ixirDomTab} class="is-current" aria-current="page"{/if}><i class="fas {$ixirNavRow.icon}" aria-hidden="true"></i><span>{$ixirNavRow.label}</span></a>
      {elseif !$ixirNavRow.optional}
-      {assign var="ixirNavLockId" value="kilitli-"|cat:$ixirNavRow.key|replace:'action=':''}
-      {$ixirNavRow.id = $ixirNavLockId}
       {$ixirNavLocked[] = $ixirNavRow}
-      <a class="is-locked" href="{$ixirDomBase}#{$ixirNavLockId}" title="Şu anda kullanılamıyor"><i class="fas {$ixirNavRow.icon}" aria-hidden="true"></i><span>{$ixirNavRow.label}</span><i class="fas fa-lock ixp-dd-nav-lock" aria-hidden="true"></i></a>
+      <a class="is-locked" href="{$ixirDomBase}#{$ixirNavRow.id}" title="Şu anda kullanılamıyor"><i class="fas {$ixirNavRow.icon}" aria-hidden="true"></i><span>{$ixirNavRow.label}</span><i class="fas fa-lock ixp-dd-nav-lock" aria-hidden="true"></i></a>
      {/if}
     {/foreach}
     {foreach $ixirNavExtra as $ixirNavRow}
      <a href="{$ixirNavRow.uri}"><i class="fas fa-cog" aria-hidden="true"></i><span>{$ixirNavRow.label}</span></a>
     {/foreach}
     {assign var="ixirNavLocked" value=$ixirNavLocked scope="parent"}
+    {assign var="ixirNavMap" value=$ixirNavMap scope="parent"}
    </nav>
+   {if $ixirDomTab == 'action=domainregisterns' || ($ixirDomTab == 'tabOverview' && !$ixirNavMap['action=domainregisterns'])}
+    {include file="$template/components/clientarea/domain-hosts-info.tpl"}
+   {/if}
+   {if $ixirDomTab == 'action=domaingetepp' || ($ixirDomTab == 'tabOverview' && !$ixirNavMap['action=domaingetepp'])}
+    {include file="$template/components/clientarea/domain-epp-info.tpl"}
+   {/if}
+   </div>
    <script>
     {literal}
     (function() {

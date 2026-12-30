@@ -129,7 +129,7 @@
      <span id="ixpDomBulkCount">0 alan adı seçildi</span>
      <a href="#" id="nameservers" class="setBulkAction">Nameserver</a>
      <a href="#" id="autorenew" class="setBulkAction">Otomatik Yenileme</a>
-     <a href="#" id="reglock" class="setBulkAction">Transfer Kilidi</a>
+     <a href="#" id="reglock" class="setBulkAction">Registrar Kilidi</a>
      <a href="#" id="contactinfo" class="setBulkAction">İletişim</a>
      {if $allowrenew}<a href="#" id="renewDomains" class="setBulkAction">Yenile</a>{/if}
     </div>

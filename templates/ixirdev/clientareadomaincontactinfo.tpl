@@ -1,5 +1,4 @@
 {include file="$template/components/clientarea/domain-open.tpl" ixirDomTab="action=domaincontacts"}
-{assign var="ixirContactLabels" value=['Registrant' => 'Alan Adı Sahibi', 'Admin' => 'İdari İletişim', 'Tech' => 'Teknik İletişim', 'Technical' => 'Teknik İletişim', 'Billing' => 'Fatura İletişimi']}
 
 {if $successful}
     {include file="$template/includes/alert.tpl" type="success" msg=$LANG.changessavedsuccessfully}
@@ -21,53 +20,7 @@
     {include file="$template/includes/alert.tpl" type="error" msg=$error}
 {/if}
 
-<div class="alert alert-info">{$LANG.whoisContactWarning}</div>
-
-<form method="post" action="{$smarty.server.PHP_SELF}?action=domaincontacts" id="frmDomainContactModification" class="ixp-dd-stack">
- <input type="hidden" name="sub" value="save">
- <input type="hidden" name="domainid" value="{$domainid}">
-
- {foreach from=$contactdetails name=contactdetails key=contactdetail item=values}
-  <section class="ixp-card" aria-label="{$ixirContactLabels[$contactdetail]|default:$contactdetail}">
-   <header class="ixp-card-head">
-    <h2><i class="fas fa-address-card" aria-hidden="true"></i> {$ixirContactLabels[$contactdetail]|default:$contactdetail}</h2>
-   </header>
-   <div class="ixp-dd-body">
-    <div class="ixp-dd-choices">
-     <label class="ixp-sec-choice"><input type="radio" name="wc[{$contactdetail}]" id="{$contactdetail}1" value="contact" onclick="useDefaultWhois(this.id)"> <span>{$LANG.domaincontactusexisting}</span></label>
-     <label class="ixp-sec-choice"><input type="radio" name="wc[{$contactdetail}]" id="{$contactdetail}2" value="custom" onclick="useCustomWhois(this.id)" checked> <span>{$LANG.domaincontactusecustom}</span></label>
-    </div>
-    <div class="ixp-dd-fields">
-     <div class="ixp-field is-wide">
-      <label for="{$contactdetail}3">{$LANG.domaincontactchoose}</label>
-      <input type="hidden" name="sel[{$contactdetail}]" value="">
-      <select id="{$contactdetail}3" class="ixp-input {$contactdetail}defaultwhois" name="sel[{$contactdetail}]" disabled>
-       <option value="u{$clientsdetails.userid}">{$LANG.domaincontactprimary}</option>
-       {foreach key=num item=contact from=$contacts}
-        <option value="c{$contact.id}">{$contact.name}</option>
-       {/foreach}
-      </select>
-     </div>
-     {foreach key=name item=value from=$values name=contactfields}
-      <div class="ixp-field">
-       <label for="ixpWhois{$smarty.foreach.contactdetails.index}x{$smarty.foreach.contactfields.index}">{$contactdetailstranslations[$name]|default:$name}</label>
-       <input type="text" id="ixpWhois{$smarty.foreach.contactdetails.index}x{$smarty.foreach.contactfields.index}" name="contactdetails[{$contactdetail}][{$name}]" value="{$value|escape:'html':'UTF-8':false}" data-original-value="{$value|escape:'html':'UTF-8':false}" class="ixp-input {$contactdetail}customwhois{if array_key_exists($contactdetail, $irtpFields) && in_array($name, $irtpFields[$contactdetail])} irtp-field{/if}">
-      </div>
-     {/foreach}
-    </div>
-   </div>
-  </section>
- {/foreach}
-
- {if $domainInformation && $irtpFields}
-  <input id="irtpOptOut" type="hidden" name="irtpOptOut" value="0">
-  <input id="irtpOptOutReason" type="hidden" name="irtpOptOutReason" value="">
- {/if}
- <div class="ixp-sec-actions">
-  <button type="submit" class="ixp-btn ixp-btn--blue"><i class="fas fa-save" aria-hidden="true"></i> {$LANG.clientareasavechanges}</button>
-  <button type="reset" class="ixp-btn ixp-btn--ghost">{$LANG.clientareacancel}</button>
- </div>
-</form>
+{include file="$template/components/clientarea/domain-contacts.tpl" ixirContactLocked=false}
 
 {include file="$template/components/clientarea/domain-close.tpl"}
 
