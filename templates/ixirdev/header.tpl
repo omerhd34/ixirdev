@@ -73,7 +73,7 @@
  {include file="$template/includes/head.tpl"}
  {$headoutput}
  {if $templatefile == 'domain-renewals'}
-  <link href="{$WEB_ROOT}/templates/{$template}/css/domain-renewals.css?v={$versionHash}" rel="stylesheet">
+  <link href="{$WEB_ROOT}/templates/{$template}/css/domain-renewals.css?v={$versionHash}-r18" rel="stylesheet">
  {/if}
  {if $templatefile == 'homepage'}
   <script>

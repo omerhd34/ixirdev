@@ -9,11 +9,16 @@
    <h1>Alan Adı Yenileme</h1>
    <p>Süresi yaklaşan alan adlarını seçin, yenileme yılını belirleyin ve sepete ekleyin.</p>
   </div>
-  {if $totalResults > 5}
-   <label class="ixir-renew-search">
-    <i class="fas fa-search" aria-hidden="true"></i>
-    <input id="domainRenewalFilter" type="search" placeholder="Alan adı ara" aria-label="Alan adı ara">
-   </label>
+  {if $totalDomainCount > 0}
+   <div class="ixir-renew-tools">
+    {if $totalResults > 5}
+     <label class="ixir-renew-search">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <input id="domainRenewalFilter" type="search" placeholder="Alan adı ara" aria-label="Alan adı ara">
+     </label>
+    {/if}
+    <a class="ixir-renew-back" href="{$WEB_ROOT}/musteri-paneli/alan-adlari"><i class="fas fa-arrow-left" aria-hidden="true"></i> Alan Adlarıma Dön</a>
+   </div>
   {/if}
  </header>
 
@@ -52,39 +57,20 @@
       {assign var="ixirRenewTone" value="ok"}
      {/if}
      <div class="domain-renewal ixir-renew-card is-{$ixirRenewTone}" data-domain="{$renewalData.domain|escape}">
+      <span class="ixir-renew-icon" aria-hidden="true"><i class="fas fa-globe"></i></span>
       <div class="ixir-renew-identity">
        <h3>{$renewalData.domain|escape}</h3>
        <p>
         Alan adı süresi bitiş tarihi:
         <strong>{$renewalData.expiryDate->format('j')} {$ixirMonths.$ixirRenewMonth}
          {$renewalData.expiryDate->format('Y')}</strong>
-        <span>
-         {if $ixirRenewDays > 0}
-          {if $ixirRenewAbs >= 365}
-           ({math equation="floor(x/365)" x=$ixirRenewAbs} yıl sonra)
-          {elseif $ixirRenewAbs >= 60}
-           ({math equation="floor(x/30)" x=$ixirRenewAbs} ay sonra)
-          {else}
-           ({$ixirRenewAbs} gün sonra)
-          {/if}
-         {elseif $ixirRenewDays == 0}
-          (bugün)
-         {else}
-          {if $ixirRenewAbs >= 365}
-           ({math equation="floor(x/365)" x=$ixirRenewAbs} yıl önce)
-          {elseif $ixirRenewAbs >= 60}
-           ({math equation="floor(x/30)" x=$ixirRenewAbs} ay önce)
-          {else}
-           ({$ixirRenewAbs} gün önce)
-          {/if}
-         {/if}
-        </span>
        </p>
        {if $renewalData.freeDomainRenewal}
         <p class="domain-renewal-desc">Bu alan adı bağlı hizmetle birlikte ücretsiz yenilenir.</p>
        {/if}
       </div>
 
+      <div class="ixir-renew-badges">
       <div class="ixir-renew-badge is-{$ixirRenewTone}">
        {if !$renewalData.eligibleForRenewal}
         {if $renewalData.freeDomainRenewal}Hizmetle ücretsiz{else}Yenileme süresi geçmiş{/if}
@@ -93,12 +79,13 @@
        {elseif $renewalData.beforeRenewLimit}
         En erken {$renewalData.beforeRenewLimitDays} gün kala
        {elseif $ixirRenewDays > 0}
-        Süresi {$ixirRenewDays} gün sonra dolacak
+        {$ixirRenewDays} gün kaldı
        {elseif $ixirRenewDays == 0}
-        Bugün sona eriyor
+        Bugün bitiyor
        {else}
-        Süresi {$ixirRenewAbs} gün önce doldu
+        {$ixirRenewAbs} gün önce doldu
        {/if}
+      </div>
       </div>
 
       {if ($renewalData.pastGracePeriod && $renewalData.pastRedemptionGracePeriod) || !count($renewalData.renewalOptions)}
@@ -109,13 +96,13 @@
          <select class="select-renewal-pricing" id="renewalPricing{$renewalData.id}" data-domain-id="{$renewalData.id}">
           {foreach $renewalData.renewalOptions as $renewalOption}
            <option value="{$renewalOption.period}">
-            {$renewalOption.period} Yıl / {$renewalOption.rawRenewalPrice}
+            <span class="ixir-renew-year">{$renewalOption.period} Yıl</span><span class="ixir-renew-slash"> / </span><span class="ixir-renew-price">{$renewalOption.rawRenewalPrice}
             {if $renewalOption.gracePeriodFee && $renewalOption.gracePeriodFee->toNumeric() != 0.00}
              + {$renewalOption.gracePeriodFee} ek süre
             {/if}
             {if $renewalOption.redemptionGracePeriodFee && $renewalOption.redemptionGracePeriodFee->toNumeric() != 0.00}
              + {$renewalOption.redemptionGracePeriodFee} kurtarma
-            {/if}
+            {/if}</span>
            </option>
           {/foreach}
          </select>
@@ -124,14 +111,18 @@
         {else}
          <button type="button" id="renewDomain{$renewalData.id}" class="ixir-renew-add btn-add-renewal-to-cart"
           data-domain-id="{$renewalData.id}">
-          <span class="to-add"><i class="fas fa-fw fa-spinner fa-spin"></i> Sepete Ekle</span>
-          <span class="added">Sepete Eklendi</span>
+          <span class="to-add"><i class="fas fa-fw fa-spinner fa-spin"></i><i class="fas fa-cart-plus ixir-renew-cart" aria-hidden="true"></i> <b>Sepete Ekle</b></span>
+          <span class="added"><b class="ixir-renew-tick" aria-hidden="true">&#10003;</b> Sepete Eklendi</span>
          </button>
         {/if}
        </div>
       {/if}
      </div>
     {/foreach}
+    <ul class="ixir-renew-info">
+     <li><i class="fas fa-calendar-plus" aria-hidden="true"></i><div><strong>Kalan süreniz yanmaz</strong><span>Seçtiğiniz süre, mevcut bitiş tarihinin üzerine eklenir.</span></div></li>
+     <li><i class="fas fa-sync-alt" aria-hidden="true"></i><div><strong>Süreyi değiştirebilirsiniz</strong><span>Başka bir yıl seçip sepetinizi güncellemeniz yeterli.</span></div></li>
+    </ul>
    </div>
 
    <aside id="orderSummary" class="ixir-renew-summary">
@@ -144,7 +135,7 @@
      <p class="ixir-renew-summary-empty" id="ixirRenewEmpty">Henüz yenileme eklenmedi.</p>
      <a id="btnGoToCart" class="ixir-renew-checkout" href="{$WEB_ROOT}/sepet">
       Sepeti Görüntüle
-      <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
      </a>
     </div>
    </aside>
@@ -160,19 +151,20 @@
   <input type="hidden" name="r" value="" id="inputRemoveItemType" />
   <input type="hidden" name="i" value="" id="inputRemoveItemRef" />
   <input type="hidden" name="rt" value="" id="inputRemoveItemRenewalType" />
-  <div class="modal fade modal-remove-item" id="modalRemoveItem" tabindex="-1" role="dialog">
+  <div class="modal fade modal-remove-item" id="modalRemoveItem" tabindex="-1" role="dialog" aria-labelledby="modalRemoveItemTitle">
    <div class="modal-dialog" role="document">
     <div class="modal-content">
-     <div class="modal-header">
-      <h4 class="modal-title">Sepetten kaldırılsın mı?</h4>
+     <div class="modal-body">
       <button type="button" class="close" data-dismiss="modal" aria-label="Kapat">
        <span aria-hidden="true">&times;</span>
       </button>
+      <span class="ixir-remove-icon" aria-hidden="true"><i class="fas fa-trash-alt"></i></span>
+      <h4 class="modal-title" id="modalRemoveItemTitle">Emin misiniz?</h4>
+      <p class="ixir-remove-copy">Seçtiğiniz ürün / hizmet sepetinizden tamamen silinecek. Devam etmek istiyor musunuz?</p>
      </div>
-     <div class="modal-body">Bu yenileme sepetten çıkarılsın mı?</div>
-     <div class="modal-footer">
-      <button type="button" class="btn btn-default" data-dismiss="modal">Vazgeç</button>
-      <button type="submit" class="btn btn-primary">Kaldır</button>
+     <div class="modal-footer justify-content-center">
+      <button type="button" class="btn btn-default" data-dismiss="modal">İptal Et</button>
+      <button type="submit" class="btn btn-primary">Evet, Sil</button>
      </div>
     </div>
    </div>
@@ -188,8 +180,40 @@
    var empty = document.getElementById('ixirRenewEmpty');
    if (!box || !empty) return;
 
+   function refresh(select) {
+    var id = select.getAttribute('data-domain-id');
+    var row = document.getElementById('cartDomainRenewal' + id);
+    var button = document.getElementById('renewDomain' + id);
+    var name = row && row.querySelector('.float-left');
+    var match = name && name.textContent.trim().match(/-\s*(\d+)\s+\S+$/);
+    var period = match ? match[1] : '';
+
+    if (!button) return;
+
+    if (period && !select.hasAttribute('data-ready') && select.querySelector('option[value="' + period + '"]')) {
+     select.value = period;
+     select.dispatchEvent(new Event('change'));
+    }
+    if (row) select.setAttribute('data-ready', '');
+
+    button.querySelector('.to-add b').textContent = row ? 'Sepeti Güncelle' : 'Sepete Ekle';
+    if (period && period === select.value) {
+     jQuery(button).attr('disabled', 'disabled').find('span.to-add').hide().end().find('span.added').show();
+    }
+   }
+
+   document.querySelectorAll('.select-renewal-pricing').forEach(function(select) {
+    select.addEventListener('change', function() {
+     select.setAttribute('data-ready', '');
+     setTimeout(function() {
+      refresh(select);
+     }, 0);
+    });
+   });
+
    function sync() {
     empty.hidden = box.textContent.replace(/\s+/g, '') !== '';
+    document.querySelectorAll('.select-renewal-pricing').forEach(refresh);
    }
    if (window.MutationObserver) {
     new MutationObserver(sync).observe(box, { childList: true, subtree: true, characterData: true });

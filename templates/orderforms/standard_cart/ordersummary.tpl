@@ -115,7 +115,7 @@
         {foreach $carttotals.renewalsByType.domains as $domainId => $renewal}
             <div class="clearfix" id="cartDomainRenewal{$domainId}">
                 <span class="pull-left float-left">
-                    {$renewal.domain} - {$renewal.regperiod} {if $renewal.regperiod == 1}{lang key='orderForm.year'}{else}{lang key='orderForm.years'}{/if}
+                    <strong class="ixir-renew-item-name">{$renewal.domain}</strong><span class="ixir-renew-item-dash"> - </span><span class="ixir-renew-item-period">{$renewal.regperiod} {if $renewal.regperiod == 1}{lang key='orderForm.year'}{else}{lang key='orderForm.years'}{/if}</span>
                 </span>
                 <span class="pull-right float-right">
                     {$renewal.priceBeforeTax}
