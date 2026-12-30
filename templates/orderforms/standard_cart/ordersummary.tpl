@@ -39,13 +39,13 @@
             {/foreach}
             {if $producttotals.pricing.tax1}
                 <div class="clearfix">
-                    <span class="pull-left float-left">{$carttotals.taxname} @ {$carttotals.taxrate}%:</span>
+                    <span class="pull-left float-left">{$carttotals.taxname} (%{$carttotals.taxrate+0}):</span>
                     <span class="pull-right float-right">{$producttotals.pricing.tax1}</span>
                 </div>
             {/if}
             {if $producttotals.pricing.tax2}
                 <div class="clearfix">
-                    <span class="pull-left float-left">{$carttotals.taxname2} @ {$carttotals.taxrate2}%:</span>
+                    <span class="pull-left float-left">{$carttotals.taxname2} (%{$carttotals.taxrate2+0}):</span>
                     <span class="pull-right float-right">{$producttotals.pricing.tax2}</span>
                 </div>
             {/if}
@@ -160,13 +160,13 @@
         {if ($carttotals.taxrate && $carttotals.taxtotal) || ($carttotals.taxrate2 && $carttotals.taxtotal2)}
             {if $carttotals.taxrate}
                 <div class="clearfix">
-                    <span class="pull-left float-left">{$carttotals.taxname} @ {$carttotals.taxrate}%:</span>
+                    <span class="pull-left float-left">{$carttotals.taxname} (%{$carttotals.taxrate+0}):</span>
                     <span class="pull-right float-right">{$carttotals.taxtotal}</span>
                 </div>
             {/if}
             {if $carttotals.taxrate2}
                 <div class="clearfix">
-                    <span class="pull-left float-left">{$carttotals.taxname2} @ {$carttotals.taxrate2}%:</span>
+                    <span class="pull-left float-left">{$carttotals.taxname2} (%{$carttotals.taxrate2+0}):</span>
                     <span class="pull-right float-right">{$carttotals.taxtotal2}</span>
                 </div>
             {/if}

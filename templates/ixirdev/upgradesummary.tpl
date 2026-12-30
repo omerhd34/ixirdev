@@ -44,13 +44,13 @@
         {/if}
         {if $taxrate}
             <tr class="masspay-total">
-                <td class="text-right">{$taxname} @ {$taxrate}%:</td>
+                <td class="text-right">{$taxname} (%{$taxrate+0}):</td>
                 <td class="text-center">{$tax}</td>
             </tr>
         {/if}
         {if $taxrate2}
             <tr class="masspay-total">
-                <td class="text-right">{$taxname2} @ {$taxrate2}%:</td>
+                <td class="text-right">{$taxname2} (%{$taxrate2+0}):</td>
                 <td class="text-center">{$tax2}</td>
             </tr>
         {/if}
